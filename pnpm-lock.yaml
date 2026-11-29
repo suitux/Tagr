@@ -33,8 +33,8 @@ importers:
         specifier: 10.3.1
         version: 10.3.1(react@19.2.3)
       audiotagr:
-        specifier: 0.2.0
-        version: 0.2.0
+        specifier: 0.2.1
+        version: 0.2.1
       axios:
         specifier: 1.15.2
         version: 1.15.2
@@ -3004,8 +3004,8 @@ packages:
     resolution: {integrity: sha512-Xcz9l0z7y9yQ9rdDaxlmaI4uJHf/T8g9hOEzJcsEqX2SjCj4J20uK7+ldkDHMbpJDK76wF7xEIgxc/vSlsfw5w==}
     engines: {node: '>=10.12.0'}
 
-  audiotagr@0.2.0:
-    resolution: {integrity: sha512-SU6sAaOh4cL/sCnFHsThKn53Cl7LVe+HHJJjBw00Kzp/lWw0YmEdm4+izBk8bLB7lJo/TnCiaHzbNqcCYKCYyw==}
+  audiotagr@0.2.1:
+    resolution: {integrity: sha512-W7XVLWup/Y5pl70BZWNcdKcnykQ1Mi1PQkXYr1MkBqnAiMqx17QyO+zCcDCzloCtaO+JJpRsquyx8S+7+059Yg==}
     engines: {node: '>=20'}
 
   available-typed-arrays@1.0.7:
@@ -9059,7 +9059,7 @@ snapshots:
 
   atomically@1.7.0: {}
 
-  audiotagr@0.2.0:
+  audiotagr@0.2.1:
     dependencies:
       music-metadata: 11.12.3
       node-taglib-sharp: 6.0.1
