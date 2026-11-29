@@ -12,6 +12,7 @@
   "common": {
     "loading": "Chargement...",
     "error": "Une erreur s’est produite",
+    "saveError": "Impossible d’enregistrer les modifications",
     "save": "Enregistrer",
     "cancel": "Annuler",
     "delete": "Supprimer",
@@ -217,6 +218,7 @@
     "play": "Lire",
     "pause": "Pause",
     "editCover": "Modifier la pochette",
+    "editCoverError": "Impossible de mettre à jour la pochette",
     "downloadCover": "Télécharger la pochette",
     "lossless": "Sans perte"
   },

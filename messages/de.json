@@ -12,6 +12,7 @@
   "common": {
     "loading": "Wird geladen...",
     "error": "Ein Fehler ist aufgetreten",
+    "saveError": "Die Änderungen konnten nicht gespeichert werden",
     "save": "Speichern",
     "cancel": "Abbrechen",
     "delete": "Löschen",
@@ -217,6 +218,7 @@
     "play": "Abspielen",
     "pause": "Pause",
     "editCover": "Cover bearbeiten",
+    "editCoverError": "Das Cover konnte nicht aktualisiert werden",
     "downloadCover": "Cover herunterladen",
     "lossless": "Verlustfrei"
   },

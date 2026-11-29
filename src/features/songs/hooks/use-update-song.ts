@@ -1,5 +1,7 @@
 'use client'
 
+import { toast } from 'sonner'
+import { useTranslations } from 'next-intl'
 import { incrementEditCount } from '@/components/star-prompt-dialog'
 import { invalidateAllHistoryQueryKeys } from '@/features/history/hooks/use-history'
 import { SongMetadataUpdate } from '@/features/metadata/domain'
@@ -37,6 +39,7 @@ async function updateSong({ id, metadata }: UpdateSongParams): Promise<SongWithM
 
 export function useUpdateSong() {
   const queryClient = useQueryClient()
+  const t = useTranslations('common')
 
   return useMutation({
     mutationFn: updateSong,
@@ -44,6 +47,10 @@ export function useUpdateSong() {
       applySongUpdates(queryClient, [updatedSong])
       invalidateAllHistoryQueryKeys(queryClient)
       incrementEditCount()
+    },
+    // Reported here rather than by each caller, so no edit can fail silently.
+    onError: error => {
+      toast.error(t('saveError'), { description: error.message })
     }
   })
 }

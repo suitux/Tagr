@@ -12,6 +12,7 @@
   "common": {
     "loading": "Cargando...",
     "error": "Se ha producido un error",
+    "saveError": "No se han podido guardar los cambios",
     "save": "Guardar",
     "cancel": "Cancelar",
     "delete": "Eliminar",
@@ -217,6 +218,7 @@
     "play": "Reproducir",
     "pause": "Pausa",
     "editCover": "Editar portada",
+    "editCoverError": "No se ha podido actualizar la portada",
     "downloadCover": "Descargar portada",
     "lossless": "Sin pérdida"
   },

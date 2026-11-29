@@ -12,6 +12,7 @@
   "common": {
     "loading": "Carregant...",
     "error": "S’ha produït un error",
+    "saveError": "No s’han pogut desar els canvis",
     "save": "Desa",
     "cancel": "Cancel·la",
     "delete": "Elimina",
@@ -217,6 +218,7 @@
     "play": "Reprodueix",
     "pause": "Pausa",
     "editCover": "Edita la portada",
+    "editCoverError": "No s’ha pogut actualitzar la portada",
     "downloadCover": "Baixa la portada",
     "lossless": "Sense pèrdua"
   },
