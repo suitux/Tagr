@@ -22,6 +22,8 @@ import { useTranslations } from 'next-intl'
 import { Song } from '@/features/songs/domain'
 import { getDetailPanelSectionFields } from '@/features/songs/detail-panel-fields'
 import { useDetailPanelFields } from '@/features/songs/hooks/use-detail-panel-fields'
+import { useMusicalKeyFormat } from '@/features/songs/hooks/use-musical-key-format'
+import { formatMusicalKey } from '@/features/songs/musical-key-format'
 import { formatDate } from '@/lib/date'
 import { DetailPanelRow } from './detail-panel-row/detail-panel-row'
 import { DetailPanelSection } from './detail-panel-section'
@@ -34,6 +36,7 @@ export function DetailPanelMusicInfoSection({ song }: DetailPanelMusicInfoSectio
   const tSection = useTranslations('musicInfo')
   const t = useTranslations('fields')
   const { isFieldVisible } = useDetailPanelFields()
+  const { format: keyFormat } = useMusicalKeyFormat()
 
   if (!getDetailPanelSectionFields('musicInfo').some(isFieldVisible)) return null
 
@@ -162,7 +165,7 @@ export function DetailPanelMusicInfoSection({ song }: DetailPanelMusicInfoSectio
         <DetailPanelRow
           icon={<MusicIcon className='w-4 h-4' />}
           label={t('musicalKey')}
-          value={song.musicalKey ? `${song.musicalKey} (${song.musicalKeySource === 'analysis' ? t('keyEstimated') : t('keyFromTag')})` : null}
+          value={song.musicalKey ? `${formatMusicalKey(song.musicalKey, keyFormat)} (${song.musicalKeySource === 'analysis' ? t('keyEstimated') : t('keyFromTag')})` : null}
         />
       )}
       {isFieldVisible('grouping') && (

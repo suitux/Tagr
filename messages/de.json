@@ -582,6 +582,10 @@
     "title": "Standardsortierung",
     "description": "Wie die Songliste sortiert wird, solange keine Spalte sortiert ist. Ein Klick auf einen Spaltenkopf sortiert weiterhin nach dieser Spalte; wird diese Sortierung aufgehoben, gilt wieder diese Reihenfolge.",
     "fieldLabel": "Sortieren nach",
+    "keyFormatLabel": "Tonart anzeigen",
+    "keyFormatDescription": "Gilt für gespeicherte und geschätzte Tonarten in der Songliste und im Detailpanel. Nicht erkannte Werte bleiben unverändert.",
+    "keyFormatStandard": "Normal (A minor)",
+    "keyFormatCamelot": "Alphanumerisch: Camelot (8A)",
     "directionLabel": "Reihenfolge",
     "ascending": "Aufsteigend",
     "descending": "Absteigend"

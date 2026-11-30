@@ -8,6 +8,8 @@ import { RowSelectCheckbox } from '@/components/panels/main-content/components/c
 import { SelectAllHeaderCheckbox } from '@/components/panels/main-content/components/columns/components/select-all-header-checkbox'
 import type { RecentlyListenedSongRow } from '@/features/scrobbling/domain'
 import type { Song } from '@/features/songs/domain'
+import { useMusicalKeyFormat } from '@/features/songs/hooks/use-musical-key-format'
+import { formatMusicalKey } from '@/features/songs/musical-key-format'
 import { joinMultiValue, stripKeyPrefix } from '@/features/songs/metadata-helpers'
 import type { SongMetadata } from '@/generated/prisma/client'
 import type { Column, ColumnDef } from '@tanstack/react-table'
@@ -45,6 +47,7 @@ interface UseSongColumnsOptions {
 
 export function useSongColumns(metadataKeys: string[] = [], options: UseSongColumnsOptions = {}): ColumnDef<Song>[] {
   const t = useTranslations('fields')
+  const { format: keyFormat } = useMusicalKeyFormat()
   const {
     selectionActive = false,
     totalSongs = null,
@@ -201,7 +204,7 @@ export function useSongColumns(metadataKeys: string[] = [], options: UseSongColu
       id: 'musicalKey',
       accessorKey: 'musicalKey',
       header: ({ column }) => <SortableHeader column={column} label={t('musicalKey')} />,
-      cell: ({ row }) => textCell(row.original.musicalKey),
+      cell: ({ row }) => textCell(formatMusicalKey(row.original.musicalKey, keyFormat)),
       size: 100
     },
     {

@@ -582,6 +582,10 @@
     "title": "Ordre per defecte",
     "description": "Com s’ordena la llista de cançons quan no hi ha cap columna ordenada. En fer clic a la capçalera d’una columna se segueix ordenant per aquesta; en treure aquest ordre es torna a aquest.",
     "fieldLabel": "Ordena per",
+    "keyFormatLabel": "Format de tonalitat",
+    "keyFormatDescription": "S'aplica a les tonalitats de les etiquetes i estimades a la llista i als detalls. Els valors desconeguts no canvien.",
+    "keyFormatStandard": "Normal (A minor)",
+    "keyFormatCamelot": "Alfanumèric: Camelot (8A)",
     "directionLabel": "Ordre",
     "ascending": "Ascendent",
     "descending": "Descendent"

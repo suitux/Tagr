@@ -582,6 +582,10 @@
     "title": "Tri par défaut",
     "description": "Ordre de la liste des morceaux tant qu’aucune colonne n’est triée. Un clic sur un en-tête de colonne trie toujours selon cette colonne ; en retirant ce tri, on revient à cet ordre.",
     "fieldLabel": "Trier par",
+    "keyFormatLabel": "Affichage de la tonalité",
+    "keyFormatDescription": "S'applique aux tonalités des tags et estimées dans la liste et les détails. Les valeurs inconnues restent inchangées.",
+    "keyFormatStandard": "Normal (A minor)",
+    "keyFormatCamelot": "Alphanumérique : Camelot (8A)",
     "directionLabel": "Ordre",
     "ascending": "Croissant",
     "descending": "Décroissant"

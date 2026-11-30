@@ -10,6 +10,7 @@ export type ConfigKey =
   | 'starPromptDismissed'
   | 'sortOrder'
   | 'defaultSortOrder'
+  | 'musicalKeyFormat'
   | 'musicbrainzSearchFields'
   | 'bulkEditFields'
   | 'detailPanelFields'
