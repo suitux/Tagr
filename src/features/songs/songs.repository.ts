@@ -58,6 +58,13 @@ export function findSongFilePath(id: number): Promise<{ filePath: string } | nul
   return prisma.song.findFirst({ where: { id, deletedAt: null }, select: { filePath: true } })
 }
 
+export function findSongFiles(ids: number[]): Promise<{ id: number; filePath: string; fileName: string }[]> {
+  return prisma.song.findMany({
+    where: { id: { in: ids }, deletedAt: null },
+    select: { id: true, filePath: true, fileName: true }
+  })
+}
+
 /** What the bulk MusicBrainz lookup matches songs to tracks on, plus the fields it may overwrite. */
 export function findSongsForMusicBrainzMatch(ids: number[]) {
   return prisma.song.findMany({
@@ -100,10 +107,10 @@ export async function updateSongPeaks(id: number, peaksJson: string): Promise<vo
 }
 
 /** Modified times for every song under a folder tree (quick-scan change detection). */
-export function getSongModifiedTimesInTree(folderPath: string): Promise<{ filePath: string; modifiedAt: Date | null }[]> {
+export function getSongModifiedTimesInTree(folderPath: string): Promise<{ filePath: string; modifiedAt: Date | null; musicalKeySource: string | null }[]> {
   return prisma.song.findMany({
     where: folderTreeWhere(folderPath),
-    select: { filePath: true, modifiedAt: true }
+    select: { filePath: true, modifiedAt: true, musicalKeySource: true }
   })
 }
 

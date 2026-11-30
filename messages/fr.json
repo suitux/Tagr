@@ -155,6 +155,9 @@
     "composer": "Compositeur",
     "conductor": "Chef d’orchestre",
     "bpm": "BPM",
+    "musicalKey": "Tonalité",
+    "keyEstimated": "estimée",
+    "keyFromTag": "tag du fichier",
     "grouping": "Regroupement",
     "publisher": "Label",
     "catalogNumber": "Numéro de catalogue",
@@ -434,6 +437,7 @@
     }
   },
   "bulkEdit": {
+    "download": "Télécharger",
     "selectAllButton": "Sélectionner tous les morceaux",
     "contextMenu": {
       "selectSong": "Sélectionner le morceau",

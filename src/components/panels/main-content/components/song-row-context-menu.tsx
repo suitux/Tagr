@@ -2,6 +2,7 @@
 
 import {
   CheckSquareIcon,
+  DownloadIcon,
   FolderCheckIcon,
   HistoryIcon,
   ImageUpIcon,
@@ -68,6 +69,14 @@ export function SongRowContextMenu({ row, children, totalSongs }: SongRowContext
     <ContextMenu>
       <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
       <ContextMenuContent>
+        {context?.type !== 'trash' && (
+          <ContextMenuItem asChild>
+            <a href={`/api/songs/${row.id}/download`}>
+              <DownloadIcon />
+              {tBulk('download')}
+            </a>
+          </ContextMenuItem>
+        )}
         <ContextMenuItem onSelect={() => toggle(row.id)}>
           <CheckSquareIcon />
           {tBulk('contextMenu.selectSong')}

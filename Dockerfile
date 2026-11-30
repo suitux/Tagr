@@ -12,6 +12,8 @@ WORKDIR /app
 # Install dependencies based on the preferred package manager
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY prisma ./prisma
+COPY prisma.config.ts ./
+ENV DATABASE_URL=file:/tmp/tagr-build.db
 RUN pnpm install --frozen-lockfile
 RUN pnpm run prisma-generate-client
 
@@ -24,6 +26,7 @@ COPY . .
 
 # Set environment variables for build
 ENV NEXT_TELEMETRY_DISABLED=1
+ENV DATABASE_URL=file:/tmp/tagr-build.db
 
 ARG APP_VERSION=0.0.0
 ENV APP_VERSION=${APP_VERSION}

@@ -1,5 +1,6 @@
 import { readAudioMetadata, scanFolder, type ScanOptions, type ScanProgress } from 'audiotagr'
-import type { ScanResult } from '@/features/metadata/domain'
+import type { ScanResult, SongCreateInput } from '@/features/metadata/domain'
+import { analyzeMusicalKey, readTaggedKey } from '@/features/metadata/musical-key.service'
 import { toSongCreateInput } from '@/features/metadata/song-create-input.adapter'
 import { ScanMode } from '@/features/scan/domain'
 import {
@@ -13,6 +14,7 @@ import {
   replaceScannedSongById
 } from '@/features/songs/songs.repository'
 import { isExcludedFolder } from '@/features/songs/song-file-helpers'
+import type { Song } from '@/generated/prisma/client'
 
 function emptyResult(): ScanResult {
   return {
@@ -25,23 +27,54 @@ function emptyResult(): ScanResult {
 }
 
 /**
- * In quick mode, files whose mtime still matches the stored one are left alone.
+ * In quick mode, unchanged files with a key result are left alone.
  * The mtimes are fetched once per folder rather than per file.
  */
 async function buildSkipCheck(folderPath: string): Promise<ScanOptions['shouldSkip']> {
   const existingSongs = await getSongModifiedTimesInTree(folderPath)
-  const modifiedTimes = new Map(existingSongs.map(song => [song.filePath, song.modifiedAt]))
+  const modifiedTimes = new Map(existingSongs.map(song => [song.filePath, song]))
 
   return (filePath, stats) => {
-    const existingModified = modifiedTimes.get(filePath)
-    return existingModified?.getTime() === stats.mtime.getTime()
+    const existing = modifiedTimes.get(filePath)
+    return !!existing?.musicalKeySource && existing.modifiedAt?.getTime() === stats.mtime.getTime()
+  }
+}
+
+async function populateMusicalKey(
+  songData: SongCreateInput,
+  existing: Pick<Song, 'modifiedAt' | 'musicalKey' | 'musicalKeySource'> | null,
+  onAnalysisError: (error: Error) => void
+) {
+  const taggedKey = readTaggedKey(songData.metadata ?? [])
+  if (taggedKey) {
+    songData.musicalKey = taggedKey
+    songData.musicalKeySource = 'tag'
+  } else if (
+    existing?.musicalKeySource === 'analysis' &&
+    existing.modifiedAt &&
+    songData.modifiedAt &&
+    existing.modifiedAt.getTime() === songData.modifiedAt.getTime()
+  ) {
+    songData.musicalKey = existing.musicalKey
+    songData.musicalKeySource = 'analysis'
+  } else {
+    try {
+      songData.musicalKey = await analyzeMusicalKey(songData.filePath)
+      songData.musicalKeySource = 'analysis'
+    } catch (error) {
+      onAnalysisError(error instanceof Error ? error : new Error(String(error)))
+    }
   }
 }
 
 /** Persist one scanned file, reporting whether it was new or replaced. */
-async function saveScannedSong(songData: ReturnType<typeof toSongCreateInput>): Promise<'added' | 'updated'> {
+async function saveScannedSong(
+  songData: SongCreateInput,
+  onAnalysisError: (error: Error) => void
+): Promise<'added' | 'updated'> {
+  const existing = await findSongByFilePath(songData.filePath)
+  await populateMusicalKey(songData, existing, onAnalysisError)
   const { metadata, pictures, ...songFields } = songData
-  const existing = await findSongByFilePath(songFields.filePath)
 
   if (existing) {
     await replaceScannedSongByFilePath(songFields.filePath, existing.id, songFields, metadata, pictures)
@@ -99,7 +132,10 @@ export async function scanFolderAndUpdateDatabase(
     }
 
     try {
-      const outcome = await saveScannedSong(toSongCreateInput(item.metadata))
+      const outcome = await saveScannedSong(toSongCreateInput(item.metadata), error => {
+        console.error(`Key analysis failed for ${item.filePath}:`, error)
+        result.errors.push({ path: item.filePath, error: `Key analysis failed: ${error.message}` })
+      })
       if (outcome === 'added') {
         result.addedFiles.push(item.filePath)
       } else {
@@ -153,7 +189,10 @@ export async function rescanSongFileAndSaveIntoDb(songId: number) {
     throw new Error('Song not found')
   }
 
-  const { metadata, pictures, ...songFields } = toSongCreateInput(await readAudioMetadata(existingSong.filePath))
-
+  const songData = toSongCreateInput(await readAudioMetadata(existingSong.filePath))
+  await populateMusicalKey(songData, existingSong, error => {
+    console.error(`Key analysis failed for ${existingSong.filePath}:`, error)
+  })
+  const { metadata, pictures, ...songFields } = songData
   return replaceScannedSongById(songId, songFields, metadata, pictures)
 }

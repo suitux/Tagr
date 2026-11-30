@@ -60,6 +60,8 @@ export interface SongCreateInput {
   discTotal: number | null
   year: number | null
   bpm: number | null
+  musicalKey: string | null
+  musicalKeySource: 'tag' | 'analysis' | null
   genre: string | null
   style: string | null
   albumArtist: string | null

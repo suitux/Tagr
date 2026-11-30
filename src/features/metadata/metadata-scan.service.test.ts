@@ -16,6 +16,12 @@ const { mockScanFolder, mockReadAudioMetadata, repo } = vi.hoisted(() => ({
   }
 }))
 
+const analyzeKey = vi.hoisted(() => vi.fn())
+vi.mock('@/features/metadata/musical-key.service', async importOriginal => {
+  const actual = await importOriginal<typeof import('@/features/metadata/musical-key.service')>()
+  return { ...actual, analyzeMusicalKey: analyzeKey }
+})
+
 vi.mock('audiotagr', () => ({
   scanFolder: (...args: unknown[]) => mockScanFolder(...args),
   readAudioMetadata: (...args: unknown[]) => mockReadAudioMetadata(...args)
@@ -23,7 +29,7 @@ vi.mock('audiotagr', () => ({
 
 vi.mock('@/features/songs/songs.repository', () => repo)
 
-import { scanFolderAndUpdateDatabase } from './metadata-scan.service'
+import { rescanSongFileAndSaveIntoDb, scanFolderAndUpdateDatabase } from './metadata-scan.service'
 
 function metadata(filePath: string): AudioFileMetadata {
   return {
@@ -61,6 +67,7 @@ beforeEach(() => {
   repo.findSongByFilePath.mockResolvedValue(null)
   repo.getSongIdsAndPathsInTree.mockResolvedValue([])
   repo.getSongModifiedTimesInTree.mockResolvedValue([])
+  analyzeKey.mockResolvedValue('C major')
 })
 
 describe('persistence', () => {
@@ -141,7 +148,7 @@ describe('orphan deletion', () => {
 describe('quick mode', () => {
   it('skips files whose modification time still matches the database', async () => {
     yields()
-    repo.getSongModifiedTimesInTree.mockResolvedValue([{ filePath: '/music/a.mp3', modifiedAt: new Date(1000) }])
+    repo.getSongModifiedTimesInTree.mockResolvedValue([{ filePath: '/music/a.mp3', modifiedAt: new Date(1000), musicalKeySource: 'analysis' }])
 
     await scanFolderAndUpdateDatabase('/music', undefined, 'quick')
 
@@ -149,6 +156,57 @@ describe('quick mode', () => {
     expect(shouldSkip('/music/a.mp3', { mtime: new Date(1000) })).toBe(true)
     expect(shouldSkip('/music/a.mp3', { mtime: new Date(2000) })).toBe(false)
     expect(shouldSkip('/music/unknown.mp3', { mtime: new Date(1000) })).toBe(false)
+  })
+
+  describe('musical key', () => {
+    it('prefers a file tag over analysis', async () => {
+      const item = song('/music/a.mp3')
+      if (item.kind !== 'song') throw new Error('Expected song')
+      item.metadata.customTags.push({ key: 'ID3v2.4:TKEY', value: 'F#m' })
+      yields(item)
+      await scanFolderAndUpdateDatabase('/music')
+      expect(analyzeKey).not.toHaveBeenCalled()
+      expect(repo.createScannedSong.mock.calls[0][0]).toEqual(expect.objectContaining({ musicalKey: 'F#m', musicalKeySource: 'tag' }))
+    })
+
+    it('analyzes missing tags and reuses an unchanged analysis', async () => {
+      yields(song('/music/a.mp3'))
+      await scanFolderAndUpdateDatabase('/music')
+      expect(analyzeKey).toHaveBeenCalledWith('/music/a.mp3')
+      expect(repo.createScannedSong.mock.calls[0][0]).toEqual(expect.objectContaining({ musicalKey: 'C major', musicalKeySource: 'analysis' }))
+      vi.clearAllMocks()
+      repo.findSongByFilePath.mockResolvedValue({ id: 1, modifiedAt: new Date(0), musicalKey: 'A minor', musicalKeySource: 'analysis' })
+      yields(song('/music/a.mp3'))
+      await scanFolderAndUpdateDatabase('/music')
+      expect(analyzeKey).not.toHaveBeenCalled()
+      expect(repo.replaceScannedSongByFilePath.mock.calls[0][2]).toEqual(expect.objectContaining({ musicalKey: 'A minor', musicalKeySource: 'analysis' }))
+    })
+
+    it('preserves the scanned song and reports analysis failures', async () => {
+      analyzeKey.mockRejectedValue(new Error('ffmpeg unavailable'))
+      yields(song('/music/a.mp3'))
+      const result = await scanFolderAndUpdateDatabase('/music')
+      expect(result.addedFiles).toEqual(['/music/a.mp3'])
+      expect(result.errors[0].error).toContain('ffmpeg unavailable')
+      expect(repo.createScannedSong.mock.calls[0][0]).toEqual(expect.objectContaining({ musicalKey: null, musicalKeySource: null }))
+    })
+
+    it('does not quick-skip songs awaiting key analysis', async () => {
+      repo.getSongModifiedTimesInTree.mockResolvedValue([{ filePath: '/music/a.mp3', modifiedAt: new Date(1000), musicalKeySource: null }])
+      yields()
+      await scanFolderAndUpdateDatabase('/music', undefined, 'quick')
+      expect(mockScanFolder.mock.calls[0][1].shouldSkip('/music/a.mp3', { mtime: new Date(1000) })).toBe(false)
+    })
+
+    it('uses the same tag priority when a single song is rescanned', async () => {
+      repo.findSongById.mockResolvedValue({ id: 1, filePath: '/music/a.mp3' })
+      const data = metadata('/music/a.mp3')
+      data.customTags.push({ key: 'vorbis:INITIALKEY', value: 'G minor' })
+      mockReadAudioMetadata.mockResolvedValue(data)
+      await rescanSongFileAndSaveIntoDb(1)
+      expect(analyzeKey).not.toHaveBeenCalled()
+      expect(repo.replaceScannedSongById.mock.calls[0][1]).toEqual(expect.objectContaining({ musicalKey: 'G minor', musicalKeySource: 'tag' }))
+    })
   })
 
   it('does not fetch modification times in full mode', async () => {

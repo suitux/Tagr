@@ -155,6 +155,9 @@
     "composer": "Композитор",
     "conductor": "Дирижёр",
     "bpm": "BPM",
+    "musicalKey": "Тональность",
+    "keyEstimated": "оценка",
+    "keyFromTag": "тег файла",
     "grouping": "Группировка",
     "publisher": "Издатель",
     "catalogNumber": "Номер каталога",
@@ -434,6 +437,7 @@
     }
   },
   "bulkEdit": {
+    "download": "Скачать",
     "selectAllButton": "Выбрать все песни",
     "contextMenu": {
       "selectSong": "Выбрать песню",

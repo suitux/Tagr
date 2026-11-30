@@ -296,12 +296,19 @@ export function BulkActionBar({ loadedSongs }: BulkActionBarProps) {
         onSetCover={() => setCoverPickerOpen(true)}
         onFetchCovers={() => setConfirmKind('cover')}
         onMusicBrainz={() => setMusicBrainzOpen(true)}
+        canDownload={selectedView !== 'trash'}
         trashMode={!canManageTrash ? null : selectedView === 'trash' ? 'trash' : 'library'}
         canDeletePermanently={canPurgeTrash}
         onMoveToTrash={() => runTrashAction('moveToTrash')}
         onRestore={() => runTrashAction('restore')}
         onDeletePermanently={() => runTrashAction('deletePermanently')}
       />
+
+      {selectedView !== 'trash' && (
+        <form id='bulk-download-form' action='/api/songs/bulk/download' method='post' target='_blank'>
+          <input type='hidden' name='target' value={JSON.stringify(buildBulkTargetFromSelection(selection))} />
+        </form>
+      )}
 
       <BulkMusicBrainzModal
         open={musicBrainzOpen}

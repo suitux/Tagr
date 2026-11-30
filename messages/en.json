@@ -155,6 +155,9 @@
     "composer": "Composer",
     "conductor": "Conductor",
     "bpm": "BPM",
+    "musicalKey": "Key",
+    "keyEstimated": "estimated",
+    "keyFromTag": "file tag",
     "grouping": "Grouping",
     "publisher": "Publisher",
     "catalogNumber": "Catalog Number",
@@ -434,6 +437,7 @@
     }
   },
   "bulkEdit": {
+    "download": "Download",
     "selectAllButton": "Select all songs",
     "contextMenu": {
       "selectSong": "Select song",

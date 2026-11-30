@@ -155,6 +155,9 @@
     "composer": "Композитор",
     "conductor": "Диригент",
     "bpm": "BPM",
+    "musicalKey": "Тональність",
+    "keyEstimated": "оцінка",
+    "keyFromTag": "тег файлу",
     "grouping": "Групування",
     "publisher": "Видавець",
     "catalogNumber": "Каталожний номер",
@@ -434,6 +437,7 @@
     }
   },
   "bulkEdit": {
+    "download": "Завантажити",
     "selectAllButton": "Вибрати всі пісні",
     "contextMenu": {
       "selectSong": "Вибрати пісню",

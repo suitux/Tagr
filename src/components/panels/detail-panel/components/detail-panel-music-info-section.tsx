@@ -158,6 +158,13 @@ export function DetailPanelMusicInfoSection({ song }: DetailPanelMusicInfoSectio
           type='number'
         />
       )}
+      {isFieldVisible('musicalKey') && (
+        <DetailPanelRow
+          icon={<MusicIcon className='w-4 h-4' />}
+          label={t('musicalKey')}
+          value={song.musicalKey ? `${song.musicalKey} (${song.musicalKeySource === 'analysis' ? t('keyEstimated') : t('keyFromTag')})` : null}
+        />
+      )}
       {isFieldVisible('grouping') && (
         <DetailPanelRow
           icon={<FolderIcon className='w-4 h-4' />}

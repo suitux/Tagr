@@ -198,6 +198,13 @@ export function useSongColumns(metadataKeys: string[] = [], options: UseSongColu
       size: 80
     },
     {
+      id: 'musicalKey',
+      accessorKey: 'musicalKey',
+      header: ({ column }) => <SortableHeader column={column} label={t('musicalKey')} />,
+      cell: ({ row }) => textCell(row.original.musicalKey),
+      size: 100
+    },
+    {
       id: 'genre',
       accessorKey: 'genre',
       header: ({ column }) => <SortableHeader column={column} label={t('genre')} />,

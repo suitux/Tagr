@@ -81,6 +81,7 @@ export const DEFAULT_VISIBLE_COLUMNS: ColumnVisibilityState = {
   genre: true,
   style: false,
   bpm: true,
+  musicalKey: true,
   duration: false,
   fileSize: false,
   modifiedAt: false,

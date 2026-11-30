@@ -155,6 +155,9 @@
     "composer": "Komponist",
     "conductor": "Dirigent",
     "bpm": "BPM",
+    "musicalKey": "Tonart",
+    "keyEstimated": "geschätzt",
+    "keyFromTag": "Datei-Tag",
     "grouping": "Gruppierung",
     "publisher": "Label",
     "catalogNumber": "Katalognummer",
@@ -434,6 +437,7 @@
     }
   },
   "bulkEdit": {
+    "download": "Herunterladen",
     "selectAllButton": "Alle Songs auswählen",
     "contextMenu": {
       "selectSong": "Song auswählen",

@@ -155,6 +155,9 @@
     "composer": "Compositor",
     "conductor": "Director",
     "bpm": "BPM",
+    "musicalKey": "Tonalidad",
+    "keyEstimated": "estimada",
+    "keyFromTag": "etiqueta del archivo",
     "grouping": "Agrupación",
     "publisher": "Sello",
     "catalogNumber": "Número de catálogo",
@@ -434,6 +437,7 @@
     }
   },
   "bulkEdit": {
+    "download": "Descargar",
     "selectAllButton": "Seleccionar todas las canciones",
     "contextMenu": {
       "selectSong": "Seleccionar canción",

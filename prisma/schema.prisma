@@ -34,6 +34,8 @@ model Song {
   discTotal           Int?      @map("disc_total")
   year                Int?
   bpm                 Int?
+  musicalKey          String?   @map("musical_key")
+  musicalKeySource    String?   @map("musical_key_source")
   genre               String?
   style               String?
   albumArtist         String?   @map("album_artist")

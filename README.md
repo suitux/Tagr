@@ -35,6 +35,8 @@ Tagr lets you browse, edit, and manage audio file tags from any browser — desk
 - **Star ratings** (1–5) with a visual widget
 - Support for track/disc numbering, sort fields, catalog numbers, barcodes, and extended tags
 - Read-only display of audio properties (codec, bitrate, sample rate, channels, bits per sample)
+- Musical key is read from existing key tags (including ID3 TKEY and INITIALKEY). If absent, Tagr estimates it with Essentia from up to the first 90 seconds of audio; the estimate is stored in the database, not written to the file. Analysis requires FFmpeg (included in the Docker image) and is an estimate, not a guarantee. A scan populates existing libraries; a quick scan also processes tracks without a prior key result. Silent or very short tracks have no estimated key, and analysis errors appear in the scan summary.
+- Download a track from its context menu, or download a selection as a streamed ZIP archive. The bulk selection limit is 50,000 tracks.
 
 ![Search and metadata editing](docs/basic-search.png)
 

@@ -155,6 +155,9 @@
     "composer": "Кампазітар",
     "conductor": "Дырыжор",
     "bpm": "BPM",
+    "musicalKey": "Танальнасць",
+    "keyEstimated": "ацэнена",
+    "keyFromTag": "тэг файла",
     "grouping": "Групаванне",
     "publisher": "Выдавец",
     "catalogNumber": "Нумар каталога",
@@ -434,6 +437,7 @@
     }
   },
   "bulkEdit": {
+    "download": "Спампаваць",
     "selectAllButton": "Выбраць усе песні",
     "contextMenu": {
       "selectSong": "Выбраць песню",
