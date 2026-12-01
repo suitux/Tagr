@@ -29,6 +29,10 @@ vi.mock('@/features/songs/hooks/use-metadata-keys', () => ({
   useMetadataKeys: () => ({ data: mockMetadataKeys.current })
 }))
 
+vi.mock('@/features/songs/hooks/use-musical-key-format', () => ({
+  useMusicalKeyFormat: () => ({ format: 'standard' })
+}))
+
 vi.mock('next-auth/react', () => ({
   useSession: () => ({ data: { user: { role: 'listener' } } })
 }))

@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { DEFAULT_VISIBLE_COLUMNS } from '@/features/config/domain'
 import type { ColumnField, SongSortDirection } from '@/features/songs/domain'
 import { useDefaultSortOrder } from '@/features/songs/hooks/use-default-sort-order'
+import { useMusicalKeyFormat } from '@/features/songs/hooks/use-musical-key-format'
 
 // Every standard column of the song list, in the order the column picker lists them
 const SORT_FIELDS = Object.keys(DEFAULT_VISIBLE_COLUMNS) as (keyof typeof DEFAULT_VISIBLE_COLUMNS)[]
@@ -14,6 +15,7 @@ export function SongListSettings() {
   const t = useTranslations('songListSettings')
   const tFields = useTranslations('fields')
   const { defaultSorting, setDefaultSorting, isPending } = useDefaultSortOrder()
+  const { format, setFormat, isPending: isFormatPending } = useMusicalKeyFormat()
 
   return (
     <div className='flex flex-col gap-4'>
@@ -54,6 +56,21 @@ export function SongListSettings() {
             <SelectContent>
               <SelectItem value='asc'>{t('ascending')}</SelectItem>
               <SelectItem value='desc'>{t('descending')}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div className='flex flex-col gap-2'>
+          <Label htmlFor='musical-key-format'>{t('keyFormatLabel')}</Label>
+          <p className='text-xs text-muted-foreground'>{t('keyFormatDescription')}</p>
+          <Select value={format} onValueChange={value => {
+            if (value === 'standard' || value === 'camelot') setFormat(value)
+          }} disabled={isFormatPending}>
+            <SelectTrigger id='musical-key-format' className='w-56'>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value='standard'>{t('keyFormatStandard')}</SelectItem>
+              <SelectItem value='camelot'>{t('keyFormatCamelot')}</SelectItem>
             </SelectContent>
           </Select>
         </div>

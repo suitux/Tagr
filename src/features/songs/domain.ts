@@ -20,6 +20,7 @@ export type SongSortField =
   | 'discTotal'
   | 'year'
   | 'bpm'
+  | 'musicalKey'
   | 'genre'
   | 'style'
   | 'albumArtist'

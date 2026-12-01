@@ -1,7 +1,7 @@
 'use client'
 
 import { PencilIcon, TrashIcon } from 'lucide-react'
-import { HTMLInputTypeAttribute, useState } from 'react'
+import { HTMLInputTypeAttribute, type ReactNode, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { SongMetadataUpdate } from '@/features/metadata/domain'
@@ -20,6 +20,8 @@ interface BaseRowProps {
   value?: string | number | boolean | null
   isAPath?: boolean
   songId?: number
+  valueClassName?: string
+  displayValue?: ReactNode
 }
 
 interface StandardRowProps extends BaseRowProps {
@@ -142,7 +144,7 @@ export function DetailPanelRow(props: DetailPanelRowProps) {
         <div
           className={cn('flex items-start gap-2', { 'cursor-pointer': clickToEdit })}
           onClick={clickToEdit ? () => setIsEditing(true) : undefined}>
-          <ExpandableText value={displayValue} isPath={isAPath} preserveWhitespace={type === 'textarea'} />
+          {props.displayValue ?? <ExpandableText value={displayValue} isPath={isAPath} preserveWhitespace={type === 'textarea'} className={props.valueClassName} />}
           {canEdit && type === 'date' && <DatePickerEdit value={value as string | number | null} onSave={handleSave} />}
           {canEdit && type !== 'date' && (
             <Button

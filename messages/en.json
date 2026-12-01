@@ -155,6 +155,9 @@
     "composer": "Composer",
     "conductor": "Conductor",
     "bpm": "BPM",
+    "musicalKey": "Key",
+    "keyEstimated": "estimated",
+    "keyFromTag": "file tag",
     "grouping": "Grouping",
     "publisher": "Publisher",
     "catalogNumber": "Catalog Number",
@@ -434,6 +437,7 @@
     }
   },
   "bulkEdit": {
+    "download": "Download",
     "selectAllButton": "Select all songs",
     "contextMenu": {
       "selectSong": "Select song",
@@ -561,6 +565,7 @@
       "users": "Users",
       "integrations": "Third party integrations",
       "songList": "Song list",
+      "analysis": "Audio analysis",
       "detailPanel": "Song panel",
       "insights": "Insights",
       "language": "Language",
@@ -574,10 +579,32 @@
     "noCustomTags": "No custom tags in your library yet",
     "tooltip": "Choose visible fields"
   },
+  "analysis": {
+    "settingsTitle": "BPM analysis range",
+    "settingsDescription": "Applies to the whole library. After changing the range, rescan tracks (a quick scan is sufficient) to update existing estimates. Tagged BPM values are not changed. The estimate may be adjusted to half or double tempo to fit the range.",
+    "minimumBpm": "Minimum BPM",
+    "maximumBpm": "Maximum BPM",
+    "invalidRange": "Enter whole numbers between 40 and 300; the minimum must be lower than the maximum.",
+    "saveSettings": "Save settings",
+    "settingsSaved": "BPM range saved",
+    "loadingSettings": "Loading settings...",
+    "settingsError": "Could not load BPM settings",
+    "save": "Save analysis to files",
+    "description": "Write selected estimated values into the original audio files. Existing BPM and key tags are never overwritten. Rescan changed files first. Direct changes to Nextcloud files may require a Nextcloud file scan.",
+    "bpm": "Save estimated BPM",
+    "key": "Save estimated key",
+    "cancel": "Cancel",
+    "saveError": "Could not save analysis",
+    "result": "Saved: {saved}; skipped: {skipped}; failed: {failed}"
+  },
   "songListSettings": {
     "title": "Default sorting",
     "description": "How the song list is ordered while no column is sorted. Clicking a column header still sorts by that column; clearing that sort returns to this order.",
     "fieldLabel": "Sort by",
+    "keyFormatLabel": "Musical key display",
+    "keyFormatDescription": "Applies to tagged and estimated keys in the song list and details. Unrecognized values remain unchanged.",
+    "keyFormatStandard": "Standard (A minor)",
+    "keyFormatCamelot": "Alphanumeric Camelot (8A)",
     "directionLabel": "Order",
     "ascending": "Ascending",
     "descending": "Descending"

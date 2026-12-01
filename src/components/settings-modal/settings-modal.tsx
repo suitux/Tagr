@@ -2,6 +2,7 @@
 
 import {
   ChartNoAxesColumnIcon,
+  ActivityIcon,
   LanguagesIcon,
   ListMusicIcon,
   PanelRightIcon,
@@ -22,6 +23,7 @@ import type { UserRole } from '@/features/users/domain'
 import { hasMinimumRole } from '@/features/users/lib/hasMinimumRole'
 import { useBreakpoint } from '@/hooks/use-breakpoint'
 import { DetailPanelSettings } from './components/detail-panel-settings'
+import { AnalysisSettings } from './components/analysis-settings'
 import { InsightsSettings } from './components/insights-settings'
 import { LanguageSettings } from './components/language-settings'
 import { ListenBrainzSettings } from './components/listenbrainz-settings'
@@ -47,6 +49,7 @@ const SETTINGS_SECTIONS = [
     Content: ListenBrainzSettings
   },
   { id: 'songList', labelKey: 'songList', icon: ListMusicIcon, minimumRole: 'listener', Content: SongListSettings },
+  { id: 'analysis', labelKey: 'analysis', icon: ActivityIcon, minimumRole: 'tagger', Content: AnalysisSettings },
   {
     id: 'detailPanel',
     labelKey: 'detailPanel',

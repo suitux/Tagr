@@ -6,6 +6,7 @@ import {
   ImageDownIcon,
   ImageUpIcon,
   RefreshCwIcon,
+  SaveIcon,
   Share2Icon,
   EyeDashedIcon,
   XIcon
@@ -13,6 +14,7 @@ import {
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { HistoryModal } from '@/components/history-modal/history-modal'
+import { SaveAnalysisDialog } from '@/components/save-analysis-dialog'
 import { SettingsModal } from '@/components/settings-modal/settings-modal'
 import { Button } from '@/components/ui/button'
 import {
@@ -43,11 +45,17 @@ export function DetailPanelToolbar({ song, displayTitle, onShare, onMusicBrainzL
   const tShare = useTranslations('share')
   const tPreviewCard = useTranslations('previewCard')
   const tDetailPanelSettings = useTranslations('detailPanelSettings')
+  const tAnalysis = useTranslations('analysis')
   const { setSelectedSongId } = useSelectedSong()
   const { mutate: rescanSong, isPending: isRescanning } = useRescanSong()
   const [historyOpen, setHistoryOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [saveOpen, setSaveOpen] = useState(false)
   const canEdit = useCanEditSong()
+  const canSaveAnalysis = canEdit && (
+    (song.bpmSource === 'analysis' && song.bpm != null) ||
+    (song.musicalKeySource === 'analysis' && !!song.musicalKey)
+  )
   // A trashed song has nothing to share: its link would not resolve.
   const canShare = !useIsSongReadOnly()
 
@@ -63,6 +71,16 @@ export function DetailPanelToolbar({ song, displayTitle, onShare, onMusicBrainzL
 
         {/* Desktop buttons */}
         <div className='hidden md:flex gap-1'>
+          {canSaveAnalysis && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button variant='ghost' size='icon' className='h-7 w-7' aria-label={tAnalysis('save')} onClick={() => setSaveOpen(true)}>
+                  <SaveIcon className='h-4 w-4' />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>{tAnalysis('save')}</TooltipContent>
+            </Tooltip>
+          )}
           {canShare && (
             <Tooltip>
               <TooltipTrigger asChild>
@@ -120,6 +138,12 @@ export function DetailPanelToolbar({ song, displayTitle, onShare, onMusicBrainzL
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align='end'>
+              {canSaveAnalysis && (
+                <DropdownMenuItem onClick={() => setSaveOpen(true)}>
+                  <SaveIcon />
+                  {tAnalysis('save')}
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem onClick={onDownloadCover}>
                 <ImageDownIcon />
                 {tPreviewCard('downloadCover')}
@@ -151,6 +175,7 @@ export function DetailPanelToolbar({ song, displayTitle, onShare, onMusicBrainzL
 
       <HistoryModal open={historyOpen} onOpenChange={setHistoryOpen} songId={song.id} songTitle={displayTitle} />
       <SettingsModal open={settingsOpen} onOpenChange={setSettingsOpen} section='detailPanel' />
+      {saveOpen && <SaveAnalysisDialog open={saveOpen} onOpenChange={setSaveOpen} target={{ mode: 'ids', songIds: [song.id] }} />}
     </>
   )
 }

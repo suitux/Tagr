@@ -31,6 +31,11 @@ vi.mock('@/components/settings-modal/settings-modal', () => ({
     open ? <div data-testid='settings-modal'>{section}</div> : null
 }))
 
+vi.mock('@/components/save-analysis-dialog', () => ({
+  SaveAnalysisDialog: ({ target }: { target: { songIds: number[] } }) =>
+    <div data-testid='save-analysis-dialog'>{target.songIds.join(',')}</div>
+}))
+
 const mockSong = { id: 1, title: 'Test Song' } as Song
 
 const defaultProps = {
@@ -70,6 +75,38 @@ beforeEach(() => {
 })
 
 describe('DetailPanelToolbar - role-based actions', () => {
+  it.each(['admin', 'tagger'])('%s can open the analysis save dialog for the displayed song', async role => {
+    mockSession.data = { user: { role } }
+    const user = userEvent.setup()
+    render(<TooltipProvider><DetailPanelToolbar {...defaultProps} song={{ ...mockSong, bpm: 174, bpmSource: 'analysis' }} /></TooltipProvider>)
+    await user.click(screen.getByRole('button', { name: 'analysis.save' }))
+    expect(screen.getByTestId('save-analysis-dialog')).toHaveTextContent('1')
+  })
+
+  it('does not offer saving to listeners or without an estimated value', () => {
+    mockSession.data = { user: { role: 'listener' } }
+    const { rerender } = render(<TooltipProvider><DetailPanelToolbar {...defaultProps} song={{ ...mockSong, bpm: 174, bpmSource: 'analysis' }} /></TooltipProvider>)
+    expect(screen.queryByRole('button', { name: 'analysis.save' })).not.toBeInTheDocument()
+    mockSession.data = { user: { role: 'admin' } }
+    rerender(<TooltipProvider><DetailPanelToolbar {...defaultProps} song={{ ...mockSong, bpm: null, bpmSource: 'analysis' }} /></TooltipProvider>)
+    expect(screen.queryByRole('button', { name: 'analysis.save' })).not.toBeInTheDocument()
+  })
+
+  it('does not offer saving an estimate for a trashed song', () => {
+    mockSession.data = { user: { role: 'admin' } }
+    render(<TooltipProvider><ReadOnlySongProvider value={true}><DetailPanelToolbar {...defaultProps} song={{ ...mockSong, bpm: 174, bpmSource: 'analysis' }} /></ReadOnlySongProvider></TooltipProvider>)
+    expect(screen.queryByRole('button', { name: 'analysis.save' })).not.toBeInTheDocument()
+  })
+
+  it('offers saving from the mobile menu', async () => {
+    mockSession.data = { user: { role: 'tagger' } }
+    const user = userEvent.setup()
+    const { container } = render(<TooltipProvider><DetailPanelToolbar {...defaultProps} song={{ ...mockSong, musicalKey: 'C major', musicalKeySource: 'analysis' }} /></TooltipProvider>)
+    await user.click(container.querySelector('.lucide-ellipsis-vertical')!.closest('button')!)
+    await user.click(screen.getByRole('menuitem', { name: 'analysis.save' }))
+    expect(screen.getByTestId('save-analysis-dialog')).toHaveTextContent('1')
+  })
+
   describe('desktop buttons', () => {
     it('tagger sees rescan, musicbrainz, and history buttons', () => {
       const { container } = renderToolbar('tagger')

@@ -10,9 +10,10 @@ interface ExpandableTextProps {
   value: string | number | null | undefined | boolean
   isPath?: boolean
   preserveWhitespace?: boolean
+  className?: string
 }
 
-export function ExpandableText({ value, isPath, preserveWhitespace }: ExpandableTextProps) {
+export function ExpandableText({ value, isPath, preserveWhitespace, className }: ExpandableTextProps) {
   const t = useTranslations('common')
   const [isExpanded, setIsExpanded] = useState(false)
   const [isClamped, setIsClamped] = useState(false)
@@ -33,7 +34,7 @@ export function ExpandableText({ value, isPath, preserveWhitespace }: Expandable
             'text-xs': isPath,
             'whitespace-pre-wrap': preserveWhitespace,
             'line-clamp-3': !isExpanded
-          })}>
+          }, className)}>
           {value}
         </p>
       </div>

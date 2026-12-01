@@ -1,6 +1,6 @@
 'use client'
 
-import { ArchiveRestoreIcon, ImageIcon, ImageUpIcon, PencilIcon, Trash2Icon, XIcon } from 'lucide-react'
+import { ArchiveRestoreIcon, DownloadIcon, ImageIcon, ImageUpIcon, PencilIcon, SaveIcon, Trash2Icon, XIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import { useBreakpoint } from '@/hooks/use-breakpoint'
@@ -16,6 +16,8 @@ interface BulkActionBarPillProps {
   onSetCover: () => void
   onFetchCovers: () => void
   onMusicBrainz: () => void
+  onSaveAnalysis?: () => void
+  canDownload: boolean
   /** `library`: offer moving to the trash; `trash`: restore / delete for good instead of editing; `null`: neither. */
   trashMode: 'library' | 'trash' | null
   /** Removing files for good is reserved to admins. */
@@ -33,6 +35,8 @@ export function BulkActionBarPill({
   onSetCover,
   onFetchCovers,
   onMusicBrainz,
+  onSaveAnalysis,
+  canDownload,
   trashMode,
   canDeletePermanently,
   onMoveToTrash,
@@ -41,6 +45,7 @@ export function BulkActionBarPill({
 }: BulkActionBarPillProps) {
   const tBulk = useTranslations('bulkEdit')
   const tTrash = useTranslations('trash')
+  const tAnalysis = useTranslations('analysis')
   const disabled = count === 0 || busy
   const breakpoint = useBreakpoint()
   const hasPlayer = usePlayerStore(s => s.currentSong) !== null
@@ -87,10 +92,27 @@ export function BulkActionBarPill({
           </>
         ) : (
           <>
+            {canDownload && (
+              <Button
+                variant='secondary'
+                size='icon-sm'
+                type='submit'
+                form='bulk-download-form'
+                disabled={disabled}
+                aria-label={tBulk('download')}
+                title={tBulk('download')}>
+                <DownloadIcon />
+              </Button>
+            )}
             <Button size='sm' onClick={onEdit} disabled={disabled} aria-label={tBulk('actionBar.edit')}>
               <PencilIcon />
               <span className='hidden sm:inline'>{tBulk('actionBar.edit')}</span>
             </Button>
+            {onSaveAnalysis && (
+              <Button variant='secondary' size='icon-sm' onClick={onSaveAnalysis} disabled={disabled} aria-label={tAnalysis('save')} title={tAnalysis('save')}>
+                <SaveIcon />
+              </Button>
+            )}
             <Button
               variant='secondary'
               size='sm'
