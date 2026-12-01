@@ -107,10 +107,10 @@ export async function updateSongPeaks(id: number, peaksJson: string): Promise<vo
 }
 
 /** Modified times for every song under a folder tree (quick-scan change detection). */
-export function getSongModifiedTimesInTree(folderPath: string): Promise<{ filePath: string; modifiedAt: Date | null; musicalKeySource: string | null; bpmSource: string | null }[]> {
+export function getSongModifiedTimesInTree(folderPath: string): Promise<{ filePath: string; modifiedAt: Date | null; musicalKeySource: string | null; bpmSource: string | null; bpmAnalysisRange: string | null }[]> {
   return prisma.song.findMany({
     where: folderTreeWhere(folderPath),
-    select: { filePath: true, modifiedAt: true, musicalKeySource: true, bpmSource: true }
+    select: { filePath: true, modifiedAt: true, musicalKeySource: true, bpmSource: true, bpmAnalysisRange: true }
   })
 }
 

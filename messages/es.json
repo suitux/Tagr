@@ -565,6 +565,7 @@
       "users": "Usuarios",
       "integrations": "Integraciones de terceros",
       "songList": "Lista de canciones",
+      "analysis": "Análisis de audio",
       "detailPanel": "Panel de canción",
       "insights": "Insights",
       "language": "Idioma",
@@ -579,6 +580,15 @@
     "tooltip": "Elegir campos visibles"
   },
   "analysis": {
+    "settingsTitle": "Intervalo de BPM para el análisis",
+    "settingsDescription": "Se aplica a toda la biblioteca. Tras cambiarlo, vuelve a escanear las canciones (basta un escaneo rápido) para actualizar las estimaciones. Los BPM etiquetados no cambian. La estimación puede dividirse o multiplicarse por dos para ajustarse al intervalo.",
+    "minimumBpm": "BPM mínimo",
+    "maximumBpm": "BPM máximo",
+    "invalidRange": "Introduce números enteros entre 40 y 300; el mínimo debe ser menor que el máximo.",
+    "saveSettings": "Guardar ajustes",
+    "settingsSaved": "Intervalo de BPM guardado",
+    "loadingSettings": "Cargando ajustes...",
+    "settingsError": "No se pudieron cargar los ajustes de BPM",
     "save": "Guardar análisis en archivos",
     "description": "Escribe las estimaciones seleccionadas en los archivos originales sin sobrescribir etiquetas de BPM o tonalidad existentes. Vuelve a escanear los archivos modificados primero. Nextcloud puede necesitar un escaneo de archivos.",
     "bpm": "Guardar BPM estimados",

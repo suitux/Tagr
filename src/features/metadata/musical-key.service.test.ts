@@ -6,6 +6,7 @@ import { readAudioMetadata } from 'audiotagr'
 import { describe, expect, it } from 'vitest'
 import { analyzeBpm, analyzeMusicalKey, estimateBpm, estimateMusicalKey, readTaggedKey } from './musical-key.service'
 import { writeMetadataToFile } from './metadata-write.service'
+import { fitBpmToRange, isBpmRange } from './bpm-range'
 
 describe('musical key tags', () => {
   it.each([
@@ -24,6 +25,23 @@ describe('musical key tags', () => {
 })
 
 describe('key analysis', () => {
+  it('uses the selected range to resolve real half-tempo estimates', async () => {
+    const bpm = 174
+    const samples = Float32Array.from({ length: 44100 * 20 }, (_, i) => {
+      const t = (i / 44100) % (60 / bpm)
+      return Math.exp(-t * 60) * Math.sin(2 * Math.PI * 180 * t)
+    })
+    expect(await estimateBpm(samples, { min: 120, max: 200 })).toBe(174)
+  }, 30000)
+
+  it('only uses valid half/double-tempo candidates within the range', () => {
+    expect(fitBpmToRange(87, { min: 120, max: 200 })).toBe(174)
+    expect(fitBpmToRange(174, { min: 70, max: 100 })).toBe(87)
+    expect(fitBpmToRange(87, { min: 130, max: 150 })).toBeNull()
+    expect(isBpmRange({ min: 200, max: 120 })).toBe(false)
+    expect(isBpmRange({ min: 40, max: 301 })).toBe(false)
+    expect(isBpmRange({ min: 120.5, max: 200 })).toBe(false)
+  })
   it.each([90, 120])('measures a synthetic %i BPM beat using the real extractor', async bpm => {
     const samples = Float32Array.from({ length: 44100 * 20 }, (_, i) => {
       const t = (i / 44100) % (60 / bpm)

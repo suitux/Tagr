@@ -3,6 +3,7 @@ import { createRequire } from 'module'
 import path from 'path'
 import { Worker } from 'worker_threads'
 import type { TagKeyValue } from 'audiotagr/tags'
+import { DEFAULT_BPM_RANGE, fitBpmToRange, isBpmRange, type BpmRange } from './bpm-range'
 
 const SAMPLE_RATE = 11025
 const MAX_SECONDS = 90
@@ -59,7 +60,7 @@ const WORKER_SOURCE = `
     const audio = essentia.arrayToVector(new Float32Array(workerData.samples))
     try {
       const result = workerData.kind === 'bpm'
-        ? essentia.PercivalBpmEstimator(audio, 1024, 2048, 128, 128, 210, 50, workerData.sampleRate)
+        ? essentia.PercivalBpmEstimator(audio, 1024, 2048, 128, 128, workerData.range.max, workerData.range.min, workerData.sampleRate)
         : essentia.KeyExtractor(audio, true, 4096, 4096, 12, 3500, 60, 25, 0.2, 'bgate', workerData.sampleRate)
       parentPort.postMessage(result)
     } finally {
@@ -79,7 +80,7 @@ interface AnalysisResult {
   error?: string
 }
 
-async function estimate(samples: Float32Array<ArrayBuffer>, kind: 'key' | 'bpm', sampleRate: number): Promise<AnalysisResult | null> {
+async function estimate(samples: Float32Array<ArrayBuffer>, kind: 'key' | 'bpm', sampleRate: number, range: BpmRange = DEFAULT_BPM_RANGE): Promise<AnalysisResult | null> {
   let energy = 0
   for (const sample of samples) energy += sample * sample
   if (samples.length < sampleRate * (kind === 'bpm' ? 10 : 2) || energy / samples.length < 1e-8) return null
@@ -93,7 +94,8 @@ async function estimate(samples: Float32Array<ArrayBuffer>, kind: 'key' | 'bpm',
         wasm: nodeRequire.resolve('essentia.js/dist/essentia-wasm.umd.js'),
         samples: samples.buffer,
         sampleRate,
-        kind
+        kind,
+        range
       },
       transferList: [samples.buffer]
     })
@@ -119,17 +121,18 @@ export async function estimateMusicalKey(samples: Float32Array<ArrayBuffer>): Pr
   return `${result.key} ${result.scale}`
 }
 
-export async function estimateBpm(samples: Float32Array<ArrayBuffer>): Promise<number | null> {
-  const result = await estimate(samples, 'bpm', 44100)
+export async function estimateBpm(samples: Float32Array<ArrayBuffer>, range: BpmRange = DEFAULT_BPM_RANGE): Promise<number | null> {
+  if (!isBpmRange(range)) throw new Error('Invalid BPM range')
+  const result = await estimate(samples, 'bpm', 44100, range)
   if (!result) return null
   if (typeof result.bpm !== 'number' || !Number.isFinite(result.bpm) || result.bpm <= 0) {
     throw new Error('Invalid BPM analysis result')
   }
-  return Math.round(result.bpm)
+  return fitBpmToRange(result.bpm, range)
 }
 
-export async function analyzeBpm(filePath: string): Promise<number | null> {
-  return estimateBpm(await decodeAudio(filePath, 44100))
+export async function analyzeBpm(filePath: string, range: BpmRange = DEFAULT_BPM_RANGE): Promise<number | null> {
+  return estimateBpm(await decodeAudio(filePath, 44100), range)
 }
 
 export async function analyzeMusicalKey(filePath: string): Promise<string | null> {

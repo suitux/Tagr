@@ -565,6 +565,7 @@
       "users": "Usuaris",
       "integrations": "Integracions de tercers",
       "songList": "Llista de cançons",
+      "analysis": "Anàlisi d'àudio",
       "detailPanel": "Panell de la cançó",
       "insights": "Insights",
       "language": "Idioma",
@@ -579,6 +580,15 @@
     "tooltip": "Tria els camps visibles"
   },
   "analysis": {
+    "settingsTitle": "Interval de BPM per a l'anàlisi",
+    "settingsDescription": "S'aplica a tota la biblioteca. Després de canviar-lo, torna a escanejar les cançons (n'hi ha prou amb un escaneig ràpid) per actualitzar les estimacions. Els BPM etiquetats no canvien. L'estimació es pot dividir o multiplicar per dos per ajustar-se a l'interval.",
+    "minimumBpm": "BPM mínim",
+    "maximumBpm": "BPM màxim",
+    "invalidRange": "Introdueix nombres enters entre 40 i 300; el mínim ha de ser inferior al màxim.",
+    "saveSettings": "Desa la configuració",
+    "settingsSaved": "Interval de BPM desat",
+    "loadingSettings": "S'està carregant la configuració...",
+    "settingsError": "No s'ha pogut carregar la configuració de BPM",
     "save": "Desa l'anàlisi als fitxers",
     "description": "Escriu les estimacions seleccionades als fitxers originals sense sobreescriure etiquetes de BPM o tonalitat existents. Torna a escanejar primer els fitxers modificats. Nextcloud pot necessitar un escaneig de fitxers.",
     "bpm": "Desa els BPM estimats",

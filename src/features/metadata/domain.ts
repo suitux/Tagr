@@ -66,6 +66,7 @@ export interface SongCreateInput {
   year: number | null
   bpm: number | null
   bpmSource: 'tag' | 'analysis' | null
+  bpmAnalysisRange: string | null
   musicalKey: string | null
   musicalKeySource: 'tag' | 'analysis' | null
   genre: string | null

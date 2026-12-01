@@ -565,6 +565,7 @@
       "users": "Benutzer",
       "integrations": "Integrationen von Drittanbietern",
       "songList": "Songliste",
+      "analysis": "Audioanalyse",
       "detailPanel": "Song-Panel",
       "insights": "Insights",
       "language": "Sprache",
@@ -579,6 +580,15 @@
     "tooltip": "Sichtbare Felder wählen"
   },
   "analysis": {
+    "settingsTitle": "BPM-Bereich für die Analyse",
+    "settingsDescription": "Gilt für die gesamte Bibliothek. Nach einer Änderung Tracks erneut scannen (ein schneller Scan genügt), um bestehende Schätzungen zu aktualisieren. Vorhandene BPM-Tags bleiben unverändert. Die Schätzung kann halbiert oder verdoppelt werden, damit sie im Bereich liegt.",
+    "minimumBpm": "Minimale BPM",
+    "maximumBpm": "Maximale BPM",
+    "invalidRange": "Ganze Zahlen zwischen 40 und 300 eingeben; das Minimum muss kleiner als das Maximum sein.",
+    "saveSettings": "Einstellungen speichern",
+    "settingsSaved": "BPM-Bereich gespeichert",
+    "loadingSettings": "Einstellungen werden geladen...",
+    "settingsError": "BPM-Einstellungen konnten nicht geladen werden",
     "save": "Analysewerte in Dateien speichern",
     "description": "Schreibt die gewählten Schätzwerte in die Originaldateien. Vorhandene BPM- und Tonart-Tags werden nicht überschrieben. Geänderte Dateien zuerst neu scannen. Bei Nextcloud-Dateien kann danach ein Nextcloud-Dateiscan nötig sein.",
     "bpm": "Geschätzte BPM speichern",

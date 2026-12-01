@@ -35,6 +35,7 @@ model Song {
   year                Int?
   bpm                 Int?
   bpmSource           String?   @map("bpm_source")
+  bpmAnalysisRange    String?   @map("bpm_analysis_range")
   musicalKey          String?   @map("musical_key")
   musicalKeySource    String?   @map("musical_key_source")
   genre               String?

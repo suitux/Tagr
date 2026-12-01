@@ -565,6 +565,7 @@
       "users": "Utilisateurs",
       "integrations": "Intégrations tierces",
       "songList": "Liste des morceaux",
+      "analysis": "Analyse audio",
       "detailPanel": "Panneau du morceau",
       "insights": "Insights",
       "language": "Langue",
@@ -579,6 +580,15 @@
     "tooltip": "Choisir les champs visibles"
   },
   "analysis": {
+    "settingsTitle": "Plage de BPM pour l'analyse",
+    "settingsDescription": "S'applique à toute la bibliothèque. Après une modification, relancez l'analyse des morceaux (une analyse rapide suffit) pour actualiser les estimations. Les BPM déjà présents dans les tags ne changent pas. L'estimation peut être divisée ou multipliée par deux pour respecter la plage.",
+    "minimumBpm": "BPM minimum",
+    "maximumBpm": "BPM maximum",
+    "invalidRange": "Saisissez des nombres entiers entre 40 et 300 ; le minimum doit être inférieur au maximum.",
+    "saveSettings": "Enregistrer les paramètres",
+    "settingsSaved": "Plage de BPM enregistrée",
+    "loadingSettings": "Chargement des paramètres...",
+    "settingsError": "Impossible de charger les paramètres BPM",
     "save": "Enregistrer l'analyse dans les fichiers",
     "description": "Écrit les estimations sélectionnées dans les fichiers originaux sans remplacer les tags BPM ou tonalité existants. Réanalysez d'abord les fichiers modifiés. Nextcloud peut nécessiter un scan des fichiers.",
     "bpm": "Enregistrer les BPM estimés",

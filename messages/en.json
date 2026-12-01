@@ -565,6 +565,7 @@
       "users": "Users",
       "integrations": "Third party integrations",
       "songList": "Song list",
+      "analysis": "Audio analysis",
       "detailPanel": "Song panel",
       "insights": "Insights",
       "language": "Language",
@@ -579,6 +580,15 @@
     "tooltip": "Choose visible fields"
   },
   "analysis": {
+    "settingsTitle": "BPM analysis range",
+    "settingsDescription": "Applies to the whole library. After changing the range, rescan tracks (a quick scan is sufficient) to update existing estimates. Tagged BPM values are not changed. The estimate may be adjusted to half or double tempo to fit the range.",
+    "minimumBpm": "Minimum BPM",
+    "maximumBpm": "Maximum BPM",
+    "invalidRange": "Enter whole numbers between 40 and 300; the minimum must be lower than the maximum.",
+    "saveSettings": "Save settings",
+    "settingsSaved": "BPM range saved",
+    "loadingSettings": "Loading settings...",
+    "settingsError": "Could not load BPM settings",
     "save": "Save analysis to files",
     "description": "Write selected estimated values into the original audio files. Existing BPM and key tags are never overwritten. Rescan changed files first. Direct changes to Nextcloud files may require a Nextcloud file scan.",
     "bpm": "Save estimated BPM",
