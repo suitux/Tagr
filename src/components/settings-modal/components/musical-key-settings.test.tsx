@@ -32,7 +32,7 @@ import { useSongColumns } from '@/components/panels/main-content/components/colu
 import { SongListSettings } from './song-list-settings'
 
 const songs = [
-  { id: 1, musicalKey: 'F#m', musicalKeySource: 'tag' },
+  { id: 1, musicalKey: 'F#m', musicalKeySource: 'tag', bpm: 128 },
   { id: 2, musicalKey: 'C major', musicalKeySource: 'analysis' }
 ] as Song[]
 
@@ -42,8 +42,11 @@ function Displays() {
   return (
     <>
       {table.getRowModel().rows.map(row => {
-        const cell = row.getAllCells().find(item => item.column.id === 'musicalKey')!
-        return <div key={row.id} data-testid={`key-${row.original.id}`}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</div>
+        return row.getAllCells().filter(cell => ['musicalKey', 'bpm'].includes(cell.column.id)).map(cell => (
+          <div key={cell.id} data-testid={`${cell.column.id === 'musicalKey' ? 'key' : 'bpm'}-${row.original.id}`}>
+            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+          </div>
+        ))
       })}
       {songs.map(song => <DetailPanelMusicInfoSection key={song.id} song={song} />)}
     </>
@@ -66,6 +69,11 @@ describe('musical key setting', () => {
     const app = render(<App />)
     expect(await screen.findByText('F# minor (fields.keyFromTag)')).toBeInTheDocument()
     expect(screen.getByText('C major (fields.keyEstimated)')).toBeInTheDocument()
+    expect(screen.getByTestId('bpm-1').firstElementChild).toHaveClass('text-center')
+    expect(screen.getByTestId('bpm-1')).toHaveTextContent('128')
+    expect(screen.getByTestId('bpm-2').textContent).toBe('')
+    expect(screen.getByTestId('key-1').firstElementChild).toHaveClass('justify-center')
+    expect(screen.getByText('F# minor')).toHaveAttribute('data-variant', 'outline')
     await user.click(screen.getByRole('combobox', { name: 'songListSettings.keyFormatLabel' }))
     await user.click(screen.getByRole('option', { name: 'songListSettings.keyFormatCamelot' }))
     await waitFor(() => expect(config.put).toHaveBeenCalledWith({ key: 'musicalKeyFormat', value: '"camelot"' }))
