@@ -4,7 +4,8 @@ import os from 'os'
 import path from 'path'
 import { readAudioMetadata } from 'audiotagr'
 import { describe, expect, it } from 'vitest'
-import { analyzeMusicalKey, estimateMusicalKey, readTaggedKey } from './musical-key.service'
+import { analyzeBpm, analyzeMusicalKey, estimateBpm, estimateMusicalKey, readTaggedKey } from './musical-key.service'
+import { writeMetadataToFile } from './metadata-write.service'
 
 describe('musical key tags', () => {
   it.each([
@@ -23,6 +24,18 @@ describe('musical key tags', () => {
 })
 
 describe('key analysis', () => {
+  it.each([90, 120])('measures a synthetic %i BPM beat using the real extractor', async bpm => {
+    const samples = Float32Array.from({ length: 44100 * 20 }, (_, i) => {
+      const t = (i / 44100) % (60 / bpm)
+      return Math.exp(-t * 60) * Math.sin(2 * Math.PI * 180 * t)
+    })
+    expect(await estimateBpm(samples)).toBeCloseTo(bpm, 0)
+  }, 30000)
+
+  it('does not assign BPM to silence or very short audio', async () => {
+    expect(await estimateBpm(new Float32Array(44100 * 12))).toBeNull()
+    expect(await estimateBpm(new Float32Array(100))).toBeNull()
+  })
   it('recognizes major and minor synthetic chords using the real extractor', async () => {
     const chord = (frequencies: number[]) => Float32Array.from({ length: 11025 * 6 }, (_, i) =>
       frequencies.reduce((sum, frequency) => sum + Math.sin(2 * Math.PI * frequency * i / 11025), 0) / 3)
@@ -47,6 +60,19 @@ describe('key analysis', () => {
       const tagged = path.join(dir, 'tagged.mp3')
       execFileSync('ffmpeg', ['-v', 'error', '-i', file, '-metadata', 'initialkey=F#m', '-y', tagged])
       expect(readTaggedKey((await readAudioMetadata(tagged)).customTags)).toBe('F#m')
+      const beat = path.join(dir, 'beat.wav')
+      execFileSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i',
+        'aevalsrc=exp(-60*mod(t\\,0.5))*sin(2*PI*180*mod(t\\,0.5)):s=44100:d=20',
+        '-y', beat])
+      expect(await analyzeBpm(beat)).toBe(120)
+      for (const extension of ['mp3', 'flac', 'm4a', 'aiff', 'ogg', 'wav']) {
+        const output = path.join(dir, `roundtrip.${extension}`)
+        execFileSync('ffmpeg', ['-v', 'error', '-i', beat, '-y', output])
+        await writeMetadataToFile(output, { bpm: 120, customMetadata: [{ key: 'INITIALKEY', value: 'C major' }] })
+        const reread = await readAudioMetadata(output)
+        expect(reread.bpm, extension).toBe(120)
+        expect(readTaggedKey(reread.customTags), extension).toBe('C major')
+      }
     } finally {
       await rm(dir, { recursive: true, force: true })
     }

@@ -14,7 +14,7 @@ describe('MusicalKeyBadge', () => {
     expect(screen.getByText('F# minor').className).toBe(classes)
   })
 
-  it('assigns a distinct color to each of the 24 keys', () => {
+  it('uses neutral text and matching outlines for all tagged keys', () => {
     const { rerender } = render(<MusicalKeyBadge value={null} format='camelot' />)
     const colors = new Set<string>()
     for (let number = 1; number <= 12; number++) {
@@ -24,7 +24,15 @@ describe('MusicalKeyBadge', () => {
         colors.add(screen.getByText(key).className)
       }
     }
-    expect(colors.size).toBe(24)
+    expect(colors.size).toBe(1)
+    expect(screen.getByText('12B')).toHaveClass('text-muted-foreground', 'border-current', 'bg-transparent')
+  })
+
+  it('only highlights estimated keys in orange', () => {
+    const { rerender } = render(<MusicalKeyBadge value='C major' format='standard' estimated />)
+    expect(screen.getByText('C major')).toHaveClass('text-orange-700', 'dark:text-orange-300', 'border-current', 'bg-transparent')
+    rerender(<MusicalKeyBadge value='8B' format='camelot' />)
+    expect(screen.getByText('8B')).not.toHaveClass('text-orange-700')
   })
 
   it('keeps unknown keys neutral and renders nothing for missing keys', () => {

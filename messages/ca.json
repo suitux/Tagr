@@ -578,6 +578,15 @@
     "noCustomTags": "Encara no hi ha etiquetes personalitzades a la teva biblioteca",
     "tooltip": "Tria els camps visibles"
   },
+  "analysis": {
+    "save": "Desa l'anàlisi als fitxers",
+    "description": "Escriu les estimacions seleccionades als fitxers originals sense sobreescriure etiquetes de BPM o tonalitat existents. Torna a escanejar primer els fitxers modificats. Nextcloud pot necessitar un escaneig de fitxers.",
+    "bpm": "Desa els BPM estimats",
+    "key": "Desa la tonalitat estimada",
+    "cancel": "Cancel·la",
+    "saveError": "No s'ha pogut desar l'anàlisi",
+    "result": "Desats: {saved}; omesos: {skipped}; errors: {failed}"
+  },
   "songListSettings": {
     "title": "Ordre per defecte",
     "description": "Com s’ordena la llista de cançons quan no hi ha cap columna ordenada. En fer clic a la capçalera d’una columna se segueix ordenant per aquesta; en treure aquest ordre es torna a aquest.",

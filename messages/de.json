@@ -578,6 +578,15 @@
     "noCustomTags": "Noch keine eigenen Tags in deiner Bibliothek",
     "tooltip": "Sichtbare Felder wählen"
   },
+  "analysis": {
+    "save": "Analysewerte in Dateien speichern",
+    "description": "Schreibt die gewählten Schätzwerte in die Originaldateien. Vorhandene BPM- und Tonart-Tags werden nicht überschrieben. Geänderte Dateien zuerst neu scannen. Bei Nextcloud-Dateien kann danach ein Nextcloud-Dateiscan nötig sein.",
+    "bpm": "Geschätzte BPM speichern",
+    "key": "Geschätzte Tonart speichern",
+    "cancel": "Abbrechen",
+    "saveError": "Analysewerte konnten nicht gespeichert werden",
+    "result": "Gespeichert: {saved}; übersprungen: {skipped}; fehlgeschlagen: {failed}"
+  },
   "songListSettings": {
     "title": "Standardsortierung",
     "description": "Wie die Songliste sortiert wird, solange keine Spalte sortiert ist. Ein Klick auf einen Spaltenkopf sortiert weiterhin nach dieser Spalte; wird diese Sortierung aufgehoben, gilt wieder diese Reihenfolge.",

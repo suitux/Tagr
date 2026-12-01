@@ -578,6 +578,15 @@
     "noCustomTags": "No custom tags in your library yet",
     "tooltip": "Choose visible fields"
   },
+  "analysis": {
+    "save": "Save analysis to files",
+    "description": "Write selected estimated values into the original audio files. Existing BPM and key tags are never overwritten. Rescan changed files first. Direct changes to Nextcloud files may require a Nextcloud file scan.",
+    "bpm": "Save estimated BPM",
+    "key": "Save estimated key",
+    "cancel": "Cancel",
+    "saveError": "Could not save analysis",
+    "result": "Saved: {saved}; skipped: {skipped}; failed: {failed}"
+  },
   "songListSettings": {
     "title": "Default sorting",
     "description": "How the song list is ordered while no column is sorted. Clicking a column header still sorts by that column; clearing that sort returns to this order.",

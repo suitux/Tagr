@@ -2,7 +2,7 @@
 
 import { incrementEditCount } from '@/components/star-prompt-dialog'
 import { invalidateAllHistoryQueryKeys } from '@/features/history/hooks/use-history'
-import { type SongMetadataUpdate } from '@/features/metadata/domain'
+import { type AnalysisFields, type SongMetadataUpdate } from '@/features/metadata/domain'
 import { type BulkTarget } from '@/features/songs/bulk-target'
 import { type SongWithMetadata } from '@/features/songs/domain'
 import { applySongUpdates, invalidateBulkTargetQueries } from '@/features/songs/hooks/bulk-cache-sync'
@@ -12,7 +12,7 @@ import { useBulkSelectionStore } from '@/stores/bulk-selection-store'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
 type BulkUpdateResult =
-  | { songId: number; ok: true; song: SongWithMetadata }
+  | { songId: number; ok: true; song: SongWithMetadata; saved?: boolean }
   | { songId: number; ok: false; error: string }
 
 export type BulkProgress = NdjsonBulkProgress<BulkUpdateResult>
@@ -21,6 +21,7 @@ interface BulkUpdateParams {
   target: BulkTarget
   metadata?: Partial<SongMetadataUpdate>
   customMetadata?: { key: string; value: string | null }[]
+  saveAnalysis?: AnalysisFields
   onProgress?: (progress: BulkProgress) => void
 }
 
@@ -52,14 +53,14 @@ export function useBulkUpdateSongs() {
         incrementEditCount()
 
         // A bulk edit can introduce an extended tag key the library never had.
-        if (variables.customMetadata?.length) {
+        if (variables.customMetadata?.length || variables.saveAnalysis?.key) {
           void queryClient.invalidateQueries({ queryKey: METADATA_KEYS_QUERY_KEY })
         }
       }
 
       invalidateBulkTargetQueries(queryClient, variables.target)
 
-      clear()
+      if (!variables.saveAnalysis) clear()
     }
   })
 }

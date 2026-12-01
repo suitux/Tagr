@@ -578,6 +578,15 @@
     "noCustomTags": "Todavía no hay etiquetas personalizadas en tu biblioteca",
     "tooltip": "Elegir campos visibles"
   },
+  "analysis": {
+    "save": "Guardar análisis en archivos",
+    "description": "Escribe las estimaciones seleccionadas en los archivos originales sin sobrescribir etiquetas de BPM o tonalidad existentes. Vuelve a escanear los archivos modificados primero. Nextcloud puede necesitar un escaneo de archivos.",
+    "bpm": "Guardar BPM estimados",
+    "key": "Guardar tonalidad estimada",
+    "cancel": "Cancelar",
+    "saveError": "No se pudo guardar el análisis",
+    "result": "Guardados: {saved}; omitidos: {skipped}; fallidos: {failed}"
+  },
   "songListSettings": {
     "title": "Orden por defecto",
     "description": "Cómo se ordena la lista de canciones cuando no hay ninguna columna ordenada. Al hacer clic en la cabecera de una columna se sigue ordenando por ella; al quitar ese orden se vuelve a este.",

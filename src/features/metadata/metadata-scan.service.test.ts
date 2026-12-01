@@ -17,9 +17,10 @@ const { mockScanFolder, mockReadAudioMetadata, repo } = vi.hoisted(() => ({
 }))
 
 const analyzeKey = vi.hoisted(() => vi.fn())
+const analyzeTempo = vi.hoisted(() => vi.fn())
 vi.mock('@/features/metadata/musical-key.service', async importOriginal => {
   const actual = await importOriginal<typeof import('@/features/metadata/musical-key.service')>()
-  return { ...actual, analyzeMusicalKey: analyzeKey }
+  return { ...actual, analyzeMusicalKey: analyzeKey, analyzeBpm: analyzeTempo }
 })
 
 vi.mock('audiotagr', () => ({
@@ -68,6 +69,7 @@ beforeEach(() => {
   repo.getSongIdsAndPathsInTree.mockResolvedValue([])
   repo.getSongModifiedTimesInTree.mockResolvedValue([])
   analyzeKey.mockResolvedValue('C major')
+  analyzeTempo.mockResolvedValue(128)
 })
 
 describe('persistence', () => {
@@ -148,7 +150,7 @@ describe('orphan deletion', () => {
 describe('quick mode', () => {
   it('skips files whose modification time still matches the database', async () => {
     yields()
-    repo.getSongModifiedTimesInTree.mockResolvedValue([{ filePath: '/music/a.mp3', modifiedAt: new Date(1000), musicalKeySource: 'analysis' }])
+    repo.getSongModifiedTimesInTree.mockResolvedValue([{ filePath: '/music/a.mp3', modifiedAt: new Date(1000), musicalKeySource: 'analysis', bpmSource: 'analysis' }])
 
     await scanFolderAndUpdateDatabase('/music', undefined, 'quick')
 
@@ -156,6 +158,59 @@ describe('quick mode', () => {
     expect(shouldSkip('/music/a.mp3', { mtime: new Date(1000) })).toBe(true)
     expect(shouldSkip('/music/a.mp3', { mtime: new Date(2000) })).toBe(false)
     expect(shouldSkip('/music/unknown.mp3', { mtime: new Date(1000) })).toBe(false)
+  })
+
+  describe('BPM analysis', () => {
+    it('estimates BPM when metadata is missing', async () => {
+      yields(song('/music/a.mp3'))
+      await scanFolderAndUpdateDatabase('/music')
+      expect(analyzeTempo).toHaveBeenCalledWith('/music/a.mp3')
+      expect(repo.createScannedSong.mock.calls[0][0]).toMatchObject({ bpm: 128, bpmSource: 'analysis' })
+    })
+
+    it('preserves tagged BPM and never analyzes it', async () => {
+      const item = song('/music/a.mp3')
+      if (item.kind !== 'song') throw new Error('Expected song')
+      item.metadata.bpm = 174
+      yields(item)
+      await scanFolderAndUpdateDatabase('/music')
+      expect(analyzeTempo).not.toHaveBeenCalled()
+      expect(repo.createScannedSong.mock.calls[0][0]).toMatchObject({ bpm: 174, bpmSource: 'tag' })
+    })
+
+    it('reuses unchanged estimates and analyzes again after modification', async () => {
+      repo.findSongByFilePath.mockResolvedValue({ id: 1, modifiedAt: new Date(0), bpm: 90, bpmSource: 'analysis' })
+      yields(song('/music/a.mp3'))
+      await scanFolderAndUpdateDatabase('/music')
+      expect(analyzeTempo).not.toHaveBeenCalled()
+      expect(repo.replaceScannedSongByFilePath.mock.calls[0][2]).toMatchObject({ bpm: 90, bpmSource: 'analysis' })
+      repo.findSongByFilePath.mockResolvedValue({ id: 1, modifiedAt: new Date(1), bpm: 90, bpmSource: 'analysis' })
+      await scanFolderAndUpdateDatabase('/music')
+      expect(analyzeTempo).toHaveBeenCalledOnce()
+    })
+
+    it('does not quick-skip existing songs without BPM analysis', async () => {
+      repo.getSongModifiedTimesInTree.mockResolvedValue([{ filePath: '/music/a.mp3', modifiedAt: new Date(0), musicalKeySource: 'analysis', bpmSource: null }])
+      yields()
+      await scanFolderAndUpdateDatabase('/music', undefined, 'quick')
+      expect(mockScanFolder.mock.calls[0][1].shouldSkip('/music/a.mp3', { mtime: new Date(0) })).toBe(false)
+    })
+
+    it('reports BPM failures without losing the song or key', async () => {
+      analyzeTempo.mockRejectedValue(new Error('tempo failed'))
+      yields(song('/music/a.mp3'))
+      const result = await scanFolderAndUpdateDatabase('/music')
+      expect(result.addedFiles).toEqual(['/music/a.mp3'])
+      expect(result.errors[0].error).toContain('BPM: tempo failed')
+      expect(repo.createScannedSong.mock.calls[0][0]).toMatchObject({ bpm: null, bpmSource: null, musicalKey: 'C major' })
+    })
+
+    it('tracks a completed analysis without a result for silent audio', async () => {
+      analyzeTempo.mockResolvedValue(null)
+      yields(song('/music/a.mp3'))
+      await scanFolderAndUpdateDatabase('/music')
+      expect(repo.createScannedSong.mock.calls[0][0]).toMatchObject({ bpm: null, bpmSource: 'analysis' })
+    })
   })
 
   describe('musical key', () => {

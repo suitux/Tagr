@@ -32,8 +32,9 @@ import { useSongColumns } from '@/components/panels/main-content/components/colu
 import { SongListSettings } from './song-list-settings'
 
 const songs = [
-  { id: 1, musicalKey: 'F#m', musicalKeySource: 'tag', bpm: 128 },
-  { id: 2, musicalKey: 'C major', musicalKeySource: 'analysis' }
+  { id: 1, musicalKey: 'F#m', musicalKeySource: 'tag', bpm: 128, bpmSource: 'tag' },
+  { id: 2, musicalKey: 'C major', musicalKeySource: 'analysis', bpm: 120, bpmSource: 'analysis' },
+  { id: 3, musicalKey: null, musicalKeySource: null, bpm: null }
 ] as Song[]
 
 function Displays() {
@@ -71,14 +72,19 @@ describe('musical key setting', () => {
     expect(screen.getByText('C major (fields.keyEstimated)')).toBeInTheDocument()
     expect(screen.getByTestId('bpm-1').firstElementChild).toHaveClass('text-center')
     expect(screen.getByTestId('bpm-1')).toHaveTextContent('128')
-    expect(screen.getByTestId('bpm-2').textContent).toBe('')
+    expect(screen.getByTestId('bpm-2').firstElementChild).toHaveClass('text-orange-700')
+    expect(screen.getByTestId('bpm-1').firstElementChild).not.toHaveClass('text-orange-700')
+    expect(screen.getByTestId('bpm-3').textContent).toBe('')
     expect(screen.getByTestId('key-1').firstElementChild).toHaveClass('justify-center')
     expect(screen.getByText('F# minor')).toHaveAttribute('data-variant', 'outline')
+    expect(screen.getByText('F# minor')).toHaveClass('text-muted-foreground')
+    expect(screen.getByText('C major')).toHaveClass('text-orange-700')
     await user.click(screen.getByRole('combobox', { name: 'songListSettings.keyFormatLabel' }))
     await user.click(screen.getByRole('option', { name: 'songListSettings.keyFormatCamelot' }))
     await waitFor(() => expect(config.put).toHaveBeenCalledWith({ key: 'musicalKeyFormat', value: '"camelot"' }))
     expect(screen.getByTestId('key-1')).toHaveTextContent('11A')
     expect(screen.getByTestId('key-2')).toHaveTextContent('8B')
+    expect(screen.getByText('8B')).toHaveClass('text-orange-700', 'border-current')
     expect(screen.getByText('11A (fields.keyFromTag)')).toBeInTheDocument()
     expect(screen.getByText('8B (fields.keyEstimated)')).toBeInTheDocument()
 

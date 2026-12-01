@@ -578,6 +578,15 @@
     "noCustomTags": "Aucun tag personnalisé dans votre bibliothèque pour l’instant",
     "tooltip": "Choisir les champs visibles"
   },
+  "analysis": {
+    "save": "Enregistrer l'analyse dans les fichiers",
+    "description": "Écrit les estimations sélectionnées dans les fichiers originaux sans remplacer les tags BPM ou tonalité existants. Réanalysez d'abord les fichiers modifiés. Nextcloud peut nécessiter un scan des fichiers.",
+    "bpm": "Enregistrer les BPM estimés",
+    "key": "Enregistrer la tonalité estimée",
+    "cancel": "Annuler",
+    "saveError": "Impossible d'enregistrer l'analyse",
+    "result": "Enregistrés : {saved} ; ignorés : {skipped} ; erreurs : {failed}"
+  },
   "songListSettings": {
     "title": "Tri par défaut",
     "description": "Ordre de la liste des morceaux tant qu’aucune colonne n’est triée. Un clic sur un en-tête de colonne trie toujours selon cette colonne ; en retirant ce tri, on revient à cet ordre.",

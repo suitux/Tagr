@@ -3,6 +3,7 @@
 import {
   CheckSquareIcon,
   DownloadIcon,
+  SaveIcon,
   FolderCheckIcon,
   HistoryIcon,
   ImageUpIcon,
@@ -11,7 +12,9 @@ import {
   XIcon,
   type LucideIcon
 } from 'lucide-react'
-import { type ReactNode } from 'react'
+import { type ReactNode, useState } from 'react'
+import { SaveAnalysisDialog } from '@/components/save-analysis-dialog'
+import { useCanEditSong } from '@/features/songs/hooks/use-can-edit-song'
 import { useTranslations } from 'next-intl'
 import {
   ContextMenu,
@@ -47,6 +50,9 @@ interface SongRowContextMenuProps {
 
 export function SongRowContextMenu({ row, children, totalSongs }: SongRowContextMenuProps) {
   const tBulk = useTranslations('bulkEdit')
+  const tAnalysis = useTranslations('analysis')
+  const canEdit = useCanEditSong()
+  const [saveOpen, setSaveOpen] = useState(false)
 
   const context = useSelectionContext()
 
@@ -66,9 +72,16 @@ export function SongRowContextMenu({ row, children, totalSongs }: SongRowContext
   const { icon: AllIcon, labelKey } = SELECT_ALL_ACTIONS[context?.type ?? 'folder']
 
   return (
+    <>
     <ContextMenu>
       <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
       <ContextMenuContent>
+        {canEdit && context?.type !== 'trash' && (row.bpmSource === 'analysis' || row.musicalKeySource === 'analysis') && (
+          <ContextMenuItem onSelect={() => setSaveOpen(true)}>
+            <SaveIcon />
+            {tAnalysis('save')}
+          </ContextMenuItem>
+        )}
         {context?.type !== 'trash' && (
           <ContextMenuItem asChild>
             <a href={`/api/songs/${row.id}/download`}>
@@ -108,5 +121,7 @@ export function SongRowContextMenu({ row, children, totalSongs }: SongRowContext
         )}
       </ContextMenuContent>
     </ContextMenu>
+    {saveOpen && <SaveAnalysisDialog open={saveOpen} onOpenChange={setSaveOpen} target={{ mode: 'ids', songIds: [row.id] }} />}
+    </>
   )
 }

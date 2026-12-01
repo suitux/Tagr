@@ -198,7 +198,7 @@ export function useSongColumns(metadataKeys: string[] = [], options: UseSongColu
       accessorKey: 'bpm',
       header: ({ column }) => <SortableHeader column={column} label={t('bpm')} justify='center' />,
       cell: ({ row }) => (
-        <span className='block text-center text-sm text-muted-foreground'>{row.original.bpm ?? ''}</span>
+        <span className={`block text-center text-sm ${row.original.bpmSource === 'analysis' ? 'text-orange-700 dark:text-orange-300' : 'text-muted-foreground'}`}>{row.original.bpm ?? ''}</span>
       ),
       size: 80
     },
@@ -208,7 +208,7 @@ export function useSongColumns(metadataKeys: string[] = [], options: UseSongColu
       header: ({ column }) => <SortableHeader column={column} label={t('musicalKey')} justify='center' />,
       cell: ({ row }) => (
         <div className='flex justify-center'>
-          <MusicalKeyBadge value={row.original.musicalKey} format={keyFormat} />
+          <MusicalKeyBadge value={row.original.musicalKey} format={keyFormat} estimated={row.original.musicalKeySource === 'analysis'} />
         </div>
       ),
       size: 100
