@@ -283,7 +283,8 @@
     "submit": "Anmelden",
     "submitting": "Anmeldung läuft...",
     "invalidCredentials": "Benutzername oder Passwort ist falsch",
-    "genericError": "Ein Fehler ist aufgetreten. Bitte versuche es erneut."
+    "genericError": "Ein Fehler ist aufgetreten. Bitte versuche es erneut.",
+    "proxyUserUnknown": "Für deinen Single-Sign-On-Benutzer gibt es kein Tagr-Konto. Bitte einen Administrator, es anzulegen, oder melde dich mit einem Passwort an."
   },
   "welcome": {
     "title": "Willkommen bei Tagr",

@@ -1,8 +1,16 @@
 import bcrypt from 'bcryptjs'
 import NextAuth from 'next-auth'
 import Credentials from 'next-auth/providers/credentials'
-import { UserRole } from '@/features/users/domain'
+import {
+  buildAdminSessionUser,
+  buildSessionUser,
+  getTrustedProxyUsername,
+  resolveProxyUser
+} from '@/features/proxy-auth/proxy-auth.service'
+import { AuthMethod, UserRole } from '@/features/users/domain'
 import { findUserByUsername } from '@/features/users/users.repository'
+
+export const PROXY_PROVIDER_ID = 'proxy'
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   providers: [
@@ -25,12 +33,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         const authPassword = process.env.AUTH_PASSWORD
 
         if (authUser && authPassword && username === authUser && password === authPassword) {
-          return {
-            id: 'admin',
-            name: authUser,
-            email: `${authUser}@local`,
-            role: 'admin'
-          }
+          return buildAdminSessionUser(authUser)
         }
 
         // Check database users (tagger / listener)
@@ -40,20 +43,30 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         const valid = await bcrypt.compare(password, user.password)
         if (!valid) return null
 
-        return {
-          id: String(user.id),
-          name: user.username,
-          email: `${user.username}@local`,
-          role: user.role as UserRole
-        }
+        return buildSessionUser(user)
+      }
+    }),
+    // Trusted-header login (AUTH_PROXY_HEADER): the reverse proxy already authenticated the user, so there is no
+    // password. This endpoint is as public as the one above, hence the peer check is repeated in here rather than
+    // left to whoever redirects to it.
+    Credentials({
+      id: PROXY_PROVIDER_ID,
+      name: 'Reverse proxy',
+      credentials: {},
+      async authorize(_credentials, request) {
+        const username = getTrustedProxyUsername(request.headers)
+        if (!username) return null
+
+        return resolveProxyUser(username)
       }
     })
   ],
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user, account }) {
       if (user) {
         token.role = user.role
         token.userId = user.id
+        token.authMethod = account?.provider === PROXY_PROVIDER_ID ? 'proxy' : 'credentials'
       }
 
       if (!token.role) {
@@ -66,6 +79,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       if (session.user) {
         session.user.role = token.role as UserRole
         session.user.id = token.userId as string
+        // Sessions older than the trusted-header login carry no method: they were all made with a password
+        session.user.authMethod = (token.authMethod ?? 'credentials') as AuthMethod
       }
       return session
     }

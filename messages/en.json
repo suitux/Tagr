@@ -283,7 +283,8 @@
     "submit": "Sign In",
     "submitting": "Signing in...",
     "invalidCredentials": "Invalid username or password",
-    "genericError": "An error occurred. Please try again."
+    "genericError": "An error occurred. Please try again.",
+    "proxyUserUnknown": "Your single sign-on user has no Tagr account. Ask an administrator to create it, or sign in with a password."
   },
   "welcome": {
     "title": "Welcome to Tagr",

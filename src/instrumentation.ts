@@ -3,6 +3,17 @@ export async function register() {
   // `next build` loads instrumentation too, and there is no database to read there
   if (process.env.NEXT_PHASE === 'phase-production-build') return
 
+  // Has to be in place before the first request: the trusted-header login reads the peer address it stamps
+  const { getProxyAuthConfig, getProxyAuthConfigProblem } = await import('@/features/proxy-auth/proxy-auth.config')
+  const proxyAuthProblem = getProxyAuthConfigProblem()
+
+  if (proxyAuthProblem) {
+    console.warn(`[proxy-auth] Trusted-header login is disabled: ${proxyAuthProblem}`)
+  } else if (getProxyAuthConfig()) {
+    const { installPeerIpStamp } = await import('@/features/proxy-auth/peer-ip-stamp')
+    installPeerIpStamp()
+  }
+
   const { startTrashScheduler } = await import('@/features/trash/trash-scheduler')
   startTrashScheduler()
 

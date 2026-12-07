@@ -1,22 +1,26 @@
 'use client'
 
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { signIn } from 'next-auth/react'
 import { useTranslations } from 'next-intl'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import NextImage from 'next/image'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { PROXY_LOGIN_NOTICE_PARAM, PROXY_LOGIN_UNKNOWN_USER } from '@/features/proxy-auth/proxy-login-url'
 
-export default function LoginPage() {
+function LoginForm() {
+  const t = useTranslations('login')
+  const searchParams = useSearchParams()
+  // Set by /proxy-login when the reverse proxy named a user that has no Tagr account
+  const isProxyUserUnknown = searchParams.get(PROXY_LOGIN_NOTICE_PARAM) === PROXY_LOGIN_UNKNOWN_USER
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
+  const [error, setError] = useState(isProxyUserUnknown ? t('proxyUserUnknown') : '')
   const [isLoading, setIsLoading] = useState(false)
   const router = useRouter()
-  const t = useTranslations('login')
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -86,5 +90,14 @@ export default function LoginPage() {
         </CardContent>
       </Card>
     </div>
+  )
+}
+
+export default function LoginPage() {
+  return (
+    // useSearchParams() needs a Suspense boundary for the page to be prerendered
+    <Suspense>
+      <LoginForm />
+    </Suspense>
   )
 }

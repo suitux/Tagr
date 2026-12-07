@@ -283,7 +283,8 @@
     "submit": "Inicia la sessió",
     "submitting": "Iniciant la sessió...",
     "invalidCredentials": "Usuari o contrasenya incorrectes",
-    "genericError": "S’ha produït un error. Torna-ho a provar."
+    "genericError": "S’ha produït un error. Torna-ho a provar.",
+    "proxyUserUnknown": "El teu usuari d'inici de sessió únic no té compte a Tagr. Demana a un administrador que el creï o entra amb contrasenya."
   },
   "welcome": {
     "title": "Et donem la benvinguda a Tagr",

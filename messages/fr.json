@@ -283,7 +283,8 @@
     "submit": "Se connecter",
     "submitting": "Connexion...",
     "invalidCredentials": "Nom d’utilisateur ou mot de passe incorrect",
-    "genericError": "Une erreur s’est produite. Veuillez réessayer."
+    "genericError": "Une erreur s’est produite. Veuillez réessayer.",
+    "proxyUserUnknown": "Votre utilisateur d'authentification unique n'a pas de compte Tagr. Demandez à un administrateur de le créer ou connectez-vous avec un mot de passe."
   },
   "welcome": {
     "title": "Bienvenue dans Tagr",

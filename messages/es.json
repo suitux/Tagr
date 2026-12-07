@@ -283,7 +283,8 @@
     "submit": "Iniciar sesión",
     "submitting": "Iniciando sesión...",
     "invalidCredentials": "Usuario o contraseña incorrectos",
-    "genericError": "Se ha producido un error. Inténtalo de nuevo."
+    "genericError": "Se ha producido un error. Inténtalo de nuevo.",
+    "proxyUserUnknown": "Tu usuario de inicio de sesión único no tiene cuenta en Tagr. Pide a un administrador que la cree o entra con contraseña."
   },
   "welcome": {
     "title": "Te damos la bienvenida a Tagr",
