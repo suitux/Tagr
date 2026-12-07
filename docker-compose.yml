@@ -14,6 +14,9 @@ services:
       - AUTH_USER=admin
       - AUTH_PASSWORD=change-me
       - AUTH_URL=https://your-domain.com
+      # Single sign-on behind a forward-auth proxy (Authelia, Authentik, oauth2-proxy...). See the README.
+      # - AUTH_PROXY_HEADER=Remote-User
+      # - AUTH_PROXY_ALLOWED_IPS=172.18.0.0/16
     volumes:
       - sqlite_data:/data
       # Mount your music folder into the container:

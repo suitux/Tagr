@@ -13,6 +13,12 @@ import {
   BACKUP,
   CADDY,
   NGINX,
+  SSO_ENV,
+  SSO_AUTHELIA,
+  SSO_AUTHENTIK,
+  SSO_OAUTH2_PROXY,
+  SSO_CLOUDFLARE,
+  SSO_CADDY,
 } from '../i18n/snippets';
 import { t, localePath, LINKS, type Locale } from '../i18n';
 
@@ -35,7 +41,16 @@ const toc = [
   { id: 'backups', label: s.backups.title },
   { id: 'troubleshooting', label: s.troubleshooting.title },
   { id: 'reverse-proxy', label: s.proxy.title },
+  { id: 'sso', label: s.sso.title },
 ];
+
+const ssoSnippets: Record<string, string> = {
+  authelia: SSO_AUTHELIA,
+  authentik: SSO_AUTHENTIK,
+  oauth2proxy: SSO_OAUTH2_PROXY,
+  cloudflare: SSO_CLOUDFLARE,
+  caddy: SSO_CADDY,
+};
 
 const copyProps = {
   copyLabel: d.common.copy,
@@ -203,6 +218,39 @@ const copyProps = {
         <p class="mt-6 leading-relaxed text-[var(--muted-foreground)]">{s.proxy.p2}</p>
         <CodeBlock code={NGINX} lang="nginx" {...copyProps} class="mt-4" />
         <p class="mt-6 leading-relaxed text-[var(--muted-foreground)]">{s.proxy.p3}</p>
+      </section>
+
+      <section id="sso" class="mt-14 scroll-mt-24">
+        <h2 class="text-2xl font-semibold tracking-[-0.02em]">{s.sso.title}</h2>
+        <p class="mt-4 leading-relaxed text-[var(--muted-foreground)]">{s.sso.p1}</p>
+        <p class="mt-4 leading-relaxed text-[var(--muted-foreground)]">{s.sso.p2}</p>
+
+        <h3 class="mt-8 text-lg font-semibold tracking-[-0.01em]">{s.sso.stepsTitle}</h3>
+        <ol class="mt-4 list-decimal space-y-2 pl-5 leading-relaxed text-[var(--muted-foreground)]">
+          {s.sso.steps.map((step) => <li>{step}</li>)}
+        </ol>
+        <CodeBlock code={SSO_ENV} lang="docker-compose.yml" {...copyProps} class="mt-4" />
+
+        <h3 class="mt-10 text-lg font-semibold tracking-[-0.01em]">{s.sso.servicesTitle}</h3>
+        {
+          s.sso.services.map((service) => (
+            <div class="mt-6">
+              <h4 class="font-medium">{service.name}</h4>
+              <p class="mt-1 text-sm text-[var(--muted-foreground)]">
+                {s.sso.headerLabel}: <code class="font-mono text-[0.8125rem]">{service.header}</code>
+              </p>
+              <CodeBlock code={ssoSnippets[service.id]} lang={service.lang} {...copyProps} class="mt-3" />
+              <p class="mt-3 text-[0.9375rem] leading-relaxed text-[var(--muted-foreground)]">
+                {service.note}
+              </p>
+            </div>
+          ))
+        }
+
+        <h3 class="mt-10 text-lg font-semibold tracking-[-0.01em]">{s.sso.notesTitle}</h3>
+        <ul class="mt-4 list-disc space-y-2 pl-5 leading-relaxed text-[var(--muted-foreground)]">
+          {s.sso.notes.map((note) => <li>{note}</li>)}
+        </ul>
       </section>
 
       <div class="mt-16 flex flex-wrap gap-3 border-t border-[var(--border)] pt-8">

@@ -80,3 +80,86 @@ export const NGINX = `server {
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
   }
 }`;
+
+export const SSO_ENV = `environment:
+  - AUTH_PROXY_HEADER=Remote-User
+  # The address (or subnet) your proxy connects from. Find it with:
+  #   docker network inspect <network> | grep Subnet
+  - AUTH_PROXY_ALLOWED_IPS=172.18.0.0/16`;
+
+export const SSO_AUTHELIA = `services:
+  tagr:
+    image: ghcr.io/suitux/tagr:latest
+    # No "ports:" here. Only Traefik may reach Tagr.
+    environment:
+      - AUTH_PROXY_HEADER=Remote-User
+      - AUTH_PROXY_ALLOWED_IPS=172.18.0.0/16
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.tagr.rule=Host(\`tagr.example.com\`)
+      - traefik.http.routers.tagr.middlewares=authelia@docker
+      - traefik.http.services.tagr.loadbalancer.server.port=3000
+
+  authelia:
+    labels:
+      - traefik.http.middlewares.authelia.forwardAuth.address=http://authelia:9091/api/authz/forward-auth
+      - traefik.http.middlewares.authelia.forwardAuth.trustForwardHeader=true
+      - traefik.http.middlewares.authelia.forwardAuth.authResponseHeaders=Remote-User,Remote-Groups,Remote-Email,Remote-Name`;
+
+export const SSO_AUTHENTIK = `services:
+  tagr:
+    environment:
+      - AUTH_PROXY_HEADER=X-authentik-username
+      - AUTH_PROXY_ALLOWED_IPS=172.18.0.0/16
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.tagr.rule=Host(\`tagr.example.com\`)
+      - traefik.http.routers.tagr.middlewares=authentik@docker
+      - traefik.http.services.tagr.loadbalancer.server.port=3000
+
+  authentik-proxy:
+    labels:
+      - traefik.enable=true
+      # The outpost needs its own path on the Tagr host for the sign-in callback
+      - traefik.http.routers.authentik-outpost.rule=Host(\`tagr.example.com\`) && PathPrefix(\`/outpost.goauthentik.io/\`)
+      - traefik.http.services.authentik-outpost.loadbalancer.server.port=9000
+      - traefik.http.middlewares.authentik.forwardauth.address=http://authentik-proxy:9000/outpost.goauthentik.io/auth/traefik
+      - traefik.http.middlewares.authentik.forwardauth.trustForwardHeader=true
+      - traefik.http.middlewares.authentik.forwardauth.authResponseHeaders=X-authentik-username,X-authentik-groups,X-authentik-email,X-authentik-name,X-authentik-uid`;
+
+export const SSO_OAUTH2_PROXY = `services:
+  oauth2-proxy:
+    image: quay.io/oauth2-proxy/oauth2-proxy:latest
+    command:
+      - --upstream=http://tagr:3000
+      - --pass-user-headers=true
+      # ...plus your provider, client id, client secret and cookie secret
+
+  tagr:
+    environment:
+      - AUTH_PROXY_HEADER=X-Forwarded-Preferred-Username
+      # The address of the oauth2-proxy container
+      - AUTH_PROXY_ALLOWED_IPS=172.18.0.0/16`;
+
+export const SSO_CLOUDFLARE = `services:
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    command: tunnel run
+    environment:
+      - TUNNEL_TOKEN=your-tunnel-token
+    # Public hostname of the tunnel -> http://tagr:3000
+
+  tagr:
+    # No "ports:" here. Only the tunnel may reach Tagr.
+    environment:
+      - AUTH_PROXY_HEADER=Cf-Access-Authenticated-User-Email
+      # The address of the cloudflared container. Never a public range.
+      - AUTH_PROXY_ALLOWED_IPS=172.18.0.0/16`;
+
+export const SSO_CADDY = `tagr.example.com {
+  forward_auth authelia:9091 {
+    uri /api/authz/forward-auth
+    copy_headers Remote-User Remote-Groups Remote-Email Remote-Name
+  }
+  reverse_proxy tagr:3000
+}`;
