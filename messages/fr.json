@@ -733,5 +733,20 @@
       "aborted": "l'import a été interrompu",
       "unknown": "erreur inattendue"
     }
+  },
+  "downloads": {
+    "actions": {
+      "download": "Télécharger"
+    },
+    "preparing": "Préparation du téléchargement…",
+    "started": "Téléchargement de {count, plural, one {# morceau} other {# morceaux}} ({size})",
+    "errors": {
+      "invalidRequest": "La demande de téléchargement n’est pas valide",
+      "forbidden": "Vous n’êtes pas autorisé à télécharger ces morceaux",
+      "notFound": "Aucun de ces morceaux ne peut être téléchargé : ils n’existent plus ou leurs fichiers sont introuvables",
+      "tooMany": "Trop de morceaux à télécharger en une fois (limite : {limit})",
+      "expired": "Le téléchargement a expiré, relancez-le",
+      "unknown": "Impossible de préparer le téléchargement"
+    }
   }
 }

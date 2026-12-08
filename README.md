@@ -103,6 +103,17 @@ Tagr lets you browse, edit, and manage audio file tags from any browser — desk
 > Uploading needs write access to your music folders, like editing tags and the trash. While files are on their way
 > they sit in a `__tagr_uploads__` folder at the root of the music folder, which is removed when the upload ends.
 
+### Downloading songs
+
+- **Download** any song from its right-click menu or from the toolbar of its detail panel: you get the audio file
+  itself, tags and cover included
+- **Select several songs** (or a whole folder, smart playlist or your recently played) and the download button of the
+  selection bar gives you a single **.zip**. It keeps the folders the songs are in, starting at the one they have in
+  common, so an artist comes out as `Album/track` and nothing collides
+- The zip is **built as it downloads**: nothing is prepared or stored on the server first, so even a selection of many
+  gigabytes starts at once and shows its real size and time left in the browser. Audio is not compressed again
+- Open to every role, **Listener** included. Songs in the trash cannot be downloaded
+
 ### Trash
 
 - **Delete songs** from the row menu or the bulk action bar. Nothing is removed right away: the file moves to a
@@ -126,7 +137,7 @@ Tagr lets you browse, edit, and manage audio file tags from any browser — desk
   the app itself, in **Settings → Users**
 - **Roles** — a **Tagger** can browse, play, edit metadata, upload songs, rescan the library and move songs to the
   trash; a
-  **Listener** can only browse and play. The UI hides what a role cannot do, and the API enforces it on every request
+  **Listener** can only browse, play and [download](#downloading-songs). The UI hides what a role cannot do, and the API enforces it on every request
 - Create, rename, change the role of, or delete users at any time. Passwords are stored bcrypt-hashed
 - **Single sign-on** — behind Authelia, Authentik, oauth2-proxy or Cloudflare Access, Tagr can take the user from the
   header your reverse proxy sends and skip its own login. See [Single sign-on](#single-sign-on-trusted-header)

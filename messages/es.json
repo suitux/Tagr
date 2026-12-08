@@ -733,5 +733,20 @@
       "aborted": "la subida se interrumpió",
       "unknown": "error inesperado"
     }
+  },
+  "downloads": {
+    "actions": {
+      "download": "Descargar"
+    },
+    "preparing": "Preparando la descarga…",
+    "started": "Descargando {count, plural, one {# canción} other {# canciones}} ({size})",
+    "errors": {
+      "invalidRequest": "La petición de descarga no es válida",
+      "forbidden": "No tienes permiso para descargar estas canciones",
+      "notFound": "Ninguna de estas canciones se puede descargar: ya no existen o falta su archivo",
+      "tooMany": "Demasiadas canciones para descargar de una vez (límite: {limit})",
+      "expired": "La descarga ha caducado, vuelve a iniciarla",
+      "unknown": "No se pudo preparar la descarga"
+    }
   }
 }

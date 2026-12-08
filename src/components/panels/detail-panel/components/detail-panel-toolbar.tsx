@@ -1,6 +1,7 @@
 'use client'
 
 import {
+  DownloadIcon,
   EllipsisVerticalIcon,
   HistoryIcon,
   ImageDownIcon,
@@ -22,6 +23,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { useDownloadSongs } from '@/features/downloads/hooks/use-download-songs'
 import type { Song } from '@/features/songs/domain'
 import { useCanEditSong, useIsSongReadOnly } from '@/features/songs/hooks/use-can-edit-song'
 import { useRescanSong } from '@/features/songs/hooks/use-rescan-song'
@@ -43,13 +45,16 @@ export function DetailPanelToolbar({ song, displayTitle, onShare, onMusicBrainzL
   const tShare = useTranslations('share')
   const tPreviewCard = useTranslations('previewCard')
   const tDetailPanelSettings = useTranslations('detailPanelSettings')
+  const tDownloads = useTranslations('downloads')
   const { setSelectedSongId } = useSelectedSong()
   const { mutate: rescanSong, isPending: isRescanning } = useRescanSong()
   const [historyOpen, setHistoryOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const canEdit = useCanEditSong()
-  // A trashed song has nothing to share: its link would not resolve.
-  const canShare = !useIsSongReadOnly()
+  // A trashed song has nothing to share or download: neither would resolve.
+  const isTrashed = useIsSongReadOnly()
+  const downloadSongs = useDownloadSongs()
+  const downloadSong = () => downloadSongs({ mode: 'ids', songIds: [song.id] })
 
   return (
     <>
@@ -63,15 +68,25 @@ export function DetailPanelToolbar({ song, displayTitle, onShare, onMusicBrainzL
 
         {/* Desktop buttons */}
         <div className='hidden md:flex gap-1'>
-          {canShare && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button variant='ghost' size='icon' className='h-7 w-7' onClick={onShare}>
-                  <Share2Icon className='h-4 w-4' />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>{tShare('tooltip')}</TooltipContent>
-            </Tooltip>
+          {!isTrashed && (
+            <>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button variant='ghost' size='icon' className='h-7 w-7' onClick={downloadSong}>
+                    <DownloadIcon className='h-4 w-4' />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>{tDownloads('actions.download')}</TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button variant='ghost' size='icon' className='h-7 w-7' onClick={onShare}>
+                    <Share2Icon className='h-4 w-4' />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>{tShare('tooltip')}</TooltipContent>
+              </Tooltip>
+            </>
           )}
           <Tooltip>
             <TooltipTrigger asChild>
@@ -120,6 +135,12 @@ export function DetailPanelToolbar({ song, displayTitle, onShare, onMusicBrainzL
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align='end'>
+              {!isTrashed && (
+                <DropdownMenuItem onClick={downloadSong}>
+                  <DownloadIcon />
+                  {tDownloads('actions.download')}
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem onClick={onDownloadCover}>
                 <ImageDownIcon />
                 {tPreviewCard('downloadCover')}

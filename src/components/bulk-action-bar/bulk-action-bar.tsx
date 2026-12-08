@@ -10,6 +10,7 @@ import {
   BulkMusicBrainzModal,
   type BulkMusicBrainzSubmission
 } from '@/components/bulk-musicbrainz-modal/bulk-musicbrainz-modal'
+import { useDownloadSongs } from '@/features/downloads/hooks/use-download-songs'
 import { SCAN_FILE_LIST_LIMIT } from '@/features/metadata/domain'
 import { useBulkFetchMusicBrainzCover } from '@/features/musicbrainz/hooks/use-bulk-fetch-musicbrainz-cover'
 import { useBulkApplyMusicBrainz } from '@/features/musicbrainz/hooks/use-bulk-musicbrainz'
@@ -67,6 +68,7 @@ export function BulkActionBar({ loadedSongs }: BulkActionBarProps) {
   const canManageTrash = useCanManageTrash()
   const canPurgeTrash = useCanPurgeTrash()
   const trashActions = useTrashActions()
+  const downloadSongs = useDownloadSongs()
 
   const playlists = useSmartPlaylists().data
   const playlistName = useMemo(() => {
@@ -100,6 +102,12 @@ export function BulkActionBar({ loadedSongs }: BulkActionBarProps) {
     if (action === 'moveToTrash') trashActions.confirmMoveToTrash(target, count)
     else if (action === 'deletePermanently') trashActions.deletePermanently(target, count)
     else trashActions.restore(target)
+  }
+
+  // Changes nothing, so the selection is kept: it is often the first step before doing something else with it.
+  const handleDownload = () => {
+    const target = buildBulkTargetFromSelection(selection)
+    if (target) downloadSongs(target)
   }
 
   const handleEditSubmit = (patch: BulkPatch) => {
@@ -296,6 +304,7 @@ export function BulkActionBar({ loadedSongs }: BulkActionBarProps) {
         onSetCover={() => setCoverPickerOpen(true)}
         onFetchCovers={() => setConfirmKind('cover')}
         onMusicBrainz={() => setMusicBrainzOpen(true)}
+        onDownload={handleDownload}
         trashMode={!canManageTrash ? null : selectedView === 'trash' ? 'trash' : 'library'}
         canDeletePermanently={canPurgeTrash}
         onMoveToTrash={() => runTrashAction('moveToTrash')}

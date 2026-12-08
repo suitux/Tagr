@@ -733,5 +733,20 @@
       "aborted": "der Upload wurde unterbrochen",
       "unknown": "unerwarteter Fehler"
     }
+  },
+  "downloads": {
+    "actions": {
+      "download": "Herunterladen"
+    },
+    "preparing": "Download wird vorbereitet…",
+    "started": "{count, plural, one {# Song wird} other {# Songs werden}} heruntergeladen ({size})",
+    "errors": {
+      "invalidRequest": "Die Download-Anfrage ist ungültig",
+      "forbidden": "Du darfst diese Songs nicht herunterladen",
+      "notFound": "Keiner dieser Songs kann heruntergeladen werden: Sie existieren nicht mehr oder ihre Dateien fehlen",
+      "tooMany": "Zu viele Songs für einen Download (Limit: {limit})",
+      "expired": "Der Download ist abgelaufen, starte ihn erneut",
+      "unknown": "Der Download konnte nicht vorbereitet werden"
+    }
   }
 }

@@ -29,6 +29,7 @@ import {
   useSelectionCount
 } from '@/stores/bulk-selection-store'
 import { useHomeStore } from '@/stores/home-store'
+import { SongRowDownloadItem } from './song-row-download-item'
 import { SongRowTrashItems } from './song-row-trash-items'
 
 const SELECT_ALL_ACTIONS = {
@@ -63,6 +64,7 @@ export function SongRowContextMenu({ row, children, totalSongs }: SongRowContext
   }
 
   const { icon: AllIcon, labelKey } = SELECT_ALL_ACTIONS[context?.type ?? 'folder']
+  const inTrash = context?.type === 'trash'
 
   return (
     <ContextMenu>
@@ -79,7 +81,7 @@ export function SongRowContextMenu({ row, children, totalSongs }: SongRowContext
         {isActive && (
           <>
             <ContextMenuSeparator />
-            {selectionCount > 1 && context?.type !== 'trash' && (
+            {selectionCount > 1 && !inTrash && (
               <ContextMenuItem onSelect={() => setCoverPickerOpen(true)}>
                 <ImageUpIcon />
                 {tBulk('contextMenu.setCover')}
@@ -91,12 +93,10 @@ export function SongRowContextMenu({ row, children, totalSongs }: SongRowContext
             </ContextMenuItem>
           </>
         )}
-        {canManageTrash && (
-          <>
-            <ContextMenuSeparator />
-            <SongRowTrashItems song={row} inTrash={context?.type === 'trash'} />
-          </>
-        )}
+        {/* A trashed song cannot be downloaded, like it cannot be played or shared */}
+        {(!inTrash || canManageTrash) && <ContextMenuSeparator />}
+        {!inTrash && <SongRowDownloadItem song={row} />}
+        {canManageTrash && <SongRowTrashItems song={row} inTrash={inTrash} />}
       </ContextMenuContent>
     </ContextMenu>
   )

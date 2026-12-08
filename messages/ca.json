@@ -733,5 +733,20 @@
       "aborted": "la pujada s'ha interromput",
       "unknown": "error inesperat"
     }
+  },
+  "downloads": {
+    "actions": {
+      "download": "Baixa"
+    },
+    "preparing": "Preparant la baixada…",
+    "started": "Baixant {count, plural, one {# cançó} other {# cançons}} ({size})",
+    "errors": {
+      "invalidRequest": "La petició de baixada no és vàlida",
+      "forbidden": "No tens permís per baixar aquestes cançons",
+      "notFound": "Cap d’aquestes cançons es pot baixar: ja no existeixen o en falta el fitxer",
+      "tooMany": "Massa cançons per baixar de cop (límit: {limit})",
+      "expired": "La baixada ha caducat, torna-la a iniciar",
+      "unknown": "No s’ha pogut preparar la baixada"
+    }
   }
 }

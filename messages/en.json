@@ -733,5 +733,20 @@
       "aborted": "the upload was interrupted",
       "unknown": "unexpected error"
     }
+  },
+  "downloads": {
+    "actions": {
+      "download": "Download"
+    },
+    "preparing": "Preparing download…",
+    "started": "Downloading {count, plural, one {# song} other {# songs}} ({size})",
+    "errors": {
+      "invalidRequest": "The download request is not valid",
+      "forbidden": "You are not allowed to download these songs",
+      "notFound": "None of these songs can be downloaded: they are gone or their files are missing",
+      "tooMany": "Too many songs to download at once (limit: {limit})",
+      "expired": "The download has expired, start it again",
+      "unknown": "Couldn't prepare the download"
+    }
   }
 }

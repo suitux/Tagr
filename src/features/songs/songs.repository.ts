@@ -58,6 +58,26 @@ export function findSongFilePath(id: number): Promise<{ filePath: string } | nul
   return prisma.song.findFirst({ where: { id, deletedAt: null }, select: { filePath: true } })
 }
 
+const FILE_PATHS_CHUNK_SIZE = 500
+
+/**
+ * Where the songs among `ids` are on disk, trashed ones left out. Asked in chunks: a selection can
+ * hold more ids than SQLite takes bind variables in one statement.
+ */
+export async function findSongFilePathsByIds(ids: number[]): Promise<string[]> {
+  const filePaths: string[] = []
+
+  for (let start = 0; start < ids.length; start += FILE_PATHS_CHUNK_SIZE) {
+    const rows = await prisma.song.findMany({
+      where: { id: { in: ids.slice(start, start + FILE_PATHS_CHUNK_SIZE) }, deletedAt: null },
+      select: { filePath: true }
+    })
+    for (const row of rows) filePaths.push(row.filePath)
+  }
+
+  return filePaths
+}
+
 /** What the bulk MusicBrainz lookup matches songs to tracks on, plus the fields it may overwrite. */
 export function findSongsForMusicBrainzMatch(ids: number[]) {
   return prisma.song.findMany({
