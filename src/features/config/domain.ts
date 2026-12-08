@@ -10,6 +10,7 @@ export type ConfigKey =
   | 'starPromptDismissed'
   | 'sortOrder'
   | 'defaultSortOrder'
+  | 'musicalKeyFormat'
   | 'musicbrainzSearchFields'
   | 'bulkEditFields'
   | 'detailPanelFields'
@@ -81,6 +82,7 @@ export const DEFAULT_VISIBLE_COLUMNS: ColumnVisibilityState = {
   genre: true,
   style: false,
   bpm: true,
+  musicalKey: true,
   duration: false,
   fileSize: false,
   modifiedAt: false,

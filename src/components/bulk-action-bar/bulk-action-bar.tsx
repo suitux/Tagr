@@ -4,6 +4,8 @@ import { useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
 import { BulkConfirmModal } from '@/components/bulk-confirm-modal/bulk-confirm-modal'
+import { SaveAnalysisDialog } from '@/components/save-analysis-dialog'
+import { useCanEditSong } from '@/features/songs/hooks/use-can-edit-song'
 import { BulkEditModal } from '@/components/bulk-edit-modal/bulk-edit-modal'
 import { isEmptyBulkPatch, type BulkPatch } from '@/components/bulk-edit-modal/build-patch'
 import {
@@ -51,6 +53,8 @@ export function BulkActionBar({ loadedSongs }: BulkActionBarProps) {
   const setCoverPickerOpen = useHomeStore(s => s.setBulkCoverPickerOpen)
 
   const [editOpen, setEditOpen] = useState(false)
+  const [saveAnalysisOpen, setSaveAnalysisOpen] = useState(false)
+  const canEdit = useCanEditSong()
   const [musicBrainzOpen, setMusicBrainzOpen] = useState(false)
   const [confirmKind, setConfirmKind] = useState<'edit' | 'cover' | 'set-cover' | 'musicbrainz' | null>(null)
   const [pendingPatch, setPendingPatch] = useState<BulkPatch | null>(null)
@@ -296,12 +300,24 @@ export function BulkActionBar({ loadedSongs }: BulkActionBarProps) {
         onSetCover={() => setCoverPickerOpen(true)}
         onFetchCovers={() => setConfirmKind('cover')}
         onMusicBrainz={() => setMusicBrainzOpen(true)}
+        onSaveAnalysis={canEdit && selectedView !== 'trash' ? () => setSaveAnalysisOpen(true) : undefined}
+        canDownload={selectedView !== 'trash'}
         trashMode={!canManageTrash ? null : selectedView === 'trash' ? 'trash' : 'library'}
         canDeletePermanently={canPurgeTrash}
         onMoveToTrash={() => runTrashAction('moveToTrash')}
         onRestore={() => runTrashAction('restore')}
         onDeletePermanently={() => runTrashAction('deletePermanently')}
       />
+
+      {saveAnalysisOpen && (
+        <SaveAnalysisDialog open={saveAnalysisOpen} onOpenChange={setSaveAnalysisOpen} target={buildBulkTargetFromSelection(selection)!} />
+      )}
+
+      {selectedView !== 'trash' && (
+        <form id='bulk-download-form' action='/api/songs/bulk/download' method='post' target='_blank'>
+          <input type='hidden' name='target' value={JSON.stringify(buildBulkTargetFromSelection(selection))} />
+        </form>
+      )}
 
       <BulkMusicBrainzModal
         open={musicBrainzOpen}

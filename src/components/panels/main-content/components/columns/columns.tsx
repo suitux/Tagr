@@ -8,11 +8,13 @@ import { RowSelectCheckbox } from '@/components/panels/main-content/components/c
 import { SelectAllHeaderCheckbox } from '@/components/panels/main-content/components/columns/components/select-all-header-checkbox'
 import type { RecentlyListenedSongRow } from '@/features/scrobbling/domain'
 import type { Song } from '@/features/songs/domain'
+import { useMusicalKeyFormat } from '@/features/songs/hooks/use-musical-key-format'
 import { joinMultiValue, stripKeyPrefix } from '@/features/songs/metadata-helpers'
 import type { SongMetadata } from '@/generated/prisma/client'
 import type { Column, ColumnDef } from '@tanstack/react-table'
 import { formatDate, formatDuration, formatFileSize } from '../../utils'
 import { PurgeCountdownCell } from './components/purge-countdown-cell'
+import { MusicalKeyBadge } from './components/musical-key-badge'
 import { SortableHeader } from './components/sortable-header'
 
 const textCell = (value: string | null | undefined) => (
@@ -45,6 +47,7 @@ interface UseSongColumnsOptions {
 
 export function useSongColumns(metadataKeys: string[] = [], options: UseSongColumnsOptions = {}): ColumnDef<Song>[] {
   const t = useTranslations('fields')
+  const { format: keyFormat } = useMusicalKeyFormat()
   const {
     selectionActive = false,
     totalSongs = null,
@@ -193,9 +196,22 @@ export function useSongColumns(metadataKeys: string[] = [], options: UseSongColu
     {
       id: 'bpm',
       accessorKey: 'bpm',
-      header: ({ column }) => <SortableHeader column={column} label={t('bpm')} justify={'end'} />,
-      cell: ({ row }) => numericCell(row.original.bpm),
+      header: ({ column }) => <SortableHeader column={column} label={t('bpm')} justify='center' />,
+      cell: ({ row }) => (
+        <span className={`block text-center text-sm ${row.original.bpmSource === 'analysis' ? 'text-orange-700 dark:text-orange-300' : 'text-muted-foreground'}`}>{row.original.bpm ?? ''}</span>
+      ),
       size: 80
+    },
+    {
+      id: 'musicalKey',
+      accessorKey: 'musicalKey',
+      header: ({ column }) => <SortableHeader column={column} label={t('musicalKey')} justify='center' />,
+      cell: ({ row }) => (
+        <div className='flex justify-center'>
+          <MusicalKeyBadge value={row.original.musicalKey} format={keyFormat} estimated={row.original.musicalKeySource === 'analysis'} />
+        </div>
+      ),
+      size: 100
     },
     {
       id: 'genre',

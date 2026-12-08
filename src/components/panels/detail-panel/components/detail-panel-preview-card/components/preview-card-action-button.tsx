@@ -1,5 +1,4 @@
-import type { LucideIcon } from 'lucide-react'
-import { ComponentProps } from 'react'
+import type { ComponentProps, ComponentType, SVGProps } from 'react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
@@ -7,13 +6,13 @@ import { cn } from '@/lib/utils'
 interface PreviewCardActionButtonProps {
   tooltip: string
   tooltipSide?: ComponentProps<typeof TooltipContent>['side']
-  icon: LucideIcon
+  icon: ComponentType<SVGProps<SVGSVGElement>>
   onClick?: (e: React.MouseEvent) => void
   fillIcon?: boolean
 }
 
 interface PreviewCardMobileActionButtonProps {
-  icon: LucideIcon
+  icon: ComponentType<SVGProps<SVGSVGElement>>
   onClick?: (e: React.MouseEvent) => void
   fillIcon?: boolean
   primary?: boolean

@@ -22,6 +22,9 @@ import { useTranslations } from 'next-intl'
 import { Song } from '@/features/songs/domain'
 import { getDetailPanelSectionFields } from '@/features/songs/detail-panel-fields'
 import { useDetailPanelFields } from '@/features/songs/hooks/use-detail-panel-fields'
+import { useMusicalKeyFormat } from '@/features/songs/hooks/use-musical-key-format'
+import { formatMusicalKey } from '@/features/songs/musical-key-format'
+import { MusicalKeyBadge } from '@/components/panels/main-content/components/columns/components/musical-key-badge'
 import { formatDate } from '@/lib/date'
 import { DetailPanelRow } from './detail-panel-row/detail-panel-row'
 import { DetailPanelSection } from './detail-panel-section'
@@ -34,6 +37,7 @@ export function DetailPanelMusicInfoSection({ song }: DetailPanelMusicInfoSectio
   const tSection = useTranslations('musicInfo')
   const t = useTranslations('fields')
   const { isFieldVisible } = useDetailPanelFields()
+  const { format: keyFormat } = useMusicalKeyFormat()
 
   if (!getDetailPanelSectionFields('musicInfo').some(isFieldVisible)) return null
 
@@ -153,9 +157,23 @@ export function DetailPanelMusicInfoSection({ song }: DetailPanelMusicInfoSectio
           icon={<ActivityIcon className='w-4 h-4' />}
           label={t('bpm')}
           value={song.bpm}
+          valueClassName={song.bpmSource === 'analysis' ? 'text-orange-700 dark:text-orange-300' : undefined}
           songId={song.id}
           fieldName='bpm'
           type='number'
+        />
+      )}
+      {isFieldVisible('musicalKey') && (
+        <DetailPanelRow
+          icon={<MusicIcon className='w-4 h-4' />}
+          label={t('musicalKey')}
+          displayValue={song.musicalKey ? (
+            <div className='flex items-center gap-2'>
+              <MusicalKeyBadge value={song.musicalKey} format={keyFormat} estimated={song.musicalKeySource === 'analysis'} />
+              <span className='text-xs text-muted-foreground'>{song.musicalKeySource === 'analysis' ? t('keyEstimated') : t('keyFromTag')}</span>
+            </div>
+          ) : undefined}
+          value={song.musicalKey ? `${formatMusicalKey(song.musicalKey, keyFormat)} (${song.musicalKeySource === 'analysis' ? t('keyEstimated') : t('keyFromTag')})` : null}
         />
       )}
       {isFieldVisible('grouping') && (

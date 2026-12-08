@@ -13,6 +13,7 @@ function getAppVersion(): string {
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  serverExternalPackages: ['essentia.js'],
   // next 16.3 bumped @swc/helpers to 0.5.23, whose exports map added the
   // "module-sync" condition. Node >= 22.12 honours it, so next/dist's
   // require('@swc/helpers/_/...') resolves to esm/, while the standalone file
@@ -22,7 +23,9 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     '**/*': [
       './node_modules/.pnpm/@swc+helpers@*/node_modules/@swc/helpers/esm/**',
-      './node_modules/@swc/helpers/esm/**'
+      './node_modules/@swc/helpers/esm/**',
+      './node_modules/essentia.js/dist/essentia.js-core.umd.js',
+      './node_modules/essentia.js/dist/essentia-wasm.umd.js'
     ]
   },
   env: {

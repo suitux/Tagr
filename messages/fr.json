@@ -155,6 +155,9 @@
     "composer": "Compositeur",
     "conductor": "Chef d’orchestre",
     "bpm": "BPM",
+    "musicalKey": "Tonalité",
+    "keyEstimated": "estimée",
+    "keyFromTag": "tag du fichier",
     "grouping": "Regroupement",
     "publisher": "Label",
     "catalogNumber": "Numéro de catalogue",
@@ -435,6 +438,7 @@
     }
   },
   "bulkEdit": {
+    "download": "Télécharger",
     "selectAllButton": "Sélectionner tous les morceaux",
     "contextMenu": {
       "selectSong": "Sélectionner le morceau",
@@ -562,6 +566,7 @@
       "users": "Utilisateurs",
       "integrations": "Intégrations tierces",
       "songList": "Liste des morceaux",
+      "analysis": "Analyse audio",
       "detailPanel": "Panneau du morceau",
       "insights": "Insights",
       "language": "Langue",
@@ -575,10 +580,32 @@
     "noCustomTags": "Aucun tag personnalisé dans votre bibliothèque pour l’instant",
     "tooltip": "Choisir les champs visibles"
   },
+  "analysis": {
+    "settingsTitle": "Plage de BPM pour l'analyse",
+    "settingsDescription": "S'applique à toute la bibliothèque. Après une modification, relancez l'analyse des morceaux (une analyse rapide suffit) pour actualiser les estimations. Les BPM déjà présents dans les tags ne changent pas. L'estimation peut être divisée ou multipliée par deux pour respecter la plage.",
+    "minimumBpm": "BPM minimum",
+    "maximumBpm": "BPM maximum",
+    "invalidRange": "Saisissez des nombres entiers entre 40 et 300 ; le minimum doit être inférieur au maximum.",
+    "saveSettings": "Enregistrer les paramètres",
+    "settingsSaved": "Plage de BPM enregistrée",
+    "loadingSettings": "Chargement des paramètres...",
+    "settingsError": "Impossible de charger les paramètres BPM",
+    "save": "Enregistrer l'analyse dans les fichiers",
+    "description": "Écrit les estimations sélectionnées dans les fichiers originaux sans remplacer les tags BPM ou tonalité existants. Réanalysez d'abord les fichiers modifiés. Nextcloud peut nécessiter un scan des fichiers.",
+    "bpm": "Enregistrer les BPM estimés",
+    "key": "Enregistrer la tonalité estimée",
+    "cancel": "Annuler",
+    "saveError": "Impossible d'enregistrer l'analyse",
+    "result": "Enregistrés : {saved} ; ignorés : {skipped} ; erreurs : {failed}"
+  },
   "songListSettings": {
     "title": "Tri par défaut",
     "description": "Ordre de la liste des morceaux tant qu’aucune colonne n’est triée. Un clic sur un en-tête de colonne trie toujours selon cette colonne ; en retirant ce tri, on revient à cet ordre.",
     "fieldLabel": "Trier par",
+    "keyFormatLabel": "Affichage de la tonalité",
+    "keyFormatDescription": "S'applique aux tonalités des tags et estimées dans la liste et les détails. Les valeurs inconnues restent inchangées.",
+    "keyFormatStandard": "Normal (A minor)",
+    "keyFormatCamelot": "Alphanumérique : Camelot (8A)",
     "directionLabel": "Ordre",
     "ascending": "Croissant",
     "descending": "Décroissant"

@@ -33,6 +33,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     prefetchConfig(queryClient, session, 'columnSizing', DEFAULT_COLUMN_SIZING),
     prefetchConfig(queryClient, session, 'sortOrder', DEFAULT_SORT_ORDER),
     prefetchConfig(queryClient, session, 'defaultSortOrder', DEFAULT_SORT_PREFERENCE),
+    prefetchConfig(queryClient, session, 'musicalKeyFormat', 'standard'),
     prefetchConfig(queryClient, session, 'detailPanelFields', DEFAULT_DETAIL_PANEL_FIELDS),
     prefetchConfig(queryClient, session, 'locale', AUTOMATIC_LOCALE)
   ])

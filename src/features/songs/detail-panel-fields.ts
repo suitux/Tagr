@@ -21,6 +21,7 @@ export const DETAIL_PANEL_SECTIONS = [
       'composer',
       'conductor',
       'bpm',
+      'musicalKey',
       'grouping',
       'publisher',
       'catalogNumber',

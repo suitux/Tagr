@@ -13,6 +13,11 @@ export interface SongMetadataUpdate extends Omit<AudioMetadataPatch, 'customTags
   gapless?: boolean
 }
 
+export interface AnalysisFields {
+  bpm: boolean
+  key: boolean
+}
+
 export interface ScanResult {
   addedFiles: string[]
   updatedFiles: string[]
@@ -60,6 +65,10 @@ export interface SongCreateInput {
   discTotal: number | null
   year: number | null
   bpm: number | null
+  bpmSource: 'tag' | 'analysis' | null
+  bpmAnalysisRange: string | null
+  musicalKey: string | null
+  musicalKeySource: 'tag' | 'analysis' | null
   genre: string | null
   style: string | null
   albumArtist: string | null

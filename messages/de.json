@@ -155,6 +155,9 @@
     "composer": "Komponist",
     "conductor": "Dirigent",
     "bpm": "BPM",
+    "musicalKey": "Tonart",
+    "keyEstimated": "geschätzt",
+    "keyFromTag": "Datei-Tag",
     "grouping": "Gruppierung",
     "publisher": "Label",
     "catalogNumber": "Katalognummer",
@@ -435,6 +438,7 @@
     }
   },
   "bulkEdit": {
+    "download": "Herunterladen",
     "selectAllButton": "Alle Songs auswählen",
     "contextMenu": {
       "selectSong": "Song auswählen",
@@ -562,6 +566,7 @@
       "users": "Benutzer",
       "integrations": "Integrationen von Drittanbietern",
       "songList": "Songliste",
+      "analysis": "Audioanalyse",
       "detailPanel": "Song-Panel",
       "insights": "Insights",
       "language": "Sprache",
@@ -575,10 +580,32 @@
     "noCustomTags": "Noch keine eigenen Tags in deiner Bibliothek",
     "tooltip": "Sichtbare Felder wählen"
   },
+  "analysis": {
+    "settingsTitle": "BPM-Bereich für die Analyse",
+    "settingsDescription": "Gilt für die gesamte Bibliothek. Nach einer Änderung Tracks erneut scannen (ein schneller Scan genügt), um bestehende Schätzungen zu aktualisieren. Vorhandene BPM-Tags bleiben unverändert. Die Schätzung kann halbiert oder verdoppelt werden, damit sie im Bereich liegt.",
+    "minimumBpm": "Minimale BPM",
+    "maximumBpm": "Maximale BPM",
+    "invalidRange": "Ganze Zahlen zwischen 40 und 300 eingeben; das Minimum muss kleiner als das Maximum sein.",
+    "saveSettings": "Einstellungen speichern",
+    "settingsSaved": "BPM-Bereich gespeichert",
+    "loadingSettings": "Einstellungen werden geladen...",
+    "settingsError": "BPM-Einstellungen konnten nicht geladen werden",
+    "save": "Analysewerte in Dateien speichern",
+    "description": "Schreibt die gewählten Schätzwerte in die Originaldateien. Vorhandene BPM- und Tonart-Tags werden nicht überschrieben. Geänderte Dateien zuerst neu scannen. Bei Nextcloud-Dateien kann danach ein Nextcloud-Dateiscan nötig sein.",
+    "bpm": "Geschätzte BPM speichern",
+    "key": "Geschätzte Tonart speichern",
+    "cancel": "Abbrechen",
+    "saveError": "Analysewerte konnten nicht gespeichert werden",
+    "result": "Gespeichert: {saved}; übersprungen: {skipped}; fehlgeschlagen: {failed}"
+  },
   "songListSettings": {
     "title": "Standardsortierung",
     "description": "Wie die Songliste sortiert wird, solange keine Spalte sortiert ist. Ein Klick auf einen Spaltenkopf sortiert weiterhin nach dieser Spalte; wird diese Sortierung aufgehoben, gilt wieder diese Reihenfolge.",
     "fieldLabel": "Sortieren nach",
+    "keyFormatLabel": "Tonart anzeigen",
+    "keyFormatDescription": "Gilt für gespeicherte und geschätzte Tonarten in der Songliste und im Detailpanel. Nicht erkannte Werte bleiben unverändert.",
+    "keyFormatStandard": "Normal (A minor)",
+    "keyFormatCamelot": "Alphanumerisch: Camelot (8A)",
     "directionLabel": "Reihenfolge",
     "ascending": "Aufsteigend",
     "descending": "Absteigend"
