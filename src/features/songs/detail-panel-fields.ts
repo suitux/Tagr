@@ -46,7 +46,7 @@ export const DETAIL_PANEL_SECTIONS = [
     titleKey: 'audioProperties.title',
     fields: ['extension', 'codec', 'bitrate', 'sampleRate', 'channels', 'bitsPerSample', 'encoder']
   },
-  { id: 'stats', titleKey: 'stats.title', fields: ['dateAdded', 'lastPlayed'] },
+  { id: 'stats', titleKey: 'stats.title', fields: ['dateAdded', 'lastPlayed', 'uploadedAt', 'uploadedBy'] },
   {
     id: 'fileDetails',
     titleKey: 'files.fileInfo',

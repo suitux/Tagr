@@ -192,6 +192,8 @@
     "lastPlayed": "Última reproducción",
     "listenedAt": "Escuchada el",
     "playCount": "Reproducciones",
+    "uploadedAt": "Subida",
+    "uploadedBy": "Subida por",
     "lossless": "Sin pérdida",
     "purgeIn": "Se borra en",
     "originalFolder": "Carpeta original"

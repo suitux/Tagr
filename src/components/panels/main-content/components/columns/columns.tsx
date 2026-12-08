@@ -345,6 +345,20 @@ export function useSongColumns(metadataKeys: string[] = [], options: UseSongColu
       cell: ({ row }) => numericCell(row.original.playCount),
       size: 100
     },
+    {
+      id: 'uploadedAt',
+      accessorKey: 'uploadedAt',
+      header: ({ column }) => <SortableHeader column={column} label={t('uploadedAt')} />,
+      cell: ({ row }) => dateCell(row.original.uploadedAt),
+      size: 160
+    },
+    {
+      id: 'uploadedBy',
+      accessorKey: 'uploadedBy',
+      header: ({ column }) => <SortableHeader column={column} label={t('uploadedBy')} />,
+      cell: ({ row }) => textCell(row.original.uploadedBy),
+      size: 140
+    },
     // --- File info ---
     {
       id: 'modifiedAt',

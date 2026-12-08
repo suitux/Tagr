@@ -192,6 +192,8 @@
     "lastPlayed": "Останнє відтворення",
     "listenedAt": "Прослухано",
     "playCount": "Кількість відтворень",
+    "uploadedAt": "Завантажено",
+    "uploadedBy": "Ким завантажено",
     "lossless": "Без втрат",
     "purgeIn": "Видалення через",
     "originalFolder": "Початкова папка"

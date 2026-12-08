@@ -192,6 +192,8 @@
     "lastPlayed": "Last Played",
     "listenedAt": "Listened At",
     "playCount": "Play Count",
+    "uploadedAt": "Uploaded",
+    "uploadedBy": "Uploaded By",
     "lossless": "Lossless",
     "purgeIn": "Deleted in",
     "originalFolder": "Original folder"

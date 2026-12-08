@@ -41,5 +41,7 @@ export const SONG_FIELD_OPTIONS: ColumnField[] = [
   'dateAdded',
   'lastPlayed',
   'playCount',
-  'originalReleaseDate'
+  'originalReleaseDate',
+  'uploadedAt',
+  'uploadedBy'
 ]

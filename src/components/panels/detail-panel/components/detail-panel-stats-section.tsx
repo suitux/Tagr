@@ -1,6 +1,6 @@
 'use client'
 
-import { CalendarIcon, PlayIcon } from 'lucide-react'
+import { CalendarIcon, PlayIcon, UploadIcon, UserIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { Song } from '@/features/songs/domain'
 import { useDetailPanelFields } from '@/features/songs/hooks/use-detail-panel-fields'
@@ -19,7 +19,10 @@ export function DetailPanelStatsSection({ song }: DetailPanelStatsSectionProps) 
 
   const showDateAdded = !!song.dateAdded && isFieldVisible('dateAdded')
   const showLastPlayed = !!song.lastPlayed && isFieldVisible('lastPlayed')
-  const hasContent = showDateAdded || showLastPlayed
+  // Only songs that came in through an upload have these two
+  const showUploadedAt = !!song.uploadedAt && isFieldVisible('uploadedAt')
+  const showUploadedBy = !!song.uploadedBy && isFieldVisible('uploadedBy')
+  const hasContent = showDateAdded || showLastPlayed || showUploadedAt || showUploadedBy
 
   if (!hasContent) return null
 
@@ -38,6 +41,16 @@ export function DetailPanelStatsSection({ song }: DetailPanelStatsSectionProps) 
           label={t('lastPlayed')}
           value={formatDetailDate(song.lastPlayed)!}
         />
+      )}
+      {showUploadedAt && (
+        <DetailPanelRow
+          icon={<UploadIcon className='w-4 h-4' />}
+          label={t('uploadedAt')}
+          value={formatDetailDate(song.uploadedAt)!}
+        />
+      )}
+      {showUploadedBy && (
+        <DetailPanelRow icon={<UserIcon className='w-4 h-4' />} label={t('uploadedBy')} value={song.uploadedBy!} />
       )}
     </DetailPanelSection>
   )

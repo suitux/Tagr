@@ -91,6 +91,8 @@ Tagr lets you browse, edit, and manage audio file tags from any browser — desk
 - **Never overwrites**: a file whose name is already taken in that folder is skipped and reported, as is anything that
   is not audio Tagr can read
 - Files only: folders dropped along with them are ignored, and Tagr never creates folders
+- Every uploaded song remembers **when it was uploaded and by whom**: two optional columns you can sort and filter
+  by, also available in smart playlists ("uploaded in the last 7 days")
 - Files up to 500 MB each by default (`UPLOAD_MAX_FILE_SIZE_MB`). Uploading needs the **Tagger** role
 
 > Uploading needs write access to your music folders, like editing tags and the trash. While files are on their way

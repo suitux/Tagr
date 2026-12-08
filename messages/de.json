@@ -192,6 +192,8 @@
     "lastPlayed": "Zuletzt gespielt",
     "listenedAt": "Gehört am",
     "playCount": "Wiedergaben",
+    "uploadedAt": "Hochgeladen",
+    "uploadedBy": "Hochgeladen von",
     "lossless": "Verlustfrei",
     "purgeIn": "Gelöscht in",
     "originalFolder": "Ursprünglicher Ordner"

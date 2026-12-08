@@ -192,6 +192,8 @@
     "lastPlayed": "Última reproducció",
     "listenedAt": "Escoltada el",
     "playCount": "Reproduccions",
+    "uploadedAt": "Pujada",
+    "uploadedBy": "Pujada per",
     "lossless": "Sense pèrdua",
     "purgeIn": "S’esborra en",
     "originalFolder": "Carpeta original"

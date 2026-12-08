@@ -192,6 +192,8 @@
     "lastPlayed": "Последнее воспроизведение",
     "listenedAt": "Прослушано",
     "playCount": "Количество прослушиваний",
+    "uploadedAt": "Загружено",
+    "uploadedBy": "Кем загружено",
     "lossless": "Без потерь",
     "purgeIn": "Удаление через",
     "originalFolder": "Исходная папка"

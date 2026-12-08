@@ -53,6 +53,9 @@ export type SongSortField =
   | 'dateAdded'
   | 'lastPlayed'
   | 'playCount'
+  /** Both null unless the song came in through an upload. */
+  | 'uploadedAt'
+  | 'uploadedBy'
   /** Only exists on `Listen`, not on `Song` — see `LISTEN_ONLY_FIELDS`. */
   | 'listenedAt'
 
@@ -105,7 +108,8 @@ export const SELECT_SONG_FIELDS: Set<ColumnField> = new Set([
   'composer',
   'conductor',
   'extension',
-  'encoder'
+  'encoder',
+  'uploadedBy'
 ])
 
 export const DATE_SONG_FIELDS: Set<ColumnField> = new Set([
@@ -114,6 +118,7 @@ export const DATE_SONG_FIELDS: Set<ColumnField> = new Set([
   'modifiedAt',
   'createdAt',
   'originalReleaseDate',
+  'uploadedAt',
   'listenedAt'
 ])
 

@@ -192,6 +192,8 @@
     "lastPlayed": "Апошняе прайграванне",
     "listenedAt": "Праслухана",
     "playCount": "Колькасць прайграванняў",
+    "uploadedAt": "Загружана",
+    "uploadedBy": "Кім загружана",
     "lossless": "Без страт",
     "purgeIn": "Выдаленне праз",
     "originalFolder": "Зыходная папка"

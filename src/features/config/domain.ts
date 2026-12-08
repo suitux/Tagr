@@ -116,5 +116,7 @@ export const DEFAULT_VISIBLE_COLUMNS: ColumnVisibilityState = {
   createdAt: false,
   dateAdded: false,
   lastPlayed: false,
-  playCount: false
+  playCount: false,
+  uploadedAt: false,
+  uploadedBy: false
 } as ColumnVisibilityState

@@ -192,6 +192,8 @@
     "lastPlayed": "Dernière écoute",
     "listenedAt": "Écouté le",
     "playCount": "Nombre d’écoutes",
+    "uploadedAt": "Importé le",
+    "uploadedBy": "Importé par",
     "lossless": "Sans perte",
     "purgeIn": "Supprimé dans",
     "originalFolder": "Dossier d’origine"
