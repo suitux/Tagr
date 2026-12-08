@@ -27,6 +27,7 @@ import { useBulkSelectionStore, useSelectionCount, useSelectionState } from '@/s
 import { type BulkSummaryKind, useHomeStore } from '@/stores/home-store'
 import { BulkActionBarPill } from './bulk-action-bar-pill'
 import { BulkCoverPickerModal } from './bulk-cover-picker-modal'
+import { BulkDownloadForm } from './bulk-download-form'
 import { CoverSummary } from './cover-summary'
 import { buildContextLabel, filterLoadedBySelection } from './helpers'
 import { MusicBrainzSummary } from './musicbrainz-summary'
@@ -43,6 +44,7 @@ export function BulkActionBar({ loadedSongs }: BulkActionBarProps) {
   const tListens = useTranslations('listens')
   const tMusicBrainz = useTranslations('bulkMusicbrainz')
   const tTrash = useTranslations('trash')
+  const tAnalysis = useTranslations('analysis')
 
   const selection = useSelectionState()
   const count = useSelectionCount()
@@ -56,7 +58,9 @@ export function BulkActionBar({ loadedSongs }: BulkActionBarProps) {
   const [saveAnalysisOpen, setSaveAnalysisOpen] = useState(false)
   const canEdit = useCanEditSong()
   const [musicBrainzOpen, setMusicBrainzOpen] = useState(false)
-  const [confirmKind, setConfirmKind] = useState<'edit' | 'cover' | 'set-cover' | 'musicbrainz' | null>(null)
+  const [confirmKind, setConfirmKind] = useState<'edit' | 'cover' | 'set-cover' | 'musicbrainz' | 'analysis' | null>(
+    null
+  )
   const [pendingPatch, setPendingPatch] = useState<BulkPatch | null>(null)
   const [pendingCover, setPendingCover] = useState<File | null>(null)
   const [pendingMusicBrainz, setPendingMusicBrainz] = useState<BulkMusicBrainzSubmission | null>(null)
@@ -202,6 +206,18 @@ export function BulkActionBar({ loadedSongs }: BulkActionBarProps) {
     }
   }
 
+  const runAnalysis = async (target: ReturnType<typeof buildBulkTargetFromSelection>) => {
+    if (!target) return
+    try {
+      const result = await updateMutation.mutateAsync({ target, analyze: true, onProgress: handleProgress })
+      reportResults('analysis', result.results)
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : tAnalysis('analyzeError'))
+    } finally {
+      closeAll()
+    }
+  }
+
   const runBulkCover = async (target: ReturnType<typeof buildBulkTargetFromSelection>) => {
     if (!target) return
     try {
@@ -257,6 +273,8 @@ export function BulkActionBar({ loadedSongs }: BulkActionBarProps) {
       void runSetCover(target, pendingCover)
     } else if (confirmKind === 'musicbrainz' && pendingMusicBrainz) {
       void runMusicBrainz(target, pendingMusicBrainz)
+    } else if (confirmKind === 'analysis') {
+      void runAnalysis(target)
     }
   }
 
@@ -272,7 +290,9 @@ export function BulkActionBar({ loadedSongs }: BulkActionBarProps) {
           ? tBulk('setCover.title')
           : confirmKind === 'musicbrainz'
             ? tMusicBrainz('title')
-            : ''
+            : confirmKind === 'analysis'
+              ? tAnalysis('analyzeSelection')
+              : ''
 
   const confirmChanges =
     confirmKind === 'edit' && pendingPatch ? (
@@ -283,6 +303,8 @@ export function BulkActionBar({ loadedSongs }: BulkActionBarProps) {
       <SetCoverSummary file={pendingCover} count={count} />
     ) : confirmKind === 'musicbrainz' && pendingMusicBrainz ? (
       <MusicBrainzSummary submission={pendingMusicBrainz} />
+    ) : confirmKind === 'analysis' ? (
+      <p>{tAnalysis('analyzeDescription')}</p>
     ) : null
 
   const confirmWarning = confirmKind === 'cover' || confirmKind === 'set-cover' ? tBulk('cover.warning') : undefined
@@ -297,6 +319,7 @@ export function BulkActionBar({ loadedSongs }: BulkActionBarProps) {
         onSetCover={() => setCoverPickerOpen(true)}
         onFetchCovers={() => setConfirmKind('cover')}
         onMusicBrainz={() => setMusicBrainzOpen(true)}
+        onAnalyze={canEdit && selectedView !== 'trash' ? () => setConfirmKind('analysis') : undefined}
         onSaveAnalysis={canEdit && selectedView !== 'trash' ? () => setSaveAnalysisOpen(true) : undefined}
         canDownload={selectedView !== 'trash'}
         trashMode={!canManageTrash ? null : selectedView === 'trash' ? 'trash' : 'library'}
@@ -314,11 +337,7 @@ export function BulkActionBar({ loadedSongs }: BulkActionBarProps) {
         />
       )}
 
-      {selectedView !== 'trash' && (
-        <form id='bulk-download-form' action='/api/songs/bulk/download' method='post'>
-          <input type='hidden' name='target' value={JSON.stringify(buildBulkTargetFromSelection(selection))} />
-        </form>
-      )}
+      {selectedView !== 'trash' && <BulkDownloadForm target={buildBulkTargetFromSelection(selection)!} />}
 
       <BulkMusicBrainzModal
         open={musicBrainzOpen}

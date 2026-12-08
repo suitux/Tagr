@@ -8,7 +8,8 @@ const KIND_CONFIG = {
   edit: { titleKey: 'titleEdit', updatedVariant: 'updated' },
   cover: { titleKey: 'titleCover', updatedVariant: 'cover' },
   'set-cover': { titleKey: 'titleSetCover', updatedVariant: 'cover' },
-  musicbrainz: { titleKey: 'titleMusicbrainz', updatedVariant: 'updated' }
+  musicbrainz: { titleKey: 'titleMusicbrainz', updatedVariant: 'updated' },
+  analysis: { titleKey: 'titleAnalysis', updatedVariant: 'updated' }
 } as const satisfies Record<BulkSummaryKind, { titleKey: string; updatedVariant: SummarySection['variant'] }>
 
 export function BulkSummaryModal() {

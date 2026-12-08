@@ -437,6 +437,7 @@
     }
   },
   "bulkEdit": {
+    "downloadError": "Impossible de télécharger les morceaux sélectionnés.",
     "download": "Télécharger",
     "selectAllButton": "Sélectionner tous les morceaux",
     "contextMenu": {
@@ -513,6 +514,7 @@
     }
   },
   "bulkSummary": {
+    "titleAnalysis": "Résumé de l'analyse audio",
     "titleEdit": "Résumé de la modification groupée",
     "titleCover": "Résumé de la récupération des pochettes",
     "totalFiles": "{count, plural, one {# morceau traité} other {# morceaux traités}}",
@@ -580,8 +582,11 @@
     "tooltip": "Choisir les champs visibles"
   },
   "analysis": {
+    "analyzeSelection": "Analyser la sélection",
+    "analyzeDescription": "Estimer le BPM et la tonalité manquants des morceaux sélectionnés. Les tags et les fichiers ne sont pas modifiés. Cela peut prendre du temps.",
+    "analyzeError": "Impossible d'analyser la sélection.",
     "settingsTitle": "Plage de BPM pour l'analyse",
-    "settingsDescription": "S'applique à toute la bibliothèque. Après une modification, relancez l'analyse des morceaux (une analyse rapide suffit) pour actualiser les estimations. Les BPM déjà présents dans les tags ne changent pas. L'estimation peut être divisée ou multipliée par deux pour respecter la plage.",
+    "settingsDescription": "S'applique à toute la bibliothèque. Après une modification, analysez à nouveau les morceaux pour actualiser les estimations. Les BPM des tags ne changent pas. L'estimation peut être divisée ou multipliée par deux pour respecter la plage.",
     "minimumBpm": "BPM minimum",
     "maximumBpm": "BPM maximum",
     "invalidRange": "Saisissez des nombres entiers entre 40 et 300 ; le minimum doit être inférieur au maximum.",

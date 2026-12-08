@@ -1,5 +1,6 @@
 import { Badge } from '@/components/ui/badge'
 import { formatMusicalKey, type MusicalKeyFormat } from '@/features/songs/musical-key-format'
+import { cn } from '@/lib/utils'
 
 export function MusicalKeyBadge({
   value,
@@ -16,7 +17,7 @@ export function MusicalKeyBadge({
   return (
     <Badge
       variant='outline'
-      className={`border-current bg-transparent ${estimated ? 'text-orange-700 dark:text-orange-300' : 'text-muted-foreground'}`}
+      className={cn('border-current bg-transparent', estimated ? 'text-primary' : 'text-muted-foreground')}
     >
       {label}
     </Badge>

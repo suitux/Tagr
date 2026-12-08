@@ -437,6 +437,7 @@
     }
   },
   "bulkEdit": {
+    "downloadError": "Die ausgewählten Tracks konnten nicht heruntergeladen werden.",
     "download": "Herunterladen",
     "selectAllButton": "Alle Songs auswählen",
     "contextMenu": {
@@ -513,6 +514,7 @@
     }
   },
   "bulkSummary": {
+    "titleAnalysis": "Zusammenfassung der Audioanalyse",
     "titleEdit": "Zusammenfassung der Mehrfachbearbeitung",
     "titleCover": "Zusammenfassung des Cover-Abrufs",
     "totalFiles": "{count, plural, one {# Song verarbeitet} other {# Songs verarbeitet}}",
@@ -580,8 +582,11 @@
     "tooltip": "Sichtbare Felder wählen"
   },
   "analysis": {
+    "analyzeSelection": "Auswahl analysieren",
+    "analyzeDescription": "Fehlende BPM und Tonart der ausgewählten Tracks schätzen. Vorhandene Tags bleiben unverändert. Dies kann lange dauern und schreibt nicht in die Dateien.",
+    "analyzeError": "Die Auswahl konnte nicht analysiert werden.",
     "settingsTitle": "BPM-Bereich für die Analyse",
-    "settingsDescription": "Gilt für die gesamte Bibliothek. Nach einer Änderung Tracks erneut scannen (ein schneller Scan genügt), um bestehende Schätzungen zu aktualisieren. Vorhandene BPM-Tags bleiben unverändert. Die Schätzung kann halbiert oder verdoppelt werden, damit sie im Bereich liegt.",
+    "settingsDescription": "Gilt für die gesamte Bibliothek. Nach einer Änderung Tracks erneut analysieren, um Schätzungen zu aktualisieren. BPM-Tags bleiben unverändert. Schätzungen können halbiert oder verdoppelt werden, damit sie im Bereich liegen.",
     "minimumBpm": "Minimale BPM",
     "maximumBpm": "Maximale BPM",
     "invalidRange": "Ganze Zahlen zwischen 40 und 300 eingeben; das Minimum muss kleiner als das Maximum sein.",

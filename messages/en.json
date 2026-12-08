@@ -437,6 +437,7 @@
     }
   },
   "bulkEdit": {
+    "downloadError": "Could not download the selected tracks.",
     "download": "Download",
     "selectAllButton": "Select all songs",
     "contextMenu": {
@@ -513,6 +514,7 @@
     }
   },
   "bulkSummary": {
+    "titleAnalysis": "Audio analysis summary",
     "titleEdit": "Bulk edit summary",
     "titleCover": "Cover fetch summary",
     "totalFiles": "{count, plural, one {# song processed} other {# songs processed}}",
@@ -580,8 +582,11 @@
     "tooltip": "Choose visible fields"
   },
   "analysis": {
+    "analyzeSelection": "Analyze selection",
+    "analyzeDescription": "Estimate missing BPM and key for the selected tracks. Existing tags are not changed. This may take a long time and does not write to the files.",
+    "analyzeError": "Could not analyze the selection.",
     "settingsTitle": "BPM analysis range",
-    "settingsDescription": "Applies to the whole library. After changing the range, rescan tracks (a quick scan is sufficient) to update existing estimates. Tagged BPM values are not changed. The estimate may be adjusted to half or double tempo to fit the range.",
+    "settingsDescription": "Applies to the whole library. Analyze tracks again to update estimates after changing the range. Tagged BPM values are not changed. Estimates may be halved or doubled to fit the range.",
     "minimumBpm": "Minimum BPM",
     "maximumBpm": "Maximum BPM",
     "invalidRange": "Enter whole numbers between 40 and 300; the minimum must be lower than the maximum.",

@@ -437,6 +437,7 @@
     }
   },
   "bulkEdit": {
+    "downloadError": "No s'han pogut descarregar les cançons seleccionades.",
     "download": "Descarregar",
     "selectAllButton": "Selecciona totes les cançons",
     "contextMenu": {
@@ -513,6 +514,7 @@
     }
   },
   "bulkSummary": {
+    "titleAnalysis": "Resum de l'anàlisi d'àudio",
     "titleEdit": "Resum de l’edició múltiple",
     "titleCover": "Resum de l’obtenció de portades",
     "totalFiles": "{count, plural, one {# cançó processada} other {# cançons processades}}",
@@ -580,8 +582,11 @@
     "tooltip": "Tria els camps visibles"
   },
   "analysis": {
+    "analyzeSelection": "Analitza la selecció",
+    "analyzeDescription": "Estima els BPM i la tonalitat que falten de les cançons seleccionades. No es modifiquen les etiquetes ni els fitxers. Això pot trigar molta estona.",
+    "analyzeError": "No s'ha pogut analitzar la selecció.",
     "settingsTitle": "Interval de BPM per a l'anàlisi",
-    "settingsDescription": "S'aplica a tota la biblioteca. Després de canviar-lo, torna a escanejar les cançons (n'hi ha prou amb un escaneig ràpid) per actualitzar les estimacions. Els BPM etiquetats no canvien. L'estimació es pot dividir o multiplicar per dos per ajustar-se a l'interval.",
+    "settingsDescription": "S'aplica a tota la biblioteca. Després de canviar-lo, torna a analitzar les cançons per actualitzar les estimacions. Els BPM etiquetats no canvien. L'estimació es pot dividir o multiplicar per dos per ajustar-se a l'interval.",
     "minimumBpm": "BPM mínim",
     "maximumBpm": "BPM màxim",
     "invalidRange": "Introdueix nombres enters entre 40 i 300; el mínim ha de ser inferior al màxim.",

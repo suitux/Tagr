@@ -17,18 +17,14 @@ import { HistoryModal } from '@/components/history-modal/history-modal'
 import { SaveAnalysisDialog } from '@/components/save-analysis-dialog'
 import { SettingsModal } from '@/components/settings-modal/settings-modal'
 import { Button } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger
-} from '@/components/ui/dropdown-menu'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import type { Song } from '@/features/songs/domain'
 import { useCanEditSong, useIsSongReadOnly } from '@/features/songs/hooks/use-can-edit-song'
 import { useRescanSong } from '@/features/songs/hooks/use-rescan-song'
 import { useSelectedSong } from '@/hooks/use-selected-song'
 import MusicBrainzIcon from '@/icons/musicbrainz.svg'
+import { cn } from '@/lib/utils'
 
 interface DetailPanelToolbarProps {
   song: Song
@@ -39,7 +35,14 @@ interface DetailPanelToolbarProps {
   onEditCover: () => void
 }
 
-export function DetailPanelToolbar({ song, displayTitle, onShare, onMusicBrainzLookup, onDownloadCover, onEditCover }: DetailPanelToolbarProps) {
+export function DetailPanelToolbar({
+  song,
+  displayTitle,
+  onShare,
+  onMusicBrainzLookup,
+  onDownloadCover,
+  onEditCover
+}: DetailPanelToolbarProps) {
   const tHistory = useTranslations('history')
   const tMusicBrainz = useTranslations('musicbrainzLookup')
   const tShare = useTranslations('share')
@@ -52,10 +55,9 @@ export function DetailPanelToolbar({ song, displayTitle, onShare, onMusicBrainzL
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [saveOpen, setSaveOpen] = useState(false)
   const canEdit = useCanEditSong()
-  const canSaveAnalysis = canEdit && (
-    (song.bpmSource === 'analysis' && song.bpm != null) ||
-    (song.musicalKeySource === 'analysis' && !!song.musicalKey)
-  )
+  const canSaveAnalysis =
+    canEdit &&
+    ((song.bpmSource === 'analysis' && song.bpm != null) || (song.musicalKeySource === 'analysis' && !!song.musicalKey))
   // A trashed song has nothing to share: its link would not resolve.
   const canShare = !useIsSongReadOnly()
 
@@ -74,7 +76,13 @@ export function DetailPanelToolbar({ song, displayTitle, onShare, onMusicBrainzL
           {canSaveAnalysis && (
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button variant='ghost' size='icon' className='h-7 w-7' aria-label={tAnalysis('save')} onClick={() => setSaveOpen(true)}>
+                <Button
+                  variant='ghost'
+                  size='icon'
+                  className='h-7 w-7'
+                  aria-label={tAnalysis('save')}
+                  onClick={() => setSaveOpen(true)}
+                >
                   <SaveIcon className='h-4 w-4' />
                 </Button>
               </TooltipTrigger>
@@ -103,8 +111,14 @@ export function DetailPanelToolbar({ song, displayTitle, onShare, onMusicBrainzL
             <>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button variant='ghost' size='icon' className='h-7 w-7' disabled={isRescanning} onClick={() => rescanSong(song.id)}>
-                    <RefreshCwIcon className={`h-4 w-4 ${isRescanning ? 'animate-spin' : ''}`} />
+                  <Button
+                    variant='ghost'
+                    size='icon'
+                    className='h-7 w-7'
+                    disabled={isRescanning}
+                    onClick={() => rescanSong(song.id)}
+                  >
+                    <RefreshCwIcon className={cn('h-4 w-4', isRescanning && 'animate-spin')} />
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>{tHistory('rescanSong')}</TooltipContent>
@@ -175,7 +189,9 @@ export function DetailPanelToolbar({ song, displayTitle, onShare, onMusicBrainzL
 
       <HistoryModal open={historyOpen} onOpenChange={setHistoryOpen} songId={song.id} songTitle={displayTitle} />
       <SettingsModal open={settingsOpen} onOpenChange={setSettingsOpen} section='detailPanel' />
-      {saveOpen && <SaveAnalysisDialog open={saveOpen} onOpenChange={setSaveOpen} target={{ mode: 'ids', songIds: [song.id] }} />}
+      {saveOpen && (
+        <SaveAnalysisDialog open={saveOpen} onOpenChange={setSaveOpen} target={{ mode: 'ids', songIds: [song.id] }} />
+      )}
     </>
   )
 }

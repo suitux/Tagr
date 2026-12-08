@@ -437,6 +437,7 @@
     }
   },
   "bulkEdit": {
+    "downloadError": "No se pudieron descargar las canciones seleccionadas.",
     "download": "Descargar",
     "selectAllButton": "Seleccionar todas las canciones",
     "contextMenu": {
@@ -513,6 +514,7 @@
     }
   },
   "bulkSummary": {
+    "titleAnalysis": "Resumen del análisis de audio",
     "titleEdit": "Resumen de la edición múltiple",
     "titleCover": "Resumen de la obtención de portadas",
     "totalFiles": "{count, plural, one {# canción procesada} other {# canciones procesadas}}",
@@ -580,8 +582,11 @@
     "tooltip": "Elegir campos visibles"
   },
   "analysis": {
+    "analyzeSelection": "Analizar selección",
+    "analyzeDescription": "Estimar los BPM y la tonalidad que faltan en las canciones seleccionadas. No se modifican las etiquetas ni los archivos. Esto puede tardar mucho.",
+    "analyzeError": "No se pudo analizar la selección.",
     "settingsTitle": "Intervalo de BPM para el análisis",
-    "settingsDescription": "Se aplica a toda la biblioteca. Tras cambiarlo, vuelve a escanear las canciones (basta un escaneo rápido) para actualizar las estimaciones. Los BPM etiquetados no cambian. La estimación puede dividirse o multiplicarse por dos para ajustarse al intervalo.",
+    "settingsDescription": "Se aplica a toda la biblioteca. Tras cambiarlo, vuelve a analizar las canciones para actualizar las estimaciones. Los BPM etiquetados no cambian. La estimación puede dividirse o multiplicarse por dos para ajustarse al intervalo.",
     "minimumBpm": "BPM mínimo",
     "maximumBpm": "BPM máximo",
     "invalidRange": "Introduce números enteros entre 40 y 300; el mínimo debe ser menor que el máximo.",

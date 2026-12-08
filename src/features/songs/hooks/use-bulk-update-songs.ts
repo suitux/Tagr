@@ -22,6 +22,7 @@ interface BulkUpdateParams {
   metadata?: Partial<SongMetadataUpdate>
   customMetadata?: { key: string; value: string | null }[]
   saveAnalysis?: AnalysisFields
+  analyze?: boolean
   onProgress?: (progress: BulkProgress) => void
 }
 
@@ -49,8 +50,10 @@ export function useBulkUpdateSongs() {
 
       if (updatedSongs.length > 0) {
         applySongUpdates(queryClient, updatedSongs)
-        invalidateAllHistoryQueryKeys(queryClient)
-        incrementEditCount()
+        if (!variables.analyze) {
+          invalidateAllHistoryQueryKeys(queryClient)
+          incrementEditCount()
+        }
 
         // A bulk edit can introduce an extended tag key the library never had.
         if (variables.customMetadata?.length || variables.saveAnalysis?.key) {
@@ -60,7 +63,7 @@ export function useBulkUpdateSongs() {
 
       invalidateBulkTargetQueries(queryClient, variables.target)
 
-      if (!variables.saveAnalysis) clear()
+      if (!variables.saveAnalysis && !variables.analyze) clear()
     }
   })
 }

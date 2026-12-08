@@ -2,6 +2,7 @@
 
 import {
   ArchiveRestoreIcon,
+  AudioLinesIcon,
   DownloadIcon,
   ImageIcon,
   ImageUpIcon,
@@ -12,6 +13,7 @@ import {
 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useBreakpoint } from '@/hooks/use-breakpoint'
 import MusicBrainzIcon from '@/icons/musicbrainz.svg'
 import { cn } from '@/lib/utils'
@@ -26,6 +28,7 @@ interface BulkActionBarPillProps {
   onFetchCovers: () => void
   onMusicBrainz: () => void
   onSaveAnalysis?: () => void
+  onAnalyze?: () => void
   canDownload: boolean
   /** `library`: offer moving to the trash; `trash`: restore / delete for good instead of editing; `null`: neither. */
   trashMode: 'library' | 'trash' | null
@@ -45,6 +48,7 @@ export function BulkActionBarPill({
   onFetchCovers,
   onMusicBrainz,
   onSaveAnalysis,
+  onAnalyze,
   canDownload,
   trashMode,
   canDeletePermanently,
@@ -73,7 +77,13 @@ export function BulkActionBarPill({
       data-slot='bulk-action-bar'
     >
       <div className='pointer-events-auto flex w-full max-w-[min(calc(100vw-1.5rem),32rem)] items-center gap-2 rounded-full border border-primary/30 bg-popover/95 px-2.5 py-2 text-popover-foreground shadow-[0_12px_32px_-8px_rgba(0,0,0,0.35)] ring-1 ring-foreground/10 backdrop-blur-md animate-in slide-in-from-bottom-4 fade-in duration-200 sm:w-auto sm:max-w-none sm:gap-2.5 sm:px-3'>
-        <Button variant='ghost' size='icon-sm' onClick={onCancel} aria-label={tBulk('actionBar.cancel')}>
+        <Button
+          variant='ghost'
+          size='icon-sm'
+          onClick={onCancel}
+          disabled={busy}
+          aria-label={tBulk('actionBar.cancel')}
+        >
           <XIcon />
         </Button>
         <div className='flex min-w-0 flex-1 items-center gap-2 pr-1 sm:flex-none'>
@@ -104,32 +114,57 @@ export function BulkActionBarPill({
         ) : (
           <>
             {canDownload && (
-              <Button
-                variant='secondary'
-                size='icon-sm'
-                type='submit'
-                form='bulk-download-form'
-                disabled={disabled}
-                aria-label={tBulk('download')}
-              >
-                <DownloadIcon />
-              </Button>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant='secondary'
+                    size='icon-sm'
+                    type='submit'
+                    form='bulk-download-form'
+                    disabled={disabled}
+                    aria-label={tBulk('download')}
+                  >
+                    <DownloadIcon />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>{tBulk('download')}</TooltipContent>
+              </Tooltip>
             )}
             <Button size='sm' onClick={onEdit} disabled={disabled} aria-label={tBulk('actionBar.edit')}>
               <PencilIcon />
               <span className='hidden sm:inline'>{tBulk('actionBar.edit')}</span>
             </Button>
+            {onAnalyze && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant='secondary'
+                    size='icon-sm'
+                    onClick={onAnalyze}
+                    disabled={disabled}
+                    aria-label={tAnalysis('analyzeSelection')}
+                  >
+                    <AudioLinesIcon />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>{tAnalysis('analyzeSelection')}</TooltipContent>
+              </Tooltip>
+            )}
             {onSaveAnalysis && (
-              <Button
-                variant='secondary'
-                size='icon-sm'
-                onClick={onSaveAnalysis}
-                disabled={disabled}
-                aria-label={tAnalysis('save')}
-                title={tAnalysis('save')}
-              >
-                <SaveIcon />
-              </Button>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant='secondary'
+                    size='icon-sm'
+                    onClick={onSaveAnalysis}
+                    disabled={disabled}
+                    aria-label={tAnalysis('save')}
+                  >
+                    <SaveIcon />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>{tAnalysis('save')}</TooltipContent>
+              </Tooltip>
             )}
             <Button
               variant='secondary'
@@ -162,16 +197,20 @@ export function BulkActionBarPill({
               <span className='hidden sm:inline'>{tBulk('actionBar.musicbrainz')}</span>
             </Button>
             {trashMode === 'library' && (
-              <Button
-                variant='destructive'
-                size='icon-sm'
-                onClick={onMoveToTrash}
-                disabled={disabled}
-                aria-label={tTrash('actions.trash')}
-                title={tTrash('actions.trash')}
-              >
-                <Trash2Icon />
-              </Button>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant='destructive'
+                    size='icon-sm'
+                    onClick={onMoveToTrash}
+                    disabled={disabled}
+                    aria-label={tTrash('actions.trash')}
+                  >
+                    <Trash2Icon />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>{tTrash('actions.trash')}</TooltipContent>
+              </Tooltip>
             )}
           </>
         )}

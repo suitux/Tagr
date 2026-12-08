@@ -157,7 +157,7 @@ export function DetailPanelMusicInfoSection({ song }: DetailPanelMusicInfoSectio
           icon={<ActivityIcon className='w-4 h-4' />}
           label={t('bpm')}
           value={song.bpm}
-          valueClassName={song.bpmSource === 'analysis' ? 'text-amber-700 dark:text-amber-300' : undefined}
+          valueClassName={song.bpmSource === 'analysis' ? 'text-primary' : undefined}
           songId={song.id}
           fieldName='bpm'
           type='number'

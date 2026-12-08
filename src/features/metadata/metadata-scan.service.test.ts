@@ -1,6 +1,10 @@
 import type { AudioFileMetadata, ScanItem } from 'audiotagr'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { rescanSongFileAndSaveIntoDb, scanFolderAndUpdateDatabase } from './metadata-scan.service'
+import {
+  analyzeSongFileAndSaveIntoDb,
+  rescanSongFileAndSaveIntoDb,
+  scanFolderAndUpdateDatabase
+} from './metadata-scan.service'
 
 const { mockScanFolder, mockReadAudioMetadata, repo } = vi.hoisted(() => ({
   mockScanFolder: vi.fn(),
@@ -65,6 +69,69 @@ function yields(...items: ScanItem[]) {
     for (const item of items) yield item
   })
 }
+
+describe('explicit audio analysis', () => {
+  it('analyzes missing values using the configured range', async () => {
+    repo.findSongById.mockResolvedValue({ id: 1, filePath: '/music/a.mp3' })
+    mockReadAudioMetadata.mockResolvedValue(metadata('/music/a.mp3'))
+    bpmSettings.range = { min: 120, max: 200 }
+    await analyzeSongFileAndSaveIntoDb(1)
+    expect(analyzeKey).toHaveBeenCalledWith('/music/a.mp3')
+    expect(analyzeTempo).toHaveBeenCalledWith('/music/a.mp3', { min: 120, max: 200 })
+    expect(repo.replaceScannedSongById).toHaveBeenCalledWith(
+      1,
+      expect.objectContaining({
+        musicalKey: 'C major',
+        musicalKeySource: 'analysis',
+        bpm: 128,
+        bpmSource: 'analysis',
+        bpmAnalysisRange: '120-200'
+      }),
+      expect.anything(),
+      undefined
+    )
+  })
+
+  it('leaves existing key and BPM tags unchanged', async () => {
+    repo.findSongById.mockResolvedValue({ id: 1, filePath: '/music/a.mp3' })
+    const data = metadata('/music/a.mp3')
+    data.customTags.push({ key: 'ID3:TKEY', value: 'F#m' })
+    data.bpm = 120
+    mockReadAudioMetadata.mockResolvedValue(data)
+    await analyzeSongFileAndSaveIntoDb(1)
+    expect(analyzeKey).not.toHaveBeenCalled()
+    expect(analyzeTempo).not.toHaveBeenCalled()
+    expect(repo.replaceScannedSongById.mock.calls[0][1]).toMatchObject({
+      musicalKey: 'F#m',
+      musicalKeySource: 'tag',
+      bpm: 120,
+      bpmSource: 'tag'
+    })
+  })
+
+  it('reports analysis failures without replacing existing database values', async () => {
+    repo.findSongById.mockResolvedValue({ id: 1, filePath: '/music/a.mp3', bpm: 100, bpmSource: 'analysis' })
+    mockReadAudioMetadata.mockResolvedValue(metadata('/music/a.mp3'))
+    analyzeTempo.mockRejectedValueOnce(new Error('ffmpeg failed'))
+    await expect(analyzeSongFileAndSaveIntoDb(1)).rejects.toThrow('ffmpeg failed')
+    expect(repo.replaceScannedSongById).not.toHaveBeenCalled()
+  })
+
+  it('does not save stale metadata when the file changes during analysis', async () => {
+    repo.findSongById.mockResolvedValue({ id: 1, filePath: '/music/a.mp3' })
+    mockReadAudioMetadata
+      .mockResolvedValueOnce(metadata('/music/a.mp3'))
+      .mockResolvedValueOnce({ ...metadata('/music/a.mp3'), modifiedAt: new Date(5000) })
+    await expect(analyzeSongFileAndSaveIntoDb(1)).rejects.toThrow('changed during analysis')
+    expect(repo.replaceScannedSongById).not.toHaveBeenCalled()
+  })
+
+  it('rejects tracks that are missing or in the trash', async () => {
+    repo.findSongById.mockResolvedValue(null)
+    await expect(analyzeSongFileAndSaveIntoDb(1)).rejects.toThrow('Song not found')
+    expect(analyzeKey).not.toHaveBeenCalled()
+  })
+})
 
 beforeEach(() => {
   vi.clearAllMocks()

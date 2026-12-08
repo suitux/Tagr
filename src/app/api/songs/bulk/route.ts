@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { recordChanges, recordCustomMetadataChanges } from '@/features/history/history.service'
 import { BulkResolveError, resolveBulkTargetIds } from '@/features/metadata/bulk-resolver.service'
 import { type AnalysisFields, type SongMetadataUpdate } from '@/features/metadata/domain'
-import { rescanSongFileAndSaveIntoDb } from '@/features/metadata/metadata-scan.service'
+import { analyzeSongFileAndSaveIntoDb, rescanSongFileAndSaveIntoDb } from '@/features/metadata/metadata-scan.service'
 import { writeMetadataToFile } from '@/features/metadata/metadata-write.service'
 import { saveAnalyzedMetadata } from '@/features/metadata/save-analysis.service'
 import { type BulkTarget } from '@/features/songs/bulk-target'
@@ -16,6 +16,7 @@ interface BulkUpdateBody {
   metadata?: Partial<SongMetadataUpdate>
   customMetadata?: { key: string; value: string | null }[]
   saveAnalysis?: AnalysisFields
+  analyze?: boolean
 }
 
 export type BulkUpdateResult =
@@ -44,6 +45,16 @@ export async function PATCH(request: Request): Promise<Response> {
 
   const analysis = body.saveAnalysis
   if (
+    body.analyze !== undefined &&
+    (body.analyze !== true ||
+      analysis !== undefined ||
+      hasStandardFields ||
+      hasCustom ||
+      (body.target.mode === 'all-in-context' && body.target.context?.type === 'trash'))
+  ) {
+    return NextResponse.json({ success: false, error: 'Invalid analysis request' }, { status: 400 })
+  }
+  if (
     analysis !== undefined &&
     (!analysis ||
       typeof analysis.bpm !== 'boolean' ||
@@ -56,7 +67,7 @@ export async function PATCH(request: Request): Promise<Response> {
     return NextResponse.json({ success: false, error: 'Invalid analysis save request' }, { status: 400 })
   }
 
-  if (!hasStandardFields && !hasCustom && !analysis) {
+  if (!hasStandardFields && !hasCustom && !analysis && !body.analyze) {
     return NextResponse.json({ success: false, error: 'No fields to update' }, { status: 400 })
   }
 
@@ -79,6 +90,11 @@ export async function PATCH(request: Request): Promise<Response> {
       const songId = songIds[i]
       let entry: BulkUpdateResult
       try {
+        if (body.analyze) {
+          entry = { songId, ok: true, song: await analyzeSongFileAndSaveIntoDb(songId) }
+          yield { type: 'result', index: i, result: entry }
+          continue
+        }
         if (analysis) {
           entry = { songId, ok: true, ...(await saveAnalyzedMetadata(songId, analysis, changedBy)) }
           yield { type: 'result', index: i, result: entry }

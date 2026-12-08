@@ -1,5 +1,5 @@
-import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+import { render, screen } from '@testing-library/react'
 import { MusicalKeyBadge } from './musical-key-badge'
 
 describe('MusicalKeyBadge', () => {
@@ -28,11 +28,11 @@ describe('MusicalKeyBadge', () => {
     expect(screen.getByText('12B')).toHaveClass('text-muted-foreground', 'border-current', 'bg-transparent')
   })
 
-  it('only highlights estimated keys in orange', () => {
+  it('only highlights estimated keys', () => {
     const { rerender } = render(<MusicalKeyBadge value='C major' format='standard' estimated />)
-    expect(screen.getByText('C major')).toHaveClass('text-orange-700', 'dark:text-orange-300', 'border-current', 'bg-transparent')
+    expect(screen.getByText('C major')).toHaveClass('text-primary', 'border-current', 'bg-transparent')
     rerender(<MusicalKeyBadge value='8B' format='camelot' />)
-    expect(screen.getByText('8B')).not.toHaveClass('text-orange-700')
+    expect(screen.getByText('8B')).not.toHaveClass('text-primary')
   })
 
   it('keeps unknown keys neutral and renders nothing for missing keys', () => {
