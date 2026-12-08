@@ -17,6 +17,9 @@ export async function register() {
   const { startTrashScheduler } = await import('@/features/trash/trash-scheduler')
   startTrashScheduler()
 
+  const { startUploadsScheduler } = await import('@/features/uploads/uploads-scheduler')
+  startUploadsScheduler()
+
   if (process.env.NODE_ENV !== 'production' && process.env.TAGR_INSIGHTS_DEBUG !== '1') return
 
   const { startInsightsScheduler } = await import('@/features/insights/insights-scheduler')

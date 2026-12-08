@@ -43,5 +43,9 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|sw\\.js|manifest\\.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)']
+  // `api/uploads` is left out because the proxy buffers request bodies in memory and cuts them at 10 MB
+  // (`proxyClientMaxBodySize`); that route authenticates itself with `requireRole`.
+  matcher: [
+    '/((?!api/uploads$|_next/static|_next/image|favicon.ico|sw\\.js|manifest\\.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)'
+  ]
 }

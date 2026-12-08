@@ -697,5 +697,38 @@
       "confirmDescription": "{count, plural, one {# cançó fa} other {# cançons fa}} més temps que és a la paperera i s’esborrarà definitivament ara mateix. Aquesta acció no es pot desfer.",
       "confirmAction": "Desa i esborra"
     }
+  },
+  "uploads": {
+    "actions": {
+      "upload": "Puja cançons",
+      "cancel": "Cancel·la",
+      "viewFolder": "Mostra la carpeta"
+    },
+    "dropHint": "Deixa anar per pujar a «{folder}»",
+    "dropHintDescription": "Els fitxers d'àudio s'afegeixen a aquesta carpeta i s'escanegen a l'instant.",
+    "emptyHint": "o arrossega fitxers d'àudio aquí",
+    "foldersIgnored": "No es poden pujar carpetes, només fitxers d'àudio",
+    "progress": {
+      "title": "Pujant cançons… {completed} / {total}"
+    },
+    "result": {
+      "success": "{count, plural, one {# cançó pujada} other {# cançons pujades}}",
+      "partial": "{ok} pujades, {failed} fallides",
+      "cancelled": "Pujada cancel·lada ({count, plural, =0 {no s'ha pujat res} one {# cançó pujada} other {# cançons pujades}})",
+      "moreFailures": "…i {count} més"
+    },
+    "errors": {
+      "unsupportedType": "no és un fitxer d'àudio compatible",
+      "invalidName": "el nom del fitxer no és vàlid",
+      "outsideLibrary": "la carpeta és fora de les carpetes de música",
+      "folderNotFound": "la carpeta ja no existeix",
+      "conflict": "ja existeix un fitxer amb aquest nom a la carpeta",
+      "tooLarge": "el fitxer supera la mida màxima de pujada",
+      "unreadable": "no és un fitxer d'àudio que Tagr pugui llegir",
+      "readOnly": "la carpeta de música és només de lectura o Tagr no hi pot escriure",
+      "noSpace": "no queda espai a la carpeta de música",
+      "aborted": "la pujada s'ha interromput",
+      "unknown": "error inesperat"
+    }
   }
 }

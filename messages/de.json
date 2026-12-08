@@ -697,5 +697,38 @@
       "confirmDescription": "{count, plural, one {# Song liegt} other {# Songs liegen}} schon länger im Papierkorb und {count, plural, one {wird} other {werden}} sofort endgültig gelöscht. Das kann nicht rückgängig gemacht werden.",
       "confirmAction": "Speichern und löschen"
     }
+  },
+  "uploads": {
+    "actions": {
+      "upload": "Songs hochladen",
+      "cancel": "Abbrechen",
+      "viewFolder": "Ordner anzeigen"
+    },
+    "dropHint": "Loslassen, um nach „{folder}“ hochzuladen",
+    "dropHintDescription": "Audiodateien werden diesem Ordner hinzugefügt und sofort gescannt.",
+    "emptyHint": "oder Audiodateien hierher ziehen",
+    "foldersIgnored": "Ordner können nicht hochgeladen werden, nur Audiodateien",
+    "progress": {
+      "title": "Songs werden hochgeladen… {completed} / {total}"
+    },
+    "result": {
+      "success": "{count, plural, one {# Song hochgeladen} other {# Songs hochgeladen}}",
+      "partial": "{ok} hochgeladen, {failed} fehlgeschlagen",
+      "cancelled": "Upload abgebrochen ({count, plural, =0 {nichts hochgeladen} one {# Song hochgeladen} other {# Songs hochgeladen}})",
+      "moreFailures": "…und {count} weitere"
+    },
+    "errors": {
+      "unsupportedType": "keine unterstützte Audiodatei",
+      "invalidName": "der Dateiname ist ungültig",
+      "outsideLibrary": "der Ordner liegt außerhalb der Musikordner",
+      "folderNotFound": "der Ordner existiert nicht mehr",
+      "conflict": "im Ordner existiert bereits eine Datei mit diesem Namen",
+      "tooLarge": "die Datei überschreitet die maximale Upload-Größe",
+      "unreadable": "keine Audiodatei, die Tagr lesen kann",
+      "readOnly": "der Musikordner ist schreibgeschützt oder Tagr darf nicht hineinschreiben",
+      "noSpace": "kein Speicherplatz mehr im Musikordner",
+      "aborted": "der Upload wurde unterbrochen",
+      "unknown": "unerwarteter Fehler"
+    }
   }
 }

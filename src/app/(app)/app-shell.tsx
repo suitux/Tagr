@@ -9,6 +9,7 @@ import { FolderList } from '@/components/panels/folder-list/folder-list'
 import { InsightsNoticeDialog } from '@/components/insights-notice-dialog'
 import { ScanSummaryModal } from '@/components/scan-summary-modal'
 import { StarPromptDialog } from '@/components/star-prompt-dialog'
+import { UploadManager } from '@/features/uploads/components/upload-manager'
 import { useLibraryNavigation } from '@/hooks/use-library-navigation'
 import { useSelectedFolder } from '@/hooks/use-selected-folder'
 import { useSelectedPlaylist } from '@/hooks/use-selected-playlist'
@@ -43,6 +44,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <BulkSummaryModal />
       <StarPromptDialog />
       <InsightsNoticeDialog />
+      <UploadManager />
       <ResponsiveLayout
         sidebar={
           <FolderList

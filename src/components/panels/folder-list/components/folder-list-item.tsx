@@ -1,10 +1,15 @@
 'use client'
 
 import { AlertCircleIcon, FolderIcon, FolderOpenIcon, Loader2Icon } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { FileDropZone } from '@/components/ui/file-drop-zone'
 import { FolderContent, Subfolder } from '@/features/folders/domain'
 import { useFolders } from '@/features/folders/hooks/use-folders'
+import { useCanUploadSongs, useUploadSongs } from '@/features/uploads/hooks/use-upload-songs'
 import { ListItem } from './list-item'
+
+/** Hovering a closed folder with files for this long opens it, so a subfolder can be the target. */
+const SPRING_LOAD_MS = 700
 
 interface FolderListItemProps {
   folder: FolderContent
@@ -27,8 +32,21 @@ export function FolderListItem({
   const hasError = !!folder.error
   const hasSubfolders = folder.totalSubfolders > 0
 
+  const canUploadSongs = useCanUploadSongs()
+  const upload = useUploadSongs()
+  const springLoadTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+
+  useEffect(() => () => clearTimeout(springLoadTimer.current), [])
+
   const handleExpand = () => {
     setIsExpanded(!isExpanded)
+  }
+
+  const handleDragOverChange = (isDragOver: boolean) => {
+    clearTimeout(springLoadTimer.current)
+    if (isDragOver && hasSubfolders && !isExpanded) {
+      springLoadTimer.current = setTimeout(() => setIsExpanded(true), SPRING_LOAD_MS)
+    }
   }
 
   const handleFolderSelect = (folderPath: string) => {
@@ -46,19 +64,26 @@ export function FolderListItem({
 
   return (
     <div>
-      <ListItem
-        isSelected={isSelected}
-        isExpanded={isExpanded}
-        hasExpandButton={hasSubfolders}
-        onToggleExpand={handleExpand}
-        onClick={() => handleFolderSelect(folder.folder)}
-        icon={folderIcon}
-        label={folderName}
-        fileCount={folder.totalFiles}
-        subfolderCount={folder.totalSubfolders}
-        depth={depth}
-        className={hasError ? 'opacity-70' : undefined}
-      />
+      <FileDropZone
+        variant='ring'
+        disabled={!canUploadSongs || hasError}
+        onFiles={(files, info) => upload(folder.folder, files, info)}
+        onDragOverChange={handleDragOverChange}
+      >
+        <ListItem
+          isSelected={isSelected}
+          isExpanded={isExpanded}
+          hasExpandButton={hasSubfolders}
+          onToggleExpand={handleExpand}
+          onClick={() => handleFolderSelect(folder.folder)}
+          icon={folderIcon}
+          label={folderName}
+          fileCount={folder.totalFiles}
+          subfolderCount={folder.totalSubfolders}
+          depth={depth}
+          className={hasError ? 'opacity-70' : undefined}
+        />
+      </FileDropZone>
 
       {/* Subfolders */}
       {isExpanded && hasSubfolders && (

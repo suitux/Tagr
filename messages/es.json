@@ -697,5 +697,38 @@
       "confirmDescription": "{count, plural, one {# canción lleva} other {# canciones llevan}} más tiempo en la papelera y se borrarán definitivamente ahora mismo. Esta acción no se puede deshacer.",
       "confirmAction": "Guardar y borrar"
     }
+  },
+  "uploads": {
+    "actions": {
+      "upload": "Subir canciones",
+      "cancel": "Cancelar",
+      "viewFolder": "Ver carpeta"
+    },
+    "dropHint": "Suelta para subir a «{folder}»",
+    "dropHintDescription": "Los archivos de audio se añaden a esta carpeta y se escanean al momento.",
+    "emptyHint": "o arrastra archivos de audio aquí",
+    "foldersIgnored": "No se pueden subir carpetas, solo archivos de audio",
+    "progress": {
+      "title": "Subiendo canciones… {completed} / {total}"
+    },
+    "result": {
+      "success": "{count, plural, one {# canción subida} other {# canciones subidas}}",
+      "partial": "{ok} subidas, {failed} fallidas",
+      "cancelled": "Subida cancelada ({count, plural, =0 {no se subió nada} one {# canción subida} other {# canciones subidas}})",
+      "moreFailures": "…y {count} más"
+    },
+    "errors": {
+      "unsupportedType": "no es un archivo de audio compatible",
+      "invalidName": "el nombre del archivo no es válido",
+      "outsideLibrary": "la carpeta está fuera de las carpetas de música",
+      "folderNotFound": "la carpeta ya no existe",
+      "conflict": "ya existe un archivo con ese nombre en la carpeta",
+      "tooLarge": "el archivo supera el tamaño máximo de subida",
+      "unreadable": "no es un archivo de audio que Tagr pueda leer",
+      "readOnly": "la carpeta de música es de solo lectura o Tagr no puede escribir en ella",
+      "noSpace": "no queda espacio en la carpeta de música",
+      "aborted": "la subida se interrumpió",
+      "unknown": "error inesperado"
+    }
   }
 }

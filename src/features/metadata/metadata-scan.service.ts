@@ -39,7 +39,7 @@ async function buildSkipCheck(folderPath: string): Promise<ScanOptions['shouldSk
 }
 
 /** Persist one scanned file, reporting whether it was new or replaced. */
-async function saveScannedSong(songData: ReturnType<typeof toSongCreateInput>): Promise<'added' | 'updated'> {
+export async function saveScannedSong(songData: ReturnType<typeof toSongCreateInput>): Promise<'added' | 'updated'> {
   const { metadata, pictures, ...songFields } = songData
   const existing = await findSongByFilePath(songFields.filePath)
 

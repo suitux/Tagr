@@ -697,5 +697,38 @@
       "confirmDescription": "{count, plural, one {# morceau est} other {# morceaux sont}} dans la corbeille depuis plus longtemps et {count, plural, one {sera supprimé} other {seront supprimés}} définitivement tout de suite. Cette action est irréversible.",
       "confirmAction": "Enregistrer et supprimer"
     }
+  },
+  "uploads": {
+    "actions": {
+      "upload": "Importer des morceaux",
+      "cancel": "Annuler",
+      "viewFolder": "Voir le dossier"
+    },
+    "dropHint": "Déposez pour importer dans « {folder} »",
+    "dropHintDescription": "Les fichiers audio sont ajoutés à ce dossier et analysés aussitôt.",
+    "emptyHint": "ou glissez des fichiers audio ici",
+    "foldersIgnored": "Impossible d'importer des dossiers, seulement des fichiers audio",
+    "progress": {
+      "title": "Import des morceaux… {completed} / {total}"
+    },
+    "result": {
+      "success": "{count, plural, one {# morceau importé} other {# morceaux importés}}",
+      "partial": "{ok} importés, {failed} en échec",
+      "cancelled": "Import annulé ({count, plural, =0 {rien n'a été importé} one {# morceau importé} other {# morceaux importés}})",
+      "moreFailures": "…et {count} de plus"
+    },
+    "errors": {
+      "unsupportedType": "ce n'est pas un fichier audio pris en charge",
+      "invalidName": "le nom du fichier n'est pas valide",
+      "outsideLibrary": "le dossier est en dehors des dossiers de musique",
+      "folderNotFound": "le dossier n'existe plus",
+      "conflict": "un fichier portant ce nom existe déjà dans le dossier",
+      "tooLarge": "le fichier dépasse la taille maximale d'import",
+      "unreadable": "ce n'est pas un fichier audio que Tagr peut lire",
+      "readOnly": "le dossier de musique est en lecture seule ou Tagr ne peut pas y écrire",
+      "noSpace": "il n'y a plus d'espace dans le dossier de musique",
+      "aborted": "l'import a été interrompu",
+      "unknown": "erreur inattendue"
+    }
   }
 }

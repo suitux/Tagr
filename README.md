@@ -80,6 +80,22 @@ Tagr lets you browse, edit, and manage audio file tags from any browser — desk
   <img src="docs/columns.png" alt="Customizable columns" height="350" />
 </p>
 
+### Uploading songs
+
+- **Drag audio files from your computer** onto any folder in the folder tree, or onto the song list of the folder you
+  have open. Hovering a closed folder for a moment opens it, so you can reach a subfolder
+- **Upload songs** button in the header of every folder, for when dragging is not an option (phones, tablets)
+- One file or many at once. Each file is **scanned as soon as it arrives**, so it shows up tagged and playable without
+  a library scan
+- A single toast follows the whole batch and lets you **cancel** it. Uploads keep going while you move around the app
+- **Never overwrites**: a file whose name is already taken in that folder is skipped and reported, as is anything that
+  is not audio Tagr can read
+- Files only: folders dropped along with them are ignored, and Tagr never creates folders
+- Files up to 500 MB each by default (`UPLOAD_MAX_FILE_SIZE_MB`). Uploading needs the **Tagger** role
+
+> Uploading needs write access to your music folders, like editing tags and the trash. While files are on their way
+> they sit in a `__tagr_uploads__` folder at the root of the music folder, which is removed when the upload ends.
+
 ### Trash
 
 - **Delete songs** from the row menu or the bulk action bar. Nothing is removed right away: the file moves to a
@@ -101,7 +117,8 @@ Tagr lets you browse, edit, and manage audio file tags from any browser — desk
 
 - **Multiple users** — the admin account comes from `AUTH_USER` / `AUTH_PASSWORD`; every other user is created from
   the app itself, in **Settings → Users**
-- **Roles** — a **Tagger** can browse, play, edit metadata, rescan the library and move songs to the trash; a
+- **Roles** — a **Tagger** can browse, play, edit metadata, upload songs, rescan the library and move songs to the
+  trash; a
   **Listener** can only browse and play. The UI hides what a role cannot do, and the API enforces it on every request
 - Create, rename, change the role of, or delete users at any time. Passwords are stored bcrypt-hashed
 - **Single sign-on** — behind Authelia, Authentik, oauth2-proxy or Cloudflare Access, Tagr can take the user from the
@@ -275,6 +292,7 @@ pnpm dev                 # Development mode
 | `AUTH_PROXY_ALLOWED_IPS` | No | Comma-separated IPs / CIDR ranges the proxy connects from. Required with `AUTH_PROXY_HEADER`. |
 | `MUSIC_FOLDERS` | No | Comma-separated list of paths to music directories. Defaults to `/music` if not set. |
 | `EXCLUDE_FOLDERS` | No | Comma-separated folder names, globs or regex patterns to skip, on top of the built-in ones. See [Excluding folders](#excluding-folders). |
+| `UPLOAD_MAX_FILE_SIZE_MB` | No | Largest audio file, in megabytes, that can be [uploaded](#uploading-songs) from the browser. Defaults to `500`. |
 | `PUID` | No | User ID for the container process. Defaults to `1000`. (Docker only) |
 | `PGID` | No | Group ID for the container process. Defaults to `1000`. (Docker only) |
 | `TAGR_INSIGHTS` | No | Set to `false` to stop sending [Insights](#insights). |
@@ -284,7 +302,8 @@ pnpm dev                 # Development mode
 Some folders are never shown in the folder tree nor scanned, at any depth:
 
 - Every hidden folder (name starting with `.`: `.Trash`, `.AppleDouble`, `.@__thumb`, …)
-- Tagr's own trash folder, `__tagr_trash__` (see [Trash](#trash))
+- Tagr's own trash folder, `__tagr_trash__` (see [Trash](#trash)), and `__tagr_uploads__`, where uploads are written
+  until they are complete (see [Uploading songs](#uploading-songs))
 - NAS and OS system folders: `@eaDir` (Synology thumbnails), `#recycle` (Synology), `@Recycle` (QNAP), `#snapshot`, `@Recently-Snapshot`, `$RECYCLE.BIN`, `System Volume Information`, `lost+found`
 
 Add your own with `EXCLUDE_FOLDERS`, a comma-separated list. Each entry is a plain folder name, a glob or a regular expression, and is matched case-insensitively against the **whole folder name** (not the full path):
@@ -520,7 +539,7 @@ The report contains only counts and flags:
 - Tagr version, OS, CPU architecture, Node version and whether it runs in a container
 - Number of songs, music folders and songs per file format
 - Number of users, and how many played something in the last 7 days
-- Tag edits, edited songs, plays and songs moved to the trash in the last 7 days
+- Tag edits, edited songs, plays, songs moved to the trash and songs uploaded in the last 7 days
 - How many smart playlists, saved filters, active share links and scrobbling accounts exist
 
 It never includes file names, paths, tags, user names, tokens or your IP address (the server does not store it).
@@ -541,7 +560,7 @@ turn it off for good. The collector is open source: [suitux/tagr-insights](https
 | Container Path | Purpose |
 |----------------|---------|
 | `/data` | SQLite database. Persist with a named volume to avoid data loss. |
-| `/music/*` | Mount points for your music libraries. Must be writable to edit tags or use the [trash](#trash). |
+| `/music/*` | Mount points for your music libraries. Must be writable to edit tags, [upload songs](#uploading-songs) or use the [trash](#trash). |
 
 ---
 

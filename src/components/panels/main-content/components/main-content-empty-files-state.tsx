@@ -5,11 +5,21 @@ import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { useScan } from '@/features/scan/hooks/use-scan'
+import { ALL_SONGS_FOLDER_ID } from '@/features/songs/domain'
+import { UploadSongsButton } from '@/features/uploads/components/upload-songs-button'
+import { useCanUploadSongs } from '@/features/uploads/hooks/use-upload-songs'
+import { useSelectedFolder } from '@/hooks/use-selected-folder'
 
 export function MainContentEmptyFilesState() {
   const tFiles = useTranslations('files')
   const t = useTranslations('folders')
+  const tUploads = useTranslations('uploads')
   const { isPending, confirmQuickScan, confirmFullScan } = useScan()
+  const { selectedFolderId } = useSelectedFolder()
+  const canUploadSongs = useCanUploadSongs()
+  // Only a real folder can take files; this card is also what an empty "all songs" or playlist shows
+  const uploadFolder =
+    canUploadSongs && selectedFolderId && selectedFolderId !== ALL_SONGS_FOLDER_ID ? selectedFolderId : null
 
   return (
     <div className='flex flex-col items-center justify-center h-full min-h-[300px] text-center p-8'>
@@ -30,6 +40,12 @@ export function MainContentEmptyFilesState() {
               {t('fullScan')}
             </Button>
           </div>
+          {uploadFolder && (
+            <div className='mt-4 flex flex-col items-center gap-2 border-t pt-4'>
+              <UploadSongsButton folderPath={uploadFolder} size='default' />
+              <p className='text-xs text-muted-foreground'>{tUploads('emptyHint')}</p>
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>

@@ -69,6 +69,11 @@ model Song {
   deletedAt        DateTime? @map("deleted_at")
   originalFilePath String?   @map("original_file_path")
 
+  // Set only for songs that came in through the web UI's upload; null for everything a scan found
+  uploadedAt DateTime? @map("uploaded_at")
+  /// Username, like `SongChangeHistory.changedBy`: the env admin has no `User` row to point at
+  uploadedBy String?   @map("uploaded_by")
+
   // Audio info
   peaks         String?
   duration      Float?
@@ -89,6 +94,7 @@ model Song {
 
   @@index([folderPath])
   @@index([deletedAt])
+  @@index([uploadedAt])
   @@map("songs")
 }
 

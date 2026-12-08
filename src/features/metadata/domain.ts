@@ -49,6 +49,10 @@ export interface SongCreateInput {
   createdAt: Date | null
   modifiedAt: Date | null
 
+  /** Only an upload sets these two. A scan leaves them out, so rescanning a song never clears them. */
+  uploadedAt?: Date
+  uploadedBy?: string | null
+
   title: string | null
   artist: string | null
   sortArtist: string | null

@@ -697,5 +697,38 @@
       "confirmDescription": "{count, plural, one {# song has} other {# songs have}} been in the trash for longer than that and will be deleted permanently right away. This cannot be undone.",
       "confirmAction": "Save and delete"
     }
+  },
+  "uploads": {
+    "actions": {
+      "upload": "Upload songs",
+      "cancel": "Cancel",
+      "viewFolder": "View folder"
+    },
+    "dropHint": "Drop to upload to “{folder}”",
+    "dropHintDescription": "Audio files are added to this folder and scanned right away.",
+    "emptyHint": "or drag audio files here",
+    "foldersIgnored": "Folders cannot be uploaded, only audio files",
+    "progress": {
+      "title": "Uploading songs… {completed} / {total}"
+    },
+    "result": {
+      "success": "{count, plural, one {# song uploaded} other {# songs uploaded}}",
+      "partial": "{ok} uploaded, {failed} failed",
+      "cancelled": "Upload cancelled ({count, plural, =0 {nothing uploaded} one {# song uploaded} other {# songs uploaded}})",
+      "moreFailures": "…and {count} more"
+    },
+    "errors": {
+      "unsupportedType": "not a supported audio file",
+      "invalidName": "the file name is not valid",
+      "outsideLibrary": "the folder is outside the music folders",
+      "folderNotFound": "the folder no longer exists",
+      "conflict": "a file with that name already exists in the folder",
+      "tooLarge": "the file is larger than the upload limit",
+      "unreadable": "not an audio file Tagr can read",
+      "readOnly": "the music folder is read-only or Tagr may not write to it",
+      "noSpace": "no space left in the music folder",
+      "aborted": "the upload was interrupted",
+      "unknown": "unexpected error"
+    }
   }
 }
