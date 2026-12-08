@@ -354,7 +354,8 @@
     "folders": {
       "noFoldersConfigured": "Aucun dossier musical configuré. Définissez la variable d’environnement MUSIC_FOLDERS.",
       "pathNotDirectory": "Le chemin n’est pas un répertoire",
-      "unknownError": "Erreur inconnue lors de la lecture du dossier"
+      "unknownError": "Erreur inconnue lors de la lecture du dossier",
+      "outsideLibrary": "Le dossier est en dehors des dossiers de musique"
     }
   },
   "users": {

@@ -354,7 +354,8 @@
     "folders": {
       "noFoldersConfigured": "No music folders configured. Set the MUSIC_FOLDERS environment variable.",
       "pathNotDirectory": "The path is not a directory",
-      "unknownError": "Unknown error reading the folder"
+      "unknownError": "Unknown error reading the folder",
+      "outsideLibrary": "The folder is outside the music folders"
     }
   },
   "users": {

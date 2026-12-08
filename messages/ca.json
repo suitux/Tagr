@@ -354,7 +354,8 @@
     "folders": {
       "noFoldersConfigured": "No hi ha carpetes de música configurades. Defineix la variable d’entorn MUSIC_FOLDERS.",
       "pathNotDirectory": "La ruta no és un directori",
-      "unknownError": "Error desconegut en llegir la carpeta"
+      "unknownError": "Error desconegut en llegir la carpeta",
+      "outsideLibrary": "La carpeta és fora de les carpetes de música"
     }
   },
   "users": {

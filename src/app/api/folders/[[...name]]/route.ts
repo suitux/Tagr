@@ -6,6 +6,7 @@ import {
   readMusicFolder,
   searchFoldersRecursive
 } from '@/app/api/folders/[[...name]]/helpers'
+import { resolveLibraryPath } from '@/features/songs/library-paths'
 import { getMusicFolders } from '@/features/songs/song-file-helpers'
 
 interface RouteParams {
@@ -26,7 +27,13 @@ export async function GET(request: Request, { params }: RouteParams) {
   }
 
   if (folderPath) {
-    return buildGetFoldersJsonResponse([await readMusicFolder(folderPath, t)])
+    // The path comes from the URL: without this any signed-in user could list any directory on the server
+    const libraryPath = resolveLibraryPath(folderPath)
+    if (!libraryPath) {
+      return NextResponse.json({ success: false, error: t('outsideLibrary'), folders: [] }, { status: 403 })
+    }
+
+    return buildGetFoldersJsonResponse([await readMusicFolder(libraryPath.path, t)])
   }
 
   const { searchParams } = new URL(request.url)

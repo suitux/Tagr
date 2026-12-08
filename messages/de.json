@@ -354,7 +354,8 @@
     "folders": {
       "noFoldersConfigured": "Keine Musikordner konfiguriert. Setze die Umgebungsvariable MUSIC_FOLDERS.",
       "pathNotDirectory": "Der Pfad ist kein Verzeichnis",
-      "unknownError": "Unbekannter Fehler beim Lesen des Ordners"
+      "unknownError": "Unbekannter Fehler beim Lesen des Ordners",
+      "outsideLibrary": "Der Ordner liegt außerhalb der Musikordner"
     }
   },
   "users": {
