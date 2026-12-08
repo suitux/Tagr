@@ -35,7 +35,7 @@ Tagr lets you browse, edit, and manage audio file tags from any browser — desk
 - **Star ratings** (1–5) with a visual widget
 - Support for track/disc numbering, sort fields, catalog numbers, barcodes, and extended tags
 - Read-only display of audio properties (codec, bitrate, sample rate, channels, bits per sample)
-- **Musical key and BPM** — explicitly analyze selected tracks with FFmpeg and Essentia; existing tags take precedence and estimates stay in the database until saved.
+- **Musical key and BPM** — explicitly analyze a track from its context menu or a selection with FFmpeg and Essentia; existing tags take precedence and estimates stay in the database until saved.
 - **Key display** — choose standard or Camelot notation in Settings → Song list.
 - **Save analysis to files** — write selected estimates without overwriting existing tags; the instance-wide BPM range is configurable by admins.
 - **Downloads** — download individual tracks or selections as a streamed ZIP archive (up to 50,000 tracks).

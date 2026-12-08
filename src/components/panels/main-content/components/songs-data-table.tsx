@@ -13,6 +13,7 @@ import { useConfig } from '@/features/config/hooks/use-config'
 import { useUpdateConfig } from '@/features/config/hooks/use-update-config'
 import { genericJsonObjectParser } from '@/features/config/parsers'
 import { type ColumnField, Song } from '@/features/songs/domain'
+import { useAnalyzeSong } from '@/features/songs/hooks/use-analyze-song'
 import { useMetadataKeys } from '@/features/songs/hooks/use-metadata-keys'
 import { useSortOrder } from '@/features/songs/hooks/use-sort-order'
 import { useDelayedLoading } from '@/hooks/use-delayed-loading'
@@ -66,6 +67,7 @@ export function SongsDataTable({
 }: SongsDataTableProps) {
   const tCommon = useTranslations('common')
   const [saveAnalysisSongId, setSaveAnalysisSongId] = useState<number | null>(null)
+  const { analyzeSong, isPending: isAnalyzing } = useAnalyzeSong()
   const { selectedSongId, setSelectedSongId } = useSelectedSong()
   const { sorting, setSorting, clearSorting } = useSortOrder({ allowListenFields: includeListenedAt })
   const clearColumnFilters = useHomeStore(s => s.clearColumnFilters)
@@ -95,11 +97,17 @@ export function SongsDataTable({
 
   const SongRowWrapper = useCallback(
     ({ row, children }: { row: Song; children: React.ReactNode }) => (
-      <SongRowContextMenu row={row} totalSongs={totalSongs} onSaveAnalysis={setSaveAnalysisSongId}>
+      <SongRowContextMenu
+        row={row}
+        totalSongs={totalSongs}
+        onSaveAnalysis={setSaveAnalysisSongId}
+        onAnalyze={analyzeSong}
+        isAnalyzing={isAnalyzing}
+      >
         {children}
       </SongRowContextMenu>
     ),
-    [totalSongs]
+    [totalSongs, analyzeSong, isAnalyzing]
   )
 
   const activeColumnsCount = Object.values(columnVisibility || {}).filter(Boolean).length

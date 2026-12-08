@@ -582,6 +582,10 @@
     "tooltip": "Tria els camps visibles"
   },
   "analysis": {
+    "analyzeTrack": "Analitza la cançó",
+    "analyzingTrack": "Analitzant la cançó...",
+    "analyzedTrack": "Anàlisi de la cançó completada",
+    "analyzeTrackError": "No s'ha pogut analitzar la cançó.",
     "analyzeSelection": "Analitza la selecció",
     "analyzeDescription": "Estima els BPM i la tonalitat que falten de les cançons seleccionades. No es modifiquen les etiquetes ni els fitxers. Això pot trigar molta estona.",
     "analyzeError": "No s'ha pogut analitzar la selecció.",

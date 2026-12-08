@@ -582,6 +582,10 @@
     "tooltip": "Sichtbare Felder wählen"
   },
   "analysis": {
+    "analyzeTrack": "Track analysieren",
+    "analyzingTrack": "Track wird analysiert...",
+    "analyzedTrack": "Track-Analyse abgeschlossen",
+    "analyzeTrackError": "Der Track konnte nicht analysiert werden.",
     "analyzeSelection": "Auswahl analysieren",
     "analyzeDescription": "Fehlende BPM und Tonart der ausgewählten Tracks schätzen. Vorhandene Tags bleiben unverändert. Dies kann lange dauern und schreibt nicht in die Dateien.",
     "analyzeError": "Die Auswahl konnte nicht analysiert werden.",

@@ -582,6 +582,10 @@
     "tooltip": "Choose visible fields"
   },
   "analysis": {
+    "analyzeTrack": "Analyze track",
+    "analyzingTrack": "Analyzing track...",
+    "analyzedTrack": "Track analysis completed",
+    "analyzeTrackError": "Could not analyze the track.",
     "analyzeSelection": "Analyze selection",
     "analyzeDescription": "Estimate missing BPM and key for the selected tracks. Existing tags are not changed. This may take a long time and does not write to the files.",
     "analyzeError": "Could not analyze the selection.",

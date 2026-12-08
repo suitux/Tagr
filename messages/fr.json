@@ -582,6 +582,10 @@
     "tooltip": "Choisir les champs visibles"
   },
   "analysis": {
+    "analyzeTrack": "Analyser le morceau",
+    "analyzingTrack": "Analyse du morceau...",
+    "analyzedTrack": "Analyse du morceau terminée",
+    "analyzeTrackError": "Impossible d'analyser le morceau.",
     "analyzeSelection": "Analyser la sélection",
     "analyzeDescription": "Estimer le BPM et la tonalité manquants des morceaux sélectionnés. Les tags et les fichiers ne sont pas modifiés. Cela peut prendre du temps.",
     "analyzeError": "Impossible d'analyser la sélection.",

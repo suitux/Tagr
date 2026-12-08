@@ -1,6 +1,7 @@
 'use client'
 
 import {
+  AudioLinesIcon,
   CheckSquareIcon,
   DownloadIcon,
   SaveIcon,
@@ -46,9 +47,18 @@ interface SongRowContextMenuProps {
   children: ReactNode
   totalSongs: number | null
   onSaveAnalysis?: (songId: number) => void
+  onAnalyze: (songId: number) => void
+  isAnalyzing: boolean
 }
 
-export function SongRowContextMenu({ row, children, totalSongs, onSaveAnalysis }: SongRowContextMenuProps) {
+export function SongRowContextMenu({
+  row,
+  children,
+  totalSongs,
+  onSaveAnalysis,
+  onAnalyze,
+  isAnalyzing
+}: SongRowContextMenuProps) {
   const tBulk = useTranslations('bulkEdit')
   const tAnalysis = useTranslations('analysis')
   const canEdit = useCanEditSong()
@@ -75,6 +85,12 @@ export function SongRowContextMenu({ row, children, totalSongs, onSaveAnalysis }
       <ContextMenu>
         <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
         <ContextMenuContent>
+          {canEdit && context?.type !== 'trash' && (row.bpm == null || row.bpm <= 0 || !row.musicalKey?.trim()) && (
+            <ContextMenuItem disabled={isAnalyzing} onSelect={() => onAnalyze(row.id)}>
+              <AudioLinesIcon />
+              {tAnalysis('analyzeTrack')}
+            </ContextMenuItem>
+          )}
           {canEdit &&
             context?.type !== 'trash' &&
             (row.bpmSource === 'analysis' || row.musicalKeySource === 'analysis') && (
