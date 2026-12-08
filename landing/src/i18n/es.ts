@@ -487,7 +487,7 @@ export const es: Dict = {
       platforms: { title: 'Sistema operativo y arquitectura', caption: 'Porcentaje de instalaciones.' },
       librarySizes: { title: 'Tamaño de la biblioteca', caption: 'Porcentaje de instalaciones según su número de canciones.' },
       features: { title: 'Adopción de funciones', caption: 'Porcentaje de instalaciones que usan cada función.' },
-      activity: { title: 'Actividad', caption: 'Ediciones de etiquetas, reproducciones y canciones eliminadas de los 7 días anteriores, sumando todas las instalaciones.' },
+      activity: { title: 'Actividad', caption: 'Ediciones de etiquetas, reproducciones, canciones eliminadas y canciones subidas de los 7 días anteriores, sumando todas las instalaciones.' },
       formats: { title: 'Formatos de archivo', caption: 'Porcentaje de todas las canciones que gestiona Tagr.' },
     },
     features: {
@@ -498,8 +498,14 @@ export const es: Dict = {
       scrobbling: 'Scrobbling',
       sharedLinks: 'Enlaces compartidos',
       trash: 'Papelera',
+      uploads: 'Subidas',
     },
-    activity: { metadataEdits7d: 'Ediciones', listens7d: 'Reproducciones', deletedSongs7d: 'Canciones eliminadas' },
+    activity: {
+      metadataEdits7d: 'Ediciones',
+      listens7d: 'Reproducciones',
+      deletedSongs7d: 'Canciones eliminadas',
+      uploadedSongs7d: 'Canciones subidas',
+    },
   },
 
   notFound: {
@@ -600,6 +606,12 @@ export const es: Dict = {
             required: 'No',
             desc: 'IPs o rangos CIDR, separados por comas, desde los que se conecta el proxy. Desde cualquier otro sitio la cabecera se ignora.',
             example: '172.18.0.0/16',
+          },
+          {
+            name: 'UPLOAD_MAX_FILE_SIZE_MB',
+            required: 'No',
+            desc: 'Tamaño máximo, en megabytes, de un archivo de audio subido desde el navegador. Por defecto 500.',
+            example: '1024',
           },
           {
             name: 'TAGR_INSIGHTS',

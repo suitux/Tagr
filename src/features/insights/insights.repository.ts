@@ -12,7 +12,7 @@ export async function countSongsByExtension(): Promise<Record<string, number>> {
 }
 
 export async function countRecentActivity(since: Date) {
-  const [metadataEdits, editedSongs, listens, listeners, deletedSongs] = await Promise.all([
+  const [metadataEdits, editedSongs, listens, listeners, deletedSongs, uploadedSongs] = await Promise.all([
     prisma.songChangeHistory.count({ where: { changedAt: { gte: since } } }),
     prisma.songChangeHistory.findMany({
       where: { changedAt: { gte: since } },
@@ -26,7 +26,9 @@ export async function countRecentActivity(since: Date) {
       select: { userId: true }
     }),
     // Its own table: a purged song leaves no `Song` row behind to count
-    prisma.songDeletion.count({ where: { deletedAt: { gte: since } } })
+    prisma.songDeletion.count({ where: { deletedAt: { gte: since } } }),
+    // Trashed songs included on purpose: deleting what was uploaded does not undo the upload
+    prisma.song.count({ where: { uploadedAt: { gte: since } } })
   ])
 
   return {
@@ -34,7 +36,8 @@ export async function countRecentActivity(since: Date) {
     editedSongs: editedSongs.length,
     listens,
     listeners: listeners.length,
-    deletedSongs
+    deletedSongs,
+    uploadedSongs
   }
 }
 

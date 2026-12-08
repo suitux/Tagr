@@ -485,7 +485,7 @@ export const en = {
       platforms: { title: 'Operating system and architecture', caption: 'Share of installations.' },
       librarySizes: { title: 'Library size', caption: 'Share of installations by number of songs.' },
       features: { title: 'Feature adoption', caption: 'Share of installations using each feature.' },
-      activity: { title: 'Activity', caption: 'Tag edits, plays and deleted songs in the previous 7 days, summed over every installation.' },
+      activity: { title: 'Activity', caption: 'Tag edits, plays, deleted songs and uploaded songs in the previous 7 days, summed over every installation.' },
       formats: { title: 'File formats', caption: 'Share of all songs managed by Tagr.' },
     },
     features: {
@@ -496,8 +496,14 @@ export const en = {
       scrobbling: 'Scrobbling',
       sharedLinks: 'Shared links',
       trash: 'Trash',
+      uploads: 'Uploads',
     },
-    activity: { metadataEdits7d: 'Tag edits', listens7d: 'Plays', deletedSongs7d: 'Deleted songs' },
+    activity: {
+      metadataEdits7d: 'Tag edits',
+      listens7d: 'Plays',
+      deletedSongs7d: 'Deleted songs',
+      uploadedSongs7d: 'Uploaded songs',
+    },
   },
 
   notFound: {
@@ -598,6 +604,12 @@ export const en = {
             required: 'No',
             desc: 'Comma separated IPs or CIDR ranges the proxy connects from. The header is ignored from anywhere else.',
             example: '172.18.0.0/16',
+          },
+          {
+            name: 'UPLOAD_MAX_FILE_SIZE_MB',
+            required: 'No',
+            desc: 'Largest audio file, in megabytes, that can be uploaded from the browser. Defaults to 500.',
+            example: '1024',
           },
           {
             name: 'TAGR_INSIGHTS',

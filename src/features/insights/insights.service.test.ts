@@ -20,7 +20,14 @@ vi.mock('@/features/config/app-properties.repository', () => ({
 
 vi.mock('./insights.repository', () => ({
   countSongsByExtension: async () => ({ flac: 10, mp3: 5 }),
-  countRecentActivity: async () => ({ metadataEdits: 7, editedSongs: 3, listens: 20, listeners: 2, deletedSongs: 4 }),
+  countRecentActivity: async () => ({
+    metadataEdits: 7,
+    editedSongs: 3,
+    listens: 20,
+    listeners: 2,
+    deletedSongs: 4,
+    uploadedSongs: 6
+  }),
   countFeatureUsage: async () => ({
     songs: 15,
     users: 1,
@@ -108,7 +115,7 @@ describe('insights.service', () => {
         schema: 1,
         library: { songs: 15, musicFolders: 2, fileExtensions: { flac: 10, mp3: 5 } },
         users: { total: 2, listeners7d: 2 },
-        usage7d: { metadataEdits: 7, editedSongs: 3, listens: 20, deletedSongs: 4 },
+        usage7d: { metadataEdits: 7, editedSongs: 3, listens: 20, deletedSongs: 4, uploadedSongs: 6 },
         features: { smartPlaylists: 2, savedFilters: 0, sharedLinks: 1, scrobbleAccounts: { listenbrainz: 1 } }
       })
     })
@@ -133,7 +140,10 @@ describe('insights.service', () => {
 
       await expect(sendInsights()).resolves.toEqual({ sent: true })
 
-      expect(fetchMock).toHaveBeenCalledWith('http://localhost:8787/collect', expect.objectContaining({ method: 'POST' }))
+      expect(fetchMock).toHaveBeenCalledWith(
+        'http://localhost:8787/collect',
+        expect.objectContaining({ method: 'POST' })
+      )
       expect(mockSetAppProperty).toHaveBeenCalledWith('insightsLastSentAt', expect.any(String))
     })
 

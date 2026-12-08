@@ -99,7 +99,8 @@ export async function collectInsights(): Promise<InsightsData> {
       metadataEdits: activity.metadataEdits,
       editedSongs: activity.editedSongs,
       listens: activity.listens,
-      deletedSongs: activity.deletedSongs
+      deletedSongs: activity.deletedSongs,
+      uploadedSongs: activity.uploadedSongs
     },
     features: {
       smartPlaylists: usage.smartPlaylists,

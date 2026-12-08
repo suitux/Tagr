@@ -33,6 +33,8 @@ export interface InsightsData {
     listens: number
     /** Songs sent to the trash, whether or not they were restored afterwards */
     deletedSongs: number
+    /** Songs uploaded through the web UI */
+    uploadedSongs: number
   }
   features: {
     smartPlaylists: number
