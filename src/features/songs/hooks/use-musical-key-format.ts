@@ -17,9 +17,12 @@ export function useMusicalKeyFormat() {
   const { mutate, isPending } = useUpdateConfig({ parser: parse })
 
   const setFormat = (format: MusicalKeyFormat) => {
-    mutate({ key: 'musicalKeyFormat', value: JSON.stringify(format) }, {
-      onError: error => toast.error(error.message)
-    })
+    mutate(
+      { key: 'musicalKeyFormat', value: JSON.stringify(format) },
+      {
+        onError: error => toast.error(error.message)
+      }
+    )
   }
 
   return { format: toMusicalKeyFormat(data), setFormat, isPending }

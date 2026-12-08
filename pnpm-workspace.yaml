@@ -21,3 +21,6 @@ onlyBuiltDependencies:
   - '@prisma/engines'
   - better-sqlite3
   - prisma
+# Replace this temporary patch when audiotagr releases native musicalKey support.
+patchedDependencies:
+  audiotagr@0.2.1: patches/audiotagr@0.2.1.patch

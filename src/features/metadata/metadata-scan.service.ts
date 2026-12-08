@@ -2,7 +2,7 @@ import { readAudioMetadata, scanFolder, type ScanOptions, type ScanProgress } fr
 import { bpmRangeKey } from '@/features/metadata/bpm-range'
 import { getBpmRange } from '@/features/metadata/bpm-settings.service'
 import type { ScanResult, SongCreateInput } from '@/features/metadata/domain'
-import { analyzeBpm, analyzeMusicalKey, readTaggedKey } from '@/features/metadata/musical-key.service'
+import { analyzeBpm, analyzeMusicalKey } from '@/features/metadata/musical-key.service'
 import { toSongCreateInput } from '@/features/metadata/song-create-input.adapter'
 import { ScanMode } from '@/features/scan/domain'
 import { isExcludedFolder } from '@/features/songs/song-file-helpers'
@@ -65,7 +65,7 @@ async function populateMusicalKeyFromTags(
   existing: Pick<Song, 'modifiedAt' | 'musicalKey' | 'musicalKeySource'> | null,
   clearAnalysis = false
 ) {
-  const taggedKey = readTaggedKey(songData.metadata ?? [])
+  const taggedKey = songData.musicalKey
   if (taggedKey) {
     songData.musicalKey = taggedKey
     songData.musicalKeySource = 'tag'
@@ -212,7 +212,7 @@ export async function analyzeSongFileAndSaveIntoDb(songId: number) {
   if (!existingSong) throw new Error('Song not found')
 
   const songData = toSongCreateInput(await readAudioMetadata(existingSong.filePath))
-  const taggedKey = readTaggedKey(songData.metadata ?? [])
+  const taggedKey = songData.musicalKey
   if (taggedKey) {
     songData.musicalKey = taggedKey
     songData.musicalKeySource = 'tag'

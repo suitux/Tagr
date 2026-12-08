@@ -24,7 +24,7 @@ const useColumnVisibility = ({ columns }: UseColumnVisibilityParams) => {
       if (id && !(id in result)) {
         // Non-hideable columns must default to visible; otherwise dynamically
         // added columns (e.g. the bulk-select column) appear hidden.
-        result[id as ColumnField] = col.enableHiding === false
+        result[id as ColumnField] = col.enableHiding === false || (DEFAULT_VISIBLE_COLUMNS[id as ColumnField] ?? false)
       }
     }
     return result

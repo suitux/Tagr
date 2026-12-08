@@ -95,7 +95,7 @@ describe('explicit audio analysis', () => {
   it('leaves existing key and BPM tags unchanged', async () => {
     repo.findSongById.mockResolvedValue({ id: 1, filePath: '/music/a.mp3' })
     const data = metadata('/music/a.mp3')
-    data.customTags.push({ key: 'ID3:TKEY', value: 'F#m' })
+    data.musicalKey = 'F#m'
     data.bpm = 120
     mockReadAudioMetadata.mockResolvedValue(data)
     await analyzeSongFileAndSaveIntoDb(1)
@@ -346,7 +346,7 @@ describe('quick mode', () => {
     it('prefers a file tag over analysis', async () => {
       const item = song('/music/a.mp3')
       if (item.kind !== 'song') throw new Error('Expected song')
-      item.metadata.customTags.push({ key: 'ID3v2.4:TKEY', value: 'F#m' })
+      item.metadata.musicalKey = 'F#m'
       yields(item)
       await scanFolderAndUpdateDatabase('/music')
       expect(analyzeKey).not.toHaveBeenCalled()
@@ -400,7 +400,7 @@ describe('quick mode', () => {
     it('uses the same tag priority when a single song is rescanned', async () => {
       repo.findSongById.mockResolvedValue({ id: 1, filePath: '/music/a.mp3' })
       const data = metadata('/music/a.mp3')
-      data.customTags.push({ key: 'vorbis:INITIALKEY', value: 'G minor' })
+      data.musicalKey = 'G minor'
       mockReadAudioMetadata.mockResolvedValue(data)
       await rescanSongFileAndSaveIntoDb(1)
       expect(analyzeKey).not.toHaveBeenCalled()

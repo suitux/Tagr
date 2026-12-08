@@ -29,7 +29,7 @@ const song = {
   musicalKeySource: 'analysis',
   metadata: []
 }
-const fresh = { fileSize: 100, modifiedAt: new Date(1000), bpm: null, customTags: [] }
+const fresh = { fileSize: 100, modifiedAt: new Date(1000), bpm: null, musicalKey: null, customTags: [] }
 
 beforeEach(() => {
   vi.resetAllMocks()
@@ -37,7 +37,7 @@ beforeEach(() => {
   mocks.read.mockResolvedValueOnce(fresh).mockResolvedValue({
     ...fresh,
     bpm: 128,
-    customTags: [{ key: 'vorbis:INITIALKEY', value: 'C major' }]
+    musicalKey: 'C major'
   })
   mocks.rescan.mockResolvedValue({ ...song, bpmSource: 'tag', musicalKeySource: 'tag' })
 })
@@ -51,7 +51,11 @@ describe('saving analyzed metadata', () => {
     })
     expect(result).toMatchObject({ saved: true, song: { bpmSource: 'tag', musicalKeySource: 'tag' } })
     expect(mocks.history).toHaveBeenCalledWith(expect.objectContaining({ bpm: null }), { bpm: 128 }, 'user')
-    expect(mocks.customHistory).toHaveBeenCalledOnce()
+    expect(mocks.history).toHaveBeenCalledWith(
+      expect.objectContaining({ musicalKey: null }),
+      { musicalKey: 'C major' },
+      'user'
+    )
   })
 
   it.each([
@@ -63,7 +67,7 @@ describe('saving analyzed metadata', () => {
   })
 
   it('never overwrites existing file tags', async () => {
-    mocks.read.mockReset().mockResolvedValue({ ...fresh, bpm: 90, customTags: [{ key: 'ID3:TKEY', value: 'Am' }] })
+    mocks.read.mockReset().mockResolvedValue({ ...fresh, bpm: 90, musicalKey: 'Am' })
     expect(await saveAnalyzedMetadata(1, { bpm: true, key: true })).toMatchObject({ saved: false })
     expect(mocks.write).not.toHaveBeenCalled()
   })

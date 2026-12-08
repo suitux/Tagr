@@ -73,6 +73,16 @@ describe('DetailPanelRow - role-based editing', () => {
 
       expect(mockUpdateSong).toHaveBeenCalledWith({ id: 1, metadata: { title: 'New Title' } }, expect.any(Object))
     })
+
+    it.each(['enter', 'button'])('sends null when BPM is cleared using %s', async method => {
+      const user = userEvent.setup()
+      const { container } = renderRow('tagger', { value: 120, type: 'number', fieldName: 'bpm' })
+      await user.click(container.querySelector('.lucide-pencil')!.closest('button')!)
+      await user.clear(screen.getByRole('spinbutton'))
+      if (method === 'enter') await user.keyboard('{Enter}')
+      else await user.click(container.querySelector('.lucide-check')!.closest('button')!)
+      expect(mockUpdateSong).toHaveBeenCalledWith({ id: 1, metadata: { bpm: null } }, expect.any(Object))
+    })
   })
 
   describe('extra metadata delete button', () => {

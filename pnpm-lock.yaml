@@ -4,6 +4,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  audiotagr@0.2.1: 7c4d330c4434425a34ccfe3c96d5dc4ed6f87d4f9769967f17522c90df705cc2
+
 importers:
 
   .:
@@ -37,7 +40,7 @@ importers:
         version: 7.0.1(bare-buffer@3.7.3)
       audiotagr:
         specifier: 0.2.1
-        version: 0.2.1
+        version: 0.2.1(patch_hash=7c4d330c4434425a34ccfe3c96d5dc4ed6f87d4f9769967f17522c90df705cc2)
       axios:
         specifier: 1.15.2
         version: 1.15.2
@@ -9351,7 +9354,7 @@ snapshots:
 
   atomically@1.7.0: {}
 
-  audiotagr@0.2.1:
+  audiotagr@0.2.1(patch_hash=7c4d330c4434425a34ccfe3c96d5dc4ed6f87d4f9769967f17522c90df705cc2):
     dependencies:
       music-metadata: 11.12.3
       node-taglib-sharp: 6.0.1

@@ -1,4 +1,3 @@
-import type { TagKeyValue } from 'audiotagr/tags'
 import { spawn } from 'child_process'
 import { createRequire } from 'module'
 import path from 'path'
@@ -7,17 +6,6 @@ import { DEFAULT_BPM_RANGE, fitBpmToRange, isBpmRange, type BpmRange } from './b
 
 const SAMPLE_RATE = 11025
 const MAX_SECONDS = 90
-const KEY_NAMES = new Set(['TKEY', 'TKE', 'INITIALKEY', 'INITIAL KEY', 'KEY', 'WM/INITIALKEY'])
-
-export function readTaggedKey(tags: TagKeyValue[]): string | null {
-  for (const tag of tags) {
-    const name = tag.key.split(':').pop()?.trim().toUpperCase()
-    const value = tag.value?.trim()
-    if (name && KEY_NAMES.has(name) && value) return value
-  }
-  return null
-}
-
 function decodeAudio(filePath: string, sampleRate = SAMPLE_RATE): Promise<Float32Array<ArrayBuffer>> {
   return new Promise((resolve, reject) => {
     const child = spawn(

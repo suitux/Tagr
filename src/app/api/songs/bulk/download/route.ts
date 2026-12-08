@@ -49,12 +49,11 @@ export async function POST(request: Request) {
     if (files.length !== ids.length) {
       return NextResponse.json({ success: false, error: 'One or more songs were not found' }, { status: 404 })
     }
-    for (let i = 0; i < files.length; i += 100) {
-      await Promise.all(files.slice(i, i + 100).map(file => access(file.filePath, constants.R_OK)))
-    }
+    await access(files[0].filePath, constants.R_OK)
 
     const archive = archiver('zip', { store: true, forceZip64: true })
     archive.on('warning', error => archive.destroy(error))
+    archive.on('error', error => console.error('Error streaming download:', error))
     for (const file of files) {
       const name = path.basename(file.fileName).replace(/[\\/\x00-\x1f\x7f]/g, '_')
       archive.file(file.filePath, { name: `${file.id}-${name}` })

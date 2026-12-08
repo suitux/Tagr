@@ -24,7 +24,6 @@ import { getDetailPanelSectionFields } from '@/features/songs/detail-panel-field
 import { Song } from '@/features/songs/domain'
 import { useDetailPanelFields } from '@/features/songs/hooks/use-detail-panel-fields'
 import { useMusicalKeyFormat } from '@/features/songs/hooks/use-musical-key-format'
-import { formatMusicalKey } from '@/features/songs/musical-key-format'
 import { formatDate } from '@/lib/date'
 import { DetailPanelRow } from './detail-panel-row/detail-panel-row'
 import { DetailPanelSection } from './detail-panel-section'
@@ -181,11 +180,7 @@ export function DetailPanelMusicInfoSection({ song }: DetailPanelMusicInfoSectio
               </div>
             ) : undefined
           }
-          value={
-            song.musicalKey
-              ? `${formatMusicalKey(song.musicalKey, keyFormat)} (${song.musicalKeySource === 'analysis' ? t('keyEstimated') : t('keyFromTag')})`
-              : null
-          }
+          value={song.musicalKey}
           songId={song.id}
           fieldName='musicalKey'
         />

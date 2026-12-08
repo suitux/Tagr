@@ -1,6 +1,6 @@
 import type { MusicBrainzSearchField } from '@/features/musicbrainz/domain'
-import { ColumnField, SongSortDirection } from '@/features/songs/domain'
 import type { DetailPanelField } from '@/features/songs/detail-panel-fields'
+import { ColumnField, SongSortDirection } from '@/features/songs/domain'
 import type { BulkEditableField } from '@/features/songs/song-fields'
 
 export type ConfigKey =

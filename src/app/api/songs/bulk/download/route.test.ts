@@ -73,6 +73,25 @@ describe('bulk download', () => {
     expect((await POST(request({ mode: 'ids', songIds: [1, 2] }))).status).toBe(404)
   })
 
+  it('fails the stream if a later file cannot be read', async () => {
+    const first = path.join(dir, 'first')
+    await writeFile(first, 'first track')
+    mocks.resolve.mockResolvedValue([1, 2])
+    mocks.files.mockResolvedValue([
+      { id: 1, filePath: first, fileName: 'first.mp3' },
+      { id: 2, filePath: path.join(dir, 'missing'), fileName: 'missing.mp3' }
+    ])
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      const response = await POST(request({ mode: 'ids', songIds: [1, 2] }))
+      expect(response.status).toBe(200)
+      await expect(response.arrayBuffer()).rejects.toThrow()
+      expect(log).toHaveBeenCalled()
+    } finally {
+      log.mockRestore()
+    }
+  })
+
   it('requires an authenticated listener', async () => {
     mocks.guard.mockResolvedValue({ authorized: false, response: new Response(null, { status: 401 }) })
     expect((await POST(request({ mode: 'ids', songIds: [1] }))).status).toBe(401)

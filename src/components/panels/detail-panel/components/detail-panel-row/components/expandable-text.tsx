@@ -30,11 +30,16 @@ export function ExpandableText({ value, isPath, preserveWhitespace, className }:
       <div className={cn({ 'max-h-72 overflow-y-auto': isExpanded })}>
         <p
           ref={textRef}
-          className={cn('text-sm font-medium text-foreground mt-0.5 wrap-anywhere', {
-            'text-xs': isPath,
-            'whitespace-pre-wrap': preserveWhitespace,
-            'line-clamp-3': !isExpanded
-          }, className)}>
+          className={cn(
+            'text-sm font-medium text-foreground mt-0.5 wrap-anywhere',
+            {
+              'text-xs': isPath,
+              'whitespace-pre-wrap': preserveWhitespace,
+              'line-clamp-3': !isExpanded
+            },
+            className
+          )}
+        >
           {value}
         </p>
       </div>
@@ -46,7 +51,8 @@ export function ExpandableText({ value, isPath, preserveWhitespace, className }:
           onClick={e => {
             e.stopPropagation()
             setIsExpanded(prev => !prev)
-          }}>
+          }}
+        >
           {isExpanded ? (
             <>
               <ChevronUpIcon className='w-3 h-3 mr-0.5' /> {t('less')}

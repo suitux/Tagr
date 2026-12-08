@@ -1,7 +1,7 @@
+import { beforeEach, expect, it, vi } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, expect, it, vi } from 'vitest'
 import { AnalysisSettings } from './analysis-settings'
 
 const mocks = vi.hoisted(() => ({ get: vi.fn(), put: vi.fn() }))
@@ -17,7 +17,11 @@ beforeEach(() => {
 it('validates and saves a shared BPM range', async () => {
   const user = userEvent.setup()
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  render(<QueryClientProvider client={client}><AnalysisSettings /></QueryClientProvider>)
+  render(
+    <QueryClientProvider client={client}>
+      <AnalysisSettings />
+    </QueryClientProvider>
+  )
   const min = await screen.findByLabelText('analysis.minimumBpm')
   const max = screen.getByLabelText('analysis.maximumBpm')
   await user.clear(min)

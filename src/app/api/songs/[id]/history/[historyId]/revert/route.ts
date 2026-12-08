@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { PICTURE_FIELD } from '@/features/history/consts'
+import { findHistoryEntryById } from '@/features/history/history.repository'
 import {
   recordChanges,
   recordCustomMetadataChanges,
@@ -7,7 +8,6 @@ import {
   deserialize,
   deserializePicture
 } from '@/features/history/history.service'
-import { findHistoryEntryById } from '@/features/history/history.repository'
 import { SongMetadataUpdate } from '@/features/metadata/domain'
 import { rescanSongFileAndSaveIntoDb } from '@/features/metadata/metadata-scan.service'
 import { writeMetadataToFile, writePictureToFile } from '@/features/metadata/metadata-write.service'
@@ -83,7 +83,10 @@ export async function POST(_request: Request, { params }: RouteParams): Promise<
       await recordChanges(song, update, changedBy)
 
       await writeMetadataToFile(song.filePath, update as SongMetadataUpdate)
-      updatedSong = await rescanSongFileAndSaveIntoDb(songId)
+      updatedSong = await rescanSongFileAndSaveIntoDb(songId, {
+        clearBpm: entry.field === 'bpm' && revertValue === null,
+        clearMusicalKey: entry.field === 'musicalKey' && revertValue === null
+      })
     }
 
     return NextResponse.json({ success: true, song: updatedSong })

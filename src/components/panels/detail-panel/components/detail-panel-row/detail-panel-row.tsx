@@ -143,8 +143,16 @@ export function DetailPanelRow(props: DetailPanelRowProps) {
         <p className='text-xs text-muted-foreground'>{label}</p>
         <div
           className={cn('flex items-start gap-2', { 'cursor-pointer': clickToEdit })}
-          onClick={clickToEdit ? () => setIsEditing(true) : undefined}>
-          {props.displayValue ?? <ExpandableText value={displayValue} isPath={isAPath} preserveWhitespace={type === 'textarea'} className={props.valueClassName} />}
+          onClick={clickToEdit ? () => setIsEditing(true) : undefined}
+        >
+          {props.displayValue ?? (
+            <ExpandableText
+              value={displayValue}
+              isPath={isAPath}
+              preserveWhitespace={type === 'textarea'}
+              className={props.valueClassName}
+            />
+          )}
           {canEdit && type === 'date' && <DatePickerEdit value={value as string | number | null} onSave={handleSave} />}
           {canEdit && type !== 'date' && (
             <Button
@@ -152,7 +160,8 @@ export function DetailPanelRow(props: DetailPanelRowProps) {
               size='icon'
               className='h-6 w-6 shrink-0 md:opacity-0 md:group-hover:opacity-100 transition-opacity'
               disabled={isPending}
-              onClick={() => setIsEditing(true)}>
+              onClick={() => setIsEditing(true)}
+            >
               <PencilIcon className='w-3 h-3' />
             </Button>
           )}
@@ -162,7 +171,8 @@ export function DetailPanelRow(props: DetailPanelRowProps) {
               size='icon'
               className='h-6 w-6 shrink-0 md:opacity-0 md:group-hover:opacity-100 transition-opacity text-destructive'
               disabled={isPending}
-              onClick={handleDelete}>
+              onClick={handleDelete}
+            >
               <TrashIcon className='w-3 h-3' />
             </Button>
           )}

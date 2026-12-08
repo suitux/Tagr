@@ -12,6 +12,7 @@ export const HISTORY_TRACKABLE_FIELDS = new Set([
   'discTotal',
   'year',
   'bpm',
+  'musicalKey',
   'genre',
   'style',
   'albumArtist',

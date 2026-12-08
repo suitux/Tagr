@@ -22,8 +22,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import type { UserRole } from '@/features/users/domain'
 import { hasMinimumRole } from '@/features/users/lib/hasMinimumRole'
 import { useBreakpoint } from '@/hooks/use-breakpoint'
-import { DetailPanelSettings } from './components/detail-panel-settings'
 import { AnalysisSettings } from './components/analysis-settings'
+import { DetailPanelSettings } from './components/detail-panel-settings'
 import { InsightsSettings } from './components/insights-settings'
 import { LanguageSettings } from './components/language-settings'
 import { ListenBrainzSettings } from './components/listenbrainz-settings'
@@ -115,7 +115,8 @@ export function SettingsModal({ open, onOpenChange, section }: SettingsModalProp
           orientation={isMobile ? 'horizontal' : 'vertical'}
           value={activeSection}
           onValueChange={value => setPickedSection(value as SettingsSection)}
-          className='min-w-0 gap-3 md:gap-4 max-md:min-h-0 max-md:flex-1 md:min-h-96'>
+          className='min-w-0 gap-3 md:gap-4 max-md:min-h-0 max-md:flex-1 md:min-h-96'
+        >
           {isMobile ? <ScrollArea className='w-full shrink-0'>{tabsList}</ScrollArea> : tabsList}
 
           <Separator orientation={isMobile ? 'horizontal' : 'vertical'} />

@@ -7,7 +7,6 @@ import type { AudioMetadataPatch, TagKeyValue, TagPicture } from 'audiotagr/tags
  */
 export interface SongMetadataUpdate extends Omit<AudioMetadataPatch, 'customTags'> {
   customMetadata?: MetadataInput[]
-  musicalKey?: string | null
   volume?: number
   startTime?: number
   stopTime?: number

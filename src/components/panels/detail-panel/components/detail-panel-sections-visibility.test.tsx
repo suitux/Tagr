@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
 import type { DetailPanelFieldsState } from '@/features/config/domain'
 import type { Song } from '@/features/songs/domain'
 import type { SongMetadata } from '@/generated/prisma/client'
+import { render, screen } from '@testing-library/react'
 import { DetailPanelAudioPropertiesSection } from './detail-panel-audio-properties-section'
 import { DetailPanelCustomMetadataSection } from './detail-panel-custom-metadata-section/detail-panel-custom-metadata-section'
 import { DetailPanelFileDetailsSection } from './detail-panel-file-details-section'
@@ -39,7 +39,11 @@ vi.mock('next-auth/react', () => ({
 
 // The row has its own tests; here only which rows are rendered matters.
 vi.mock('./detail-panel-row/detail-panel-row', () => ({
-  DetailPanelRow: ({ label }: { label: string }) => <div data-testid='row'>{label}</div>
+  DetailPanelRow: ({ label, value }: { label: string; value?: string | number | boolean | null }) => (
+    <div data-testid='row' data-value={value?.toString()}>
+      {label}
+    </div>
+  )
 }))
 
 const song = {
@@ -73,6 +77,11 @@ beforeEach(() => {
 })
 
 describe('detail panel sections - field visibility', () => {
+  it('passes the unformatted musical key to its editor', () => {
+    render(<DetailPanelMusicInfoSection song={{ ...song, musicalKey: 'F#m', musicalKeySource: 'analysis' }} />)
+    expect(screen.getByText('fields.musicalKey')).toHaveAttribute('data-value', 'F#m')
+  })
+
   it('renders every row when nothing is hidden', () => {
     render(<DetailPanelNotesSection song={song} />)
 
@@ -133,7 +142,11 @@ describe('detail panel sections - field visibility', () => {
     ['musicInfo', () => <DetailPanelMusicInfoSection song={song} />, 'musicInfo.title'],
     ['notes', () => <DetailPanelNotesSection song={song} />, 'notes.title'],
     ['trackInfo', () => <DetailPanelTrackInfoSection song={song} />, 'trackInfo.title'],
-    ['audioProperties', () => <DetailPanelAudioPropertiesSection song={song} extName='FLAC' />, 'audioProperties.title'],
+    [
+      'audioProperties',
+      () => <DetailPanelAudioPropertiesSection song={song} extName='FLAC' />,
+      'audioProperties.title'
+    ],
     ['stats', () => <DetailPanelStatsSection song={song} />, 'stats.title'],
     ['fileDetails', () => <DetailPanelFileDetailsSection song={song} />, 'files.fileInfo']
   ] as const)('hides the whole %s section when all its fields are hidden', async (sectionId, renderSection, title) => {

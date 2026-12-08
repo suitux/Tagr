@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { DetailPanelMusicInfoSection } from '@/components/panels/detail-panel/components/detail-panel-music-info-section'
 import { useSongColumns } from '@/components/panels/main-content/components/columns/columns'
 import type { Song } from '@/features/songs/domain'
@@ -27,7 +27,9 @@ vi.mock('@/features/songs/hooks/use-detail-panel-fields', () => ({
   useDetailPanelFields: () => ({ isFieldVisible: (field: string) => field === 'musicalKey' })
 }))
 vi.mock('@/components/panels/detail-panel/components/detail-panel-row/detail-panel-row', () => ({
-  DetailPanelRow: ({ value }: { value: string }) => <span>{value}</span>
+  DetailPanelRow: ({ value, displayValue }: { value: string; displayValue?: ReactNode }) => (
+    <div data-testid='detail-key'>{displayValue ?? value}</div>
+  )
 }))
 
 const songs = [
@@ -77,29 +79,29 @@ describe('musical key setting', () => {
   it('updates both displays for tagged and estimated keys and persists per user', async () => {
     const user = userEvent.setup()
     const app = render(<App />)
-    expect(await screen.findByText('F# minor (fields.keyFromTag)')).toBeInTheDocument()
-    expect(screen.getByText('C major (fields.keyEstimated)')).toBeInTheDocument()
+    expect(await screen.findByTestId('key-1')).toHaveTextContent('F# minor')
+    expect(screen.getAllByTestId('detail-key')[0]).toHaveTextContent('F# minorfields.keyFromTag')
+    expect(screen.getAllByTestId('detail-key')[1]).toHaveTextContent('C majorfields.keyEstimated')
     expect(screen.getByTestId('bpm-1').firstElementChild).toHaveClass('text-center')
     expect(screen.getByTestId('bpm-1')).toHaveTextContent('128')
     expect(screen.getByTestId('bpm-2').firstElementChild).toHaveClass('text-primary')
     expect(screen.getByTestId('bpm-1').firstElementChild).not.toHaveClass('text-primary')
     expect(screen.getByTestId('bpm-3').textContent).toBe('')
     expect(screen.getByTestId('key-1').firstElementChild).toHaveClass('justify-center')
-    expect(screen.getByText('F# minor')).toHaveAttribute('data-variant', 'outline')
-    expect(screen.getByText('F# minor')).toHaveClass('text-muted-foreground')
-    expect(screen.getByText('C major')).toHaveClass('text-primary')
+    expect(screen.getByTestId('key-1').querySelector('[data-variant="outline"]')).toHaveClass('text-muted-foreground')
+    expect(screen.getByTestId('key-2').querySelector('[data-variant]')).toHaveClass('text-primary')
     await user.click(screen.getByRole('combobox', { name: 'songListSettings.keyFormatLabel' }))
     await user.click(screen.getByRole('option', { name: 'songListSettings.keyFormatCamelot' }))
     await waitFor(() => expect(config.put).toHaveBeenCalledWith({ key: 'musicalKeyFormat', value: '"camelot"' }))
     expect(screen.getByTestId('key-1')).toHaveTextContent('11A')
     expect(screen.getByTestId('key-2')).toHaveTextContent('8B')
-    expect(screen.getByText('8B')).toHaveClass('text-primary', 'border-current')
-    expect(screen.getByText('11A (fields.keyFromTag)')).toBeInTheDocument()
-    expect(screen.getByText('8B (fields.keyEstimated)')).toBeInTheDocument()
+    expect(screen.getByTestId('key-2').querySelector('[data-variant]')).toHaveClass('text-primary', 'border-current')
+    expect(screen.getAllByTestId('detail-key')[0]).toHaveTextContent('11Afields.keyFromTag')
+    expect(screen.getAllByTestId('detail-key')[1]).toHaveTextContent('8Bfields.keyEstimated')
 
     app.unmount()
     render(<App />)
-    expect(await screen.findByText('11A (fields.keyFromTag)')).toBeInTheDocument()
+    await waitFor(() => expect(screen.getAllByTestId('detail-key')[0]).toHaveTextContent('11Afields.keyFromTag'))
     expect(screen.getByTestId('key-2')).toHaveTextContent('8B')
   })
 })

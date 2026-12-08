@@ -9,9 +9,15 @@ export const BPM_LIMITS = { min: 40, max: 300 } as const
 export function isBpmRange(value: unknown): value is BpmRange {
   if (!value || typeof value !== 'object') return false
   const range = value as Record<string, unknown>
-  return typeof range.min === 'number' && Number.isInteger(range.min) &&
-    typeof range.max === 'number' && Number.isInteger(range.max) &&
-    range.min >= BPM_LIMITS.min && range.max <= BPM_LIMITS.max && range.min < range.max
+  return (
+    typeof range.min === 'number' &&
+    Number.isInteger(range.min) &&
+    typeof range.max === 'number' &&
+    Number.isInteger(range.max) &&
+    range.min >= BPM_LIMITS.min &&
+    range.max <= BPM_LIMITS.max &&
+    range.min < range.max
+  )
 }
 
 export function bpmRangeKey(range: BpmRange): string {

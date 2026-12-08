@@ -14,7 +14,7 @@ export function toSongCreateInput(metadata: AudioFileMetadata): SongCreateInput 
     ...fields,
     bpmSource: null,
     bpmAnalysisRange: null,
-    musicalKey: null,
+    musicalKey: metadata.musicalKey ?? null,
     musicalKeySource: null,
     originalReleaseDate: parseDate(originalReleaseDate) ?? null,
 

@@ -30,7 +30,8 @@ export function SongListSettings() {
           <Select
             value={defaultSorting.sortField}
             onValueChange={value => setDefaultSorting({ ...defaultSorting, sortField: value as ColumnField })}
-            disabled={isPending}>
+            disabled={isPending}
+          >
             <SelectTrigger id='default-sort-field' className='w-56'>
               <SelectValue />
             </SelectTrigger>
@@ -49,7 +50,8 @@ export function SongListSettings() {
           <Select
             value={defaultSorting.sort}
             onValueChange={value => setDefaultSorting({ ...defaultSorting, sort: value as SongSortDirection })}
-            disabled={isPending}>
+            disabled={isPending}
+          >
             <SelectTrigger id='default-sort-direction' className='w-40'>
               <SelectValue />
             </SelectTrigger>
@@ -62,9 +64,13 @@ export function SongListSettings() {
         <div className='flex flex-col gap-2'>
           <Label htmlFor='musical-key-format'>{t('keyFormatLabel')}</Label>
           <p className='text-xs text-muted-foreground'>{t('keyFormatDescription')}</p>
-          <Select value={format} onValueChange={value => {
-            if (value === 'standard' || value === 'camelot') setFormat(value)
-          }} disabled={isFormatPending}>
+          <Select
+            value={format}
+            onValueChange={value => {
+              if (value === 'standard' || value === 'camelot') setFormat(value)
+            }}
+            disabled={isFormatPending}
+          >
             <SelectTrigger id='musical-key-format' className='w-56'>
               <SelectValue />
             </SelectTrigger>
