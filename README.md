@@ -7,6 +7,11 @@
 <p align="center"><strong>A self-hosted music metadata editor with a modern, intuitive web UI.</strong></p>
 
 <p align="center">
+  <a href="https://github.com/suitux/Tagr/actions/workflows/check.yml"><img src="https://github.com/suitux/Tagr/actions/workflows/check.yml/badge.svg" alt="Check" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0--only-blue" alt="License: AGPL-3.0-only" /></a>
+</p>
+
+<p align="center">
   <a href="https://buymeacoffee.com/suitux"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black" alt="Buy Me a Coffee" /></a>
 </p>
 
