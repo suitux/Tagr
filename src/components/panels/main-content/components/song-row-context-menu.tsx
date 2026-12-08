@@ -12,9 +12,7 @@ import {
   XIcon,
   type LucideIcon
 } from 'lucide-react'
-import { type ReactNode, useState } from 'react'
-import { SaveAnalysisDialog } from '@/components/save-analysis-dialog'
-import { useCanEditSong } from '@/features/songs/hooks/use-can-edit-song'
+import { type ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 import {
   ContextMenu,
@@ -24,6 +22,7 @@ import {
   ContextMenuTrigger
 } from '@/components/ui/context-menu'
 import { type Song } from '@/features/songs/domain'
+import { useCanEditSong } from '@/features/songs/hooks/use-can-edit-song'
 import { useCanManageTrash } from '@/features/trash/hooks/use-can-manage-trash'
 import { useSelectionContext } from '@/hooks/use-selection-context'
 import {
@@ -46,13 +45,13 @@ interface SongRowContextMenuProps {
   row: Song
   children: ReactNode
   totalSongs: number | null
+  onSaveAnalysis?: (songId: number) => void
 }
 
-export function SongRowContextMenu({ row, children, totalSongs }: SongRowContextMenuProps) {
+export function SongRowContextMenu({ row, children, totalSongs, onSaveAnalysis }: SongRowContextMenuProps) {
   const tBulk = useTranslations('bulkEdit')
   const tAnalysis = useTranslations('analysis')
   const canEdit = useCanEditSong()
-  const [saveOpen, setSaveOpen] = useState(false)
 
   const context = useSelectionContext()
 
@@ -73,55 +72,56 @@ export function SongRowContextMenu({ row, children, totalSongs }: SongRowContext
 
   return (
     <>
-    <ContextMenu>
-      <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
-      <ContextMenuContent>
-        {canEdit && context?.type !== 'trash' && (row.bpmSource === 'analysis' || row.musicalKeySource === 'analysis') && (
-          <ContextMenuItem onSelect={() => setSaveOpen(true)}>
-            <SaveIcon />
-            {tAnalysis('save')}
-          </ContextMenuItem>
-        )}
-        {context?.type !== 'trash' && (
-          <ContextMenuItem asChild>
-            <a href={`/api/songs/${row.id}/download`}>
-              <DownloadIcon />
-              {tBulk('download')}
-            </a>
-          </ContextMenuItem>
-        )}
-        <ContextMenuItem onSelect={() => toggle(row.id)}>
-          <CheckSquareIcon />
-          {tBulk('contextMenu.selectSong')}
-        </ContextMenuItem>
-        <ContextMenuItem onSelect={handleSelectAll} disabled={totalSongs === null || totalSongs === 0}>
-          <AllIcon />
-          {tBulk(labelKey)}
-        </ContextMenuItem>
-        {isActive && (
-          <>
-            <ContextMenuSeparator />
-            {selectionCount > 1 && context?.type !== 'trash' && (
-              <ContextMenuItem onSelect={() => setCoverPickerOpen(true)}>
-                <ImageUpIcon />
-                {tBulk('contextMenu.setCover')}
+      <ContextMenu>
+        <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
+        <ContextMenuContent>
+          {canEdit &&
+            context?.type !== 'trash' &&
+            (row.bpmSource === 'analysis' || row.musicalKeySource === 'analysis') && (
+              <ContextMenuItem onSelect={() => onSaveAnalysis?.(row.id)}>
+                <SaveIcon />
+                {tAnalysis('save')}
               </ContextMenuItem>
             )}
-            <ContextMenuItem onSelect={() => clear()}>
-              <XIcon />
-              {tBulk('contextMenu.clearSelection')}
+          {context?.type !== 'trash' && (
+            <ContextMenuItem asChild>
+              <a href={`/api/songs/${row.id}/download`}>
+                <DownloadIcon />
+                {tBulk('download')}
+              </a>
             </ContextMenuItem>
-          </>
-        )}
-        {canManageTrash && (
-          <>
-            <ContextMenuSeparator />
-            <SongRowTrashItems song={row} inTrash={context?.type === 'trash'} />
-          </>
-        )}
-      </ContextMenuContent>
-    </ContextMenu>
-    {saveOpen && <SaveAnalysisDialog open={saveOpen} onOpenChange={setSaveOpen} target={{ mode: 'ids', songIds: [row.id] }} />}
+          )}
+          <ContextMenuItem onSelect={() => toggle(row.id)}>
+            <CheckSquareIcon />
+            {tBulk('contextMenu.selectSong')}
+          </ContextMenuItem>
+          <ContextMenuItem onSelect={handleSelectAll} disabled={totalSongs === null || totalSongs === 0}>
+            <AllIcon />
+            {tBulk(labelKey)}
+          </ContextMenuItem>
+          {isActive && (
+            <>
+              <ContextMenuSeparator />
+              {selectionCount > 1 && context?.type !== 'trash' && (
+                <ContextMenuItem onSelect={() => setCoverPickerOpen(true)}>
+                  <ImageUpIcon />
+                  {tBulk('contextMenu.setCover')}
+                </ContextMenuItem>
+              )}
+              <ContextMenuItem onSelect={() => clear()}>
+                <XIcon />
+                {tBulk('contextMenu.clearSelection')}
+              </ContextMenuItem>
+            </>
+          )}
+          {canManageTrash && (
+            <>
+              <ContextMenuSeparator />
+              <SongRowTrashItems song={row} inTrash={context?.type === 'trash'} />
+            </>
+          )}
+        </ContextMenuContent>
+      </ContextMenu>
     </>
   )
 }

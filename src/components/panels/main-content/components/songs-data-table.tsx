@@ -1,10 +1,11 @@
 'use client'
 
 import { FilterXIcon, LoaderCircle } from 'lucide-react'
-import { useCallback, useMemo } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { BulkActionBar } from '@/components/bulk-action-bar/bulk-action-bar'
 import useColumnVisibility from '@/components/panels/main-content/components/columns/hooks/use-column-visibility'
+import { SaveAnalysisDialog } from '@/components/save-analysis-dialog'
 import { Button } from '@/components/ui/button'
 import { DataTable } from '@/components/ui/data-table'
 import { type ColumnSizingState, DEFAULT_COLUMN_SIZING } from '@/features/config/domain'
@@ -64,6 +65,7 @@ export function SongsDataTable({
   onRowSelect
 }: SongsDataTableProps) {
   const tCommon = useTranslations('common')
+  const [saveAnalysisSongId, setSaveAnalysisSongId] = useState<number | null>(null)
   const { selectedSongId, setSelectedSongId } = useSelectedSong()
   const { sorting, setSorting, clearSorting } = useSortOrder({ allowListenFields: includeListenedAt })
   const clearColumnFilters = useHomeStore(s => s.clearColumnFilters)
@@ -93,7 +95,7 @@ export function SongsDataTable({
 
   const SongRowWrapper = useCallback(
     ({ row, children }: { row: Song; children: React.ReactNode }) => (
-      <SongRowContextMenu row={row} totalSongs={totalSongs}>
+      <SongRowContextMenu row={row} totalSongs={totalSongs} onSaveAnalysis={setSaveAnalysisSongId}>
         {children}
       </SongRowContextMenu>
     ),
@@ -209,6 +211,15 @@ export function SongsDataTable({
         <div className='flex items-center justify-center py-3'>
           <LoaderCircle className='h-5 w-5 animate-spin text-muted-foreground' />
         </div>
+      )}
+      {saveAnalysisSongId !== null && (
+        <SaveAnalysisDialog
+          open
+          onOpenChange={open => {
+            if (!open) setSaveAnalysisSongId(null)
+          }}
+          target={{ mode: 'ids', songIds: [saveAnalysisSongId] }}
+        />
       )}
       <BulkActionBar loadedSongs={songs} />
     </div>

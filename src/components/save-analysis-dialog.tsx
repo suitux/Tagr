@@ -13,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle
 } from '@/components/ui/dialog'
+import { Label } from '@/components/ui/label'
 import type { BulkTarget } from '@/features/songs/bulk-target'
 import { useBulkUpdateSongs } from '@/features/songs/hooks/use-bulk-update-songs'
 
@@ -66,14 +67,14 @@ export function SaveAnalysisDialog({
           <DialogTitle>{t('save')}</DialogTitle>
           <DialogDescription>{t('description')}</DialogDescription>
         </DialogHeader>
-        <label className='flex items-center gap-2'>
+        <Label className='flex items-center gap-2'>
           <Checkbox checked={bpm} onCheckedChange={v => setBpm(v === true)} disabled={mutation.isPending} />
           {t('bpm')}
-        </label>
-        <label className='flex items-center gap-2'>
+        </Label>
+        <Label className='flex items-center gap-2'>
           <Checkbox checked={key} onCheckedChange={v => setKey(v === true)} disabled={mutation.isPending} />
           {t('key')}
-        </label>
+        </Label>
         {mutation.isPending && <p className='text-sm text-muted-foreground'>{progress}</p>}
         <DialogFooter>
           <Button variant='outline' onClick={() => onOpenChange(false)} disabled={mutation.isPending}>

@@ -6,9 +6,13 @@ const KEY = 'analysis.bpmRange'
 export async function getBpmRange(): Promise<BpmRange> {
   const stored = await getAppProperty(KEY)
   if (stored === null) return DEFAULT_BPM_RANGE
-  const value: unknown = JSON.parse(stored)
-  if (!isBpmRange(value)) throw new Error('Invalid stored BPM range')
-  return value
+  try {
+    const value: unknown = JSON.parse(stored)
+    if (isBpmRange(value)) return value
+  } catch {
+    // Use the default for malformed legacy or manually edited settings.
+  }
+  return DEFAULT_BPM_RANGE
 }
 
 export async function setBpmRange(range: BpmRange): Promise<void> {

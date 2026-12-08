@@ -15,7 +15,7 @@ export async function GET() {
 }
 
 export async function PUT(request: Request) {
-  const guard = await requireRole('tagger')
+  const guard = await requireRole('admin')
   if (!guard.authorized) return guard.response
   let body: unknown
   try {

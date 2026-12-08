@@ -1,6 +1,15 @@
 'use client'
 
-import { ArchiveRestoreIcon, DownloadIcon, ImageIcon, ImageUpIcon, PencilIcon, SaveIcon, Trash2Icon, XIcon } from 'lucide-react'
+import {
+  ArchiveRestoreIcon,
+  DownloadIcon,
+  ImageIcon,
+  ImageUpIcon,
+  PencilIcon,
+  SaveIcon,
+  Trash2Icon,
+  XIcon
+} from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import { useBreakpoint } from '@/hooks/use-breakpoint'
@@ -61,7 +70,8 @@ export function BulkActionBarPill({
         isMobile && (hasPlayer ? 'bottom-[8.25rem]' : 'bottom-[4.5rem]')
       )}
       style={{ paddingBottom: isMobile ? 'env(safe-area-inset-bottom, 0px)' : undefined }}
-      data-slot='bulk-action-bar'>
+      data-slot='bulk-action-bar'
+    >
       <div className='pointer-events-auto flex w-full max-w-[min(calc(100vw-1.5rem),32rem)] items-center gap-2 rounded-full border border-primary/30 bg-popover/95 px-2.5 py-2 text-popover-foreground shadow-[0_12px_32px_-8px_rgba(0,0,0,0.35)] ring-1 ring-foreground/10 backdrop-blur-md animate-in slide-in-from-bottom-4 fade-in duration-200 sm:w-auto sm:max-w-none sm:gap-2.5 sm:px-3'>
         <Button variant='ghost' size='icon-sm' onClick={onCancel} aria-label={tBulk('actionBar.cancel')}>
           <XIcon />
@@ -84,7 +94,8 @@ export function BulkActionBarPill({
                 size='sm'
                 onClick={onDeletePermanently}
                 disabled={disabled}
-                aria-label={tTrash('actions.delete')}>
+                aria-label={tTrash('actions.delete')}
+              >
                 <Trash2Icon />
                 <span className='hidden sm:inline'>{tTrash('actions.delete')}</span>
               </Button>
@@ -100,7 +111,7 @@ export function BulkActionBarPill({
                 form='bulk-download-form'
                 disabled={disabled}
                 aria-label={tBulk('download')}
-                title={tBulk('download')}>
+              >
                 <DownloadIcon />
               </Button>
             )}
@@ -109,7 +120,14 @@ export function BulkActionBarPill({
               <span className='hidden sm:inline'>{tBulk('actionBar.edit')}</span>
             </Button>
             {onSaveAnalysis && (
-              <Button variant='secondary' size='icon-sm' onClick={onSaveAnalysis} disabled={disabled} aria-label={tAnalysis('save')} title={tAnalysis('save')}>
+              <Button
+                variant='secondary'
+                size='icon-sm'
+                onClick={onSaveAnalysis}
+                disabled={disabled}
+                aria-label={tAnalysis('save')}
+                title={tAnalysis('save')}
+              >
                 <SaveIcon />
               </Button>
             )}
@@ -118,7 +136,8 @@ export function BulkActionBarPill({
               size='sm'
               onClick={onSetCover}
               disabled={disabled}
-              aria-label={tBulk('actionBar.setCover')}>
+              aria-label={tBulk('actionBar.setCover')}
+            >
               <ImageUpIcon />
               <span className='hidden sm:inline'>{tBulk('actionBar.setCover')}</span>
             </Button>
@@ -127,7 +146,8 @@ export function BulkActionBarPill({
               size='sm'
               onClick={onFetchCovers}
               disabled={disabled}
-              aria-label={tBulk('actionBar.fetchCovers')}>
+              aria-label={tBulk('actionBar.fetchCovers')}
+            >
               <ImageIcon />
               <span className='hidden sm:inline'>{tBulk('actionBar.fetchCovers')}</span>
             </Button>
@@ -136,7 +156,8 @@ export function BulkActionBarPill({
               size='sm'
               onClick={onMusicBrainz}
               disabled={disabled}
-              aria-label={tBulk('actionBar.musicbrainz')}>
+              aria-label={tBulk('actionBar.musicbrainz')}
+            >
               <MusicBrainzIcon />
               <span className='hidden sm:inline'>{tBulk('actionBar.musicbrainz')}</span>
             </Button>
@@ -147,7 +168,8 @@ export function BulkActionBarPill({
                 onClick={onMoveToTrash}
                 disabled={disabled}
                 aria-label={tTrash('actions.trash')}
-                title={tTrash('actions.trash')}>
+                title={tTrash('actions.trash')}
+              >
                 <Trash2Icon />
               </Button>
             )}

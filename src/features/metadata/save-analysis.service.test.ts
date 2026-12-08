@@ -47,7 +47,7 @@ describe('saving analyzed metadata', () => {
     const result = await saveAnalyzedMetadata(1, { bpm: true, key: true }, 'user')
     expect(mocks.write).toHaveBeenCalledWith(song.filePath, {
       bpm: 128,
-      customMetadata: [{ key: 'INITIALKEY', value: 'C major' }]
+      musicalKey: 'C major'
     })
     expect(result).toMatchObject({ saved: true, song: { bpmSource: 'tag', musicalKeySource: 'tag' } })
     expect(mocks.history).toHaveBeenCalledWith(expect.objectContaining({ bpm: null }), { bpm: 128 }, 'user')
@@ -56,7 +56,7 @@ describe('saving analyzed metadata', () => {
 
   it.each([
     [{ bpm: true, key: false }, { bpm: 128 }],
-    [{ bpm: false, key: true }, { customMetadata: [{ key: 'INITIALKEY', value: 'C major' }] }]
+    [{ bpm: false, key: true }, { musicalKey: 'C major' }]
   ])('only writes selected fields %j', async (fields, patch) => {
     await saveAnalyzedMetadata(1, fields)
     expect(mocks.write).toHaveBeenCalledWith(song.filePath, patch)

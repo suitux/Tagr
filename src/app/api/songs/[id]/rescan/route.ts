@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
+import { analyzeSongFileAndSaveIntoDb } from '@/features/metadata/metadata-scan.service'
 import { requireRole } from '@/lib/api/auth-guard'
-import { rescanSongFileAndSaveIntoDb } from '@/features/metadata/metadata-scan.service'
 
 interface RouteParams {
   params: Promise<{ id: string }>
@@ -18,7 +18,7 @@ export async function POST(_request: Request, { params }: RouteParams) {
   }
 
   try {
-    const song = await rescanSongFileAndSaveIntoDb(songId)
+    const song = await analyzeSongFileAndSaveIntoDb(songId)
     return NextResponse.json({ success: true, song })
   } catch (error) {
     console.error('Error rescanning song:', error)

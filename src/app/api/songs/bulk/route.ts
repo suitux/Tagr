@@ -2,9 +2,9 @@ import { NextResponse } from 'next/server'
 import { recordChanges, recordCustomMetadataChanges } from '@/features/history/history.service'
 import { BulkResolveError, resolveBulkTargetIds } from '@/features/metadata/bulk-resolver.service'
 import { type AnalysisFields, type SongMetadataUpdate } from '@/features/metadata/domain'
-import { saveAnalyzedMetadata } from '@/features/metadata/save-analysis.service'
 import { rescanSongFileAndSaveIntoDb } from '@/features/metadata/metadata-scan.service'
 import { writeMetadataToFile } from '@/features/metadata/metadata-write.service'
+import { saveAnalyzedMetadata } from '@/features/metadata/save-analysis.service'
 import { type BulkTarget } from '@/features/songs/bulk-target'
 import { type SongWithMetadata } from '@/features/songs/domain'
 import { findSongWithMetadata } from '@/features/songs/songs.repository'
@@ -43,11 +43,16 @@ export async function PATCH(request: Request): Promise<Response> {
   const hasCustom = Array.isArray(customMetadata) && customMetadata.length > 0
 
   const analysis = body.saveAnalysis
-  if (analysis !== undefined && (
-    !analysis || typeof analysis.bpm !== 'boolean' || typeof analysis.key !== 'boolean' ||
-    (!analysis.bpm && !analysis.key) || hasStandardFields || hasCustom ||
-    (body.target.mode === 'all-in-context' && body.target.context?.type === 'trash')
-  )) {
+  if (
+    analysis !== undefined &&
+    (!analysis ||
+      typeof analysis.bpm !== 'boolean' ||
+      typeof analysis.key !== 'boolean' ||
+      (!analysis.bpm && !analysis.key) ||
+      hasStandardFields ||
+      hasCustom ||
+      (body.target.mode === 'all-in-context' && body.target.context?.type === 'trash'))
+  ) {
     return NextResponse.json({ success: false, error: 'Invalid analysis save request' }, { status: 400 })
   }
 
@@ -75,7 +80,7 @@ export async function PATCH(request: Request): Promise<Response> {
       let entry: BulkUpdateResult
       try {
         if (analysis) {
-          entry = { songId, ok: true, ...await saveAnalyzedMetadata(songId, analysis, changedBy) }
+          entry = { songId, ok: true, ...(await saveAnalyzedMetadata(songId, analysis, changedBy)) }
           yield { type: 'result', index: i, result: entry }
           continue
         }
@@ -93,7 +98,10 @@ export async function PATCH(request: Request): Promise<Response> {
             ...standardFields,
             ...(hasCustom && { customMetadata })
           })
-          const updated = await rescanSongFileAndSaveIntoDb(songId)
+          const updated = await rescanSongFileAndSaveIntoDb(songId, {
+            clearBpm: standardFields.bpm === null,
+            clearMusicalKey: standardFields.musicalKey === null
+          })
           entry = { songId, ok: true, song: updated }
         }
       } catch (e) {

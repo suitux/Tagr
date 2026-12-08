@@ -23,21 +23,28 @@ export async function saveAnalyzedMetadata(songId: number, fields: AnalysisField
     patch.bpm = song.bpm
   }
   if (fields.key && song.musicalKeySource === 'analysis' && song.musicalKey && !readTaggedKey(fresh.customTags)) {
-    patch.customMetadata = [{ key: 'INITIALKEY', value: song.musicalKey }]
+    patch.musicalKey = song.musicalKey
   }
-  if (patch.bpm === undefined && !patch.customMetadata) return { song, saved: false }
+  if (patch.bpm === undefined && patch.musicalKey === undefined) return { song, saved: false }
 
   await writeMetadataToFile(song.filePath, patch)
   const verified = await readAudioMetadata(song.filePath)
   if (
     (patch.bpm !== undefined && verified.bpm !== patch.bpm) ||
-    (patch.customMetadata && readTaggedKey(verified.customTags) !== song.musicalKey)
+    (patch.musicalKey !== undefined && readTaggedKey(verified.customTags) !== song.musicalKey)
   ) {
     throw new Error(
       'The audio format did not retain all requested analysis tags. Rescan the track to check its current tags.'
     )
   }
   if (patch.bpm !== undefined) await recordChanges({ ...song, bpm: fresh.bpm }, { bpm: patch.bpm }, changedBy)
-  if (patch.customMetadata) await recordCustomMetadataChanges(songId, song.metadata, patch.customMetadata, changedBy)
+  if (patch.musicalKey !== undefined) {
+    await recordCustomMetadataChanges(
+      songId,
+      song.metadata,
+      [{ key: 'INITIALKEY', value: patch.musicalKey }],
+      changedBy
+    )
+  }
   return { song: await rescanSongFileAndSaveIntoDb(songId), saved: true }
 }

@@ -1,10 +1,11 @@
 import { readAudioMetadata, scanFolder, type ScanOptions, type ScanProgress } from 'audiotagr'
-import type { ScanResult, SongCreateInput } from '@/features/metadata/domain'
-import { bpmRangeKey, DEFAULT_BPM_RANGE, type BpmRange } from '@/features/metadata/bpm-range'
+import { bpmRangeKey, type BpmRange } from '@/features/metadata/bpm-range'
 import { getBpmRange } from '@/features/metadata/bpm-settings.service'
+import type { ScanResult, SongCreateInput } from '@/features/metadata/domain'
 import { analyzeBpm, analyzeMusicalKey, readTaggedKey } from '@/features/metadata/musical-key.service'
 import { toSongCreateInput } from '@/features/metadata/song-create-input.adapter'
 import { ScanMode } from '@/features/scan/domain'
+import { isExcludedFolder } from '@/features/songs/song-file-helpers'
 import {
   createScannedSong,
   deleteSongById,
@@ -15,7 +16,6 @@ import {
   replaceScannedSongByFilePath,
   replaceScannedSongById
 } from '@/features/songs/songs.repository'
-import { isExcludedFolder } from '@/features/songs/song-file-helpers'
 import type { Song } from '@/generated/prisma/client'
 
 function emptyResult(): ScanResult {
@@ -32,87 +32,57 @@ function emptyResult(): ScanResult {
  * In quick mode, unchanged files with key and BPM results are left alone.
  * The mtimes are fetched once per folder rather than per file.
  */
-function matchesBpmRange(stored: string | null | undefined, range: BpmRange): boolean {
-  return (stored ?? bpmRangeKey(DEFAULT_BPM_RANGE)) === bpmRangeKey(range)
-}
-
-async function buildSkipCheck(folderPath: string, range: BpmRange): Promise<ScanOptions['shouldSkip']> {
+async function buildSkipCheck(folderPath: string, _range: BpmRange): Promise<ScanOptions['shouldSkip']> {
   const existingSongs = await getSongModifiedTimesInTree(folderPath)
   const modifiedTimes = new Map(existingSongs.map(song => [song.filePath, song]))
 
   return (filePath, stats) => {
     const existing = modifiedTimes.get(filePath)
-    return !!existing?.musicalKeySource && !!existing.bpmSource &&
-      (existing.bpmSource !== 'analysis' || matchesBpmRange(existing.bpmAnalysisRange, range)) &&
-      existing.modifiedAt?.getTime() === stats.mtime.getTime()
+    return existing?.modifiedAt?.getTime() === stats.mtime.getTime()
   }
 }
 
-async function populateBpm(
+async function populateBpmFromTags(
   songData: SongCreateInput,
   existing: Pick<Song, 'modifiedAt' | 'bpm' | 'bpmSource' | 'bpmAnalysisRange'> | null,
-  range: BpmRange,
-  onAnalysisError: (error: Error) => void
+  clearAnalysis = false
 ) {
   if (typeof songData.bpm === 'number' && Number.isFinite(songData.bpm) && songData.bpm > 0) {
     songData.bpmSource = 'tag'
-  } else if (
-    existing?.bpmSource === 'analysis' &&
-    matchesBpmRange(existing.bpmAnalysisRange, range) &&
-    existing.modifiedAt && songData.modifiedAt &&
-    existing.modifiedAt.getTime() === songData.modifiedAt.getTime()
-  ) {
+  } else if (!clearAnalysis && existing?.bpmSource === 'analysis' && typeof existing.bpm === 'number') {
     songData.bpm = existing.bpm
     songData.bpmSource = 'analysis'
-    songData.bpmAnalysisRange = bpmRangeKey(range)
+    songData.bpmAnalysisRange = existing.bpmAnalysisRange
   } else {
     songData.bpm = null
-    try {
-      songData.bpm = await analyzeBpm(songData.filePath, range)
-      songData.bpmSource = 'analysis'
-      songData.bpmAnalysisRange = bpmRangeKey(range)
-    } catch (error) {
-      onAnalysisError(error instanceof Error ? error : new Error(String(error)))
-    }
+    songData.bpmSource = null
+    songData.bpmAnalysisRange = null
   }
 }
 
-async function populateMusicalKey(
+async function populateMusicalKeyFromTags(
   songData: SongCreateInput,
   existing: Pick<Song, 'modifiedAt' | 'musicalKey' | 'musicalKeySource'> | null,
-  onAnalysisError: (error: Error) => void
+  clearAnalysis = false
 ) {
   const taggedKey = readTaggedKey(songData.metadata ?? [])
   if (taggedKey) {
     songData.musicalKey = taggedKey
     songData.musicalKeySource = 'tag'
-  } else if (
-    existing?.musicalKeySource === 'analysis' &&
-    existing.modifiedAt &&
-    songData.modifiedAt &&
-    existing.modifiedAt.getTime() === songData.modifiedAt.getTime()
-  ) {
+  } else if (!clearAnalysis && existing?.musicalKeySource === 'analysis' && existing.musicalKey) {
     songData.musicalKey = existing.musicalKey
     songData.musicalKeySource = 'analysis'
   } else {
-    try {
-      songData.musicalKey = await analyzeMusicalKey(songData.filePath)
-      songData.musicalKeySource = 'analysis'
-    } catch (error) {
-      onAnalysisError(error instanceof Error ? error : new Error(String(error)))
-    }
+    songData.musicalKey = null
+    songData.musicalKeySource = null
   }
 }
 
 /** Persist one scanned file, reporting whether it was new or replaced. */
-async function saveScannedSong(
-  songData: SongCreateInput,
-  range: BpmRange,
-  onAnalysisError: (error: Error) => void
-): Promise<'added' | 'updated'> {
+async function saveScannedSong(songData: SongCreateInput, _range: BpmRange): Promise<'added' | 'updated'> {
   const existing = await findSongByFilePath(songData.filePath)
-  await populateMusicalKey(songData, existing, onAnalysisError)
-  await populateBpm(songData, existing, range, error => onAnalysisError(new Error(`BPM: ${error.message}`)))
+  await populateMusicalKeyFromTags(songData, existing)
+  await populateBpmFromTags(songData, existing)
   const { metadata, pictures, ...songFields } = songData
 
   if (existing) {
@@ -172,10 +142,7 @@ export async function scanFolderAndUpdateDatabase(
     }
 
     try {
-      const outcome = await saveScannedSong(toSongCreateInput(item.metadata), range, error => {
-        console.error(`Audio analysis failed for ${item.filePath}:`, error)
-        result.errors.push({ path: item.filePath, error: `Audio analysis failed: ${error.message}` })
-      })
+      const outcome = await saveScannedSong(toSongCreateInput(item.metadata), range)
       if (outcome === 'added') {
         result.addedFiles.push(item.filePath)
       } else {
@@ -222,7 +189,12 @@ export async function scanAllFoldersAndUpdateDatabase(
  * Re-read a single song's file and replace its database row.
  * @returns the updated song with its metadata and pictures
  */
-export async function rescanSongFileAndSaveIntoDb(songId: number) {
+export interface RescanSongOptions {
+  clearBpm?: boolean
+  clearMusicalKey?: boolean
+}
+
+export async function rescanSongFileAndSaveIntoDb(songId: number, options: RescanSongOptions = {}) {
   const existingSong = await findSongById(songId)
 
   if (!existingSong) {
@@ -230,12 +202,49 @@ export async function rescanSongFileAndSaveIntoDb(songId: number) {
   }
 
   const songData = toSongCreateInput(await readAudioMetadata(existingSong.filePath))
-  await populateMusicalKey(songData, existingSong, error => {
-    console.error(`Key analysis failed for ${existingSong.filePath}:`, error)
-  })
-  await populateBpm(songData, existingSong, await getBpmRange(), error => {
-    console.error(`BPM analysis failed for ${existingSong.filePath}:`, error)
-  })
+  await populateMusicalKeyFromTags(songData, existingSong, options.clearMusicalKey)
+  await populateBpmFromTags(songData, existingSong, options.clearBpm)
+  const { metadata, pictures, ...songFields } = songData
+  return replaceScannedSongById(songId, songFields, metadata, pictures)
+}
+
+/** Explicit, opt-in audio analysis for a single track. */
+export async function analyzeSongFileAndSaveIntoDb(songId: number) {
+  const existingSong = await findSongById(songId)
+  if (!existingSong) throw new Error('Song not found')
+
+  const songData = toSongCreateInput(await readAudioMetadata(existingSong.filePath))
+  const taggedKey = readTaggedKey(songData.metadata ?? [])
+  if (taggedKey) {
+    songData.musicalKey = taggedKey
+    songData.musicalKeySource = 'tag'
+  } else {
+    try {
+      songData.musicalKey = await analyzeMusicalKey(songData.filePath)
+      songData.musicalKeySource = songData.musicalKey ? 'analysis' : null
+    } catch (error) {
+      songData.musicalKey = existingSong.musicalKeySource === 'analysis' ? existingSong.musicalKey : null
+      songData.musicalKeySource = songData.musicalKey ? 'analysis' : null
+      console.error(`Key analysis failed for ${existingSong.filePath}:`, error)
+    }
+  }
+
+  if (typeof songData.bpm === 'number' && songData.bpm > 0) {
+    songData.bpmSource = 'tag'
+  } else {
+    const range = await getBpmRange()
+    try {
+      songData.bpm = await analyzeBpm(songData.filePath, range)
+      songData.bpmSource = songData.bpm ? 'analysis' : null
+      songData.bpmAnalysisRange = songData.bpm ? bpmRangeKey(range) : null
+    } catch (error) {
+      songData.bpm = existingSong.bpmSource === 'analysis' ? existingSong.bpm : null
+      songData.bpmSource = songData.bpm ? 'analysis' : null
+      songData.bpmAnalysisRange = existingSong.bpmAnalysisRange
+      console.error(`BPM analysis failed for ${existingSong.filePath}:`, error)
+    }
+  }
+
   const { metadata, pictures, ...songFields } = songData
   return replaceScannedSongById(songId, songFields, metadata, pictures)
 }

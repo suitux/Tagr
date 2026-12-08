@@ -49,7 +49,9 @@ export async function POST(request: Request) {
     if (files.length !== ids.length) {
       return NextResponse.json({ success: false, error: 'One or more songs were not found' }, { status: 404 })
     }
-    for (const file of files) await access(file.filePath, constants.R_OK)
+    for (let i = 0; i < files.length; i += 100) {
+      await Promise.all(files.slice(i, i + 100).map(file => access(file.filePath, constants.R_OK)))
+    }
 
     const archive = archiver('zip', { store: true, forceZip64: true })
     archive.on('warning', error => archive.destroy(error))

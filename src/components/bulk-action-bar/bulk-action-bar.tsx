@@ -1,27 +1,27 @@
 'use client'
 
+import { toast } from 'sonner'
 import { useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { toast } from 'sonner'
 import { BulkConfirmModal } from '@/components/bulk-confirm-modal/bulk-confirm-modal'
-import { SaveAnalysisDialog } from '@/components/save-analysis-dialog'
-import { useCanEditSong } from '@/features/songs/hooks/use-can-edit-song'
-import { BulkEditModal } from '@/components/bulk-edit-modal/bulk-edit-modal'
 import { isEmptyBulkPatch, type BulkPatch } from '@/components/bulk-edit-modal/build-patch'
+import { BulkEditModal } from '@/components/bulk-edit-modal/bulk-edit-modal'
 import {
   BulkMusicBrainzModal,
   type BulkMusicBrainzSubmission
 } from '@/components/bulk-musicbrainz-modal/bulk-musicbrainz-modal'
+import { SaveAnalysisDialog } from '@/components/save-analysis-dialog'
 import { SCAN_FILE_LIST_LIMIT } from '@/features/metadata/domain'
 import { useBulkFetchMusicBrainzCover } from '@/features/musicbrainz/hooks/use-bulk-fetch-musicbrainz-cover'
 import { useBulkApplyMusicBrainz } from '@/features/musicbrainz/hooks/use-bulk-musicbrainz'
 import { useSmartPlaylists } from '@/features/smart-playlists/hooks/use-smart-playlists'
 import { buildBulkTargetFromSelection } from '@/features/songs/bulk-target-helpers'
-import { useCanManageTrash, useCanPurgeTrash } from '@/features/trash/hooks/use-can-manage-trash'
-import { useTrashActions } from '@/features/trash/hooks/use-trash-actions'
 import { type Song } from '@/features/songs/domain'
 import { useBulkUpdateSongPicture } from '@/features/songs/hooks/use-bulk-update-song-picture'
 import { useBulkUpdateSongs } from '@/features/songs/hooks/use-bulk-update-songs'
+import { useCanEditSong } from '@/features/songs/hooks/use-can-edit-song'
+import { useCanManageTrash, useCanPurgeTrash } from '@/features/trash/hooks/use-can-manage-trash'
+import { useTrashActions } from '@/features/trash/hooks/use-trash-actions'
 import { useSelectedView } from '@/hooks/use-selected-view'
 import { useBulkSelectionStore, useSelectionCount, useSelectionState } from '@/stores/bulk-selection-store'
 import { type BulkSummaryKind, useHomeStore } from '@/stores/home-store'
@@ -143,9 +143,7 @@ export function BulkActionBar({ loadedSongs }: BulkActionBarProps) {
     setProgress({ completed: p.completed, total: p.total })
   }
 
-  type BulkResultItem =
-    | { songId: number; ok: true; song: Song }
-    | { songId: number; ok: false; error: string }
+  type BulkResultItem = { songId: number; ok: true; song: Song } | { songId: number; ok: false; error: string }
 
   const buildPath = (song: Song) => `${song.folderPath}/${song.fileName}`
 
@@ -287,8 +285,7 @@ export function BulkActionBar({ loadedSongs }: BulkActionBarProps) {
       <MusicBrainzSummary submission={pendingMusicBrainz} />
     ) : null
 
-  const confirmWarning =
-    confirmKind === 'cover' || confirmKind === 'set-cover' ? tBulk('cover.warning') : undefined
+  const confirmWarning = confirmKind === 'cover' || confirmKind === 'set-cover' ? tBulk('cover.warning') : undefined
 
   return (
     <>
@@ -310,11 +307,15 @@ export function BulkActionBar({ loadedSongs }: BulkActionBarProps) {
       />
 
       {saveAnalysisOpen && (
-        <SaveAnalysisDialog open={saveAnalysisOpen} onOpenChange={setSaveAnalysisOpen} target={buildBulkTargetFromSelection(selection)!} />
+        <SaveAnalysisDialog
+          open={saveAnalysisOpen}
+          onOpenChange={setSaveAnalysisOpen}
+          target={buildBulkTargetFromSelection(selection)!}
+        />
       )}
 
       {selectedView !== 'trash' && (
-        <form id='bulk-download-form' action='/api/songs/bulk/download' method='post' target='_blank'>
+        <form id='bulk-download-form' action='/api/songs/bulk/download' method='post'>
           <input type='hidden' name='target' value={JSON.stringify(buildBulkTargetFromSelection(selection))} />
         </form>
       )}

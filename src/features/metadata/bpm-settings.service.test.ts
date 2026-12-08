@@ -24,10 +24,10 @@ describe('shared BPM settings', () => {
     expect(await getBpmRange()).toEqual({ min: 120, max: 200 })
   })
 
-  it('rejects invalid stored settings instead of silently using a default', async () => {
+  it('falls back to the default for invalid stored settings', async () => {
     mocks.get.mockResolvedValue('{"min":200,"max":120}')
-    await expect(getBpmRange()).rejects.toThrow('Invalid stored BPM range')
+    await expect(getBpmRange()).resolves.toEqual({ min: 50, max: 210 })
     mocks.get.mockResolvedValue('not json')
-    await expect(getBpmRange()).rejects.toThrow()
+    await expect(getBpmRange()).resolves.toEqual({ min: 50, max: 210 })
   })
 })

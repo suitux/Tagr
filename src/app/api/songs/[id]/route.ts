@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server'
-import { requireRole } from '@/lib/api/auth-guard'
 import { recordChanges, recordCustomMetadataChanges } from '@/features/history/history.service'
 import { SongMetadataUpdate } from '@/features/metadata/domain'
 import { rescanSongFileAndSaveIntoDb } from '@/features/metadata/metadata-scan.service'
 import { writeMetadataToFile } from '@/features/metadata/metadata-write.service'
 import { SongWithMetadata } from '@/features/songs/domain'
 import { findSongWithMetadata, findSongWithMetadataIncludingTrashed } from '@/features/songs/songs.repository'
+import { requireRole } from '@/lib/api/auth-guard'
 
 interface RouteParams {
   params: Promise<{
@@ -116,7 +116,10 @@ export async function PATCH(request: Request, { params }: RouteParams): Promise<
     await writeMetadataToFile(song.filePath, { ...standardFields, customMetadata })
 
     // Re-scan the file to update all metadata in the database (Song, SongMetadata, SongPicture)
-    const updatedSong = await rescanSongFileAndSaveIntoDb(songId)
+    const updatedSong = await rescanSongFileAndSaveIntoDb(songId, {
+      clearBpm: standardFields.bpm === null,
+      clearMusicalKey: standardFields.musicalKey === null
+    })
 
     return NextResponse.json({
       success: true,

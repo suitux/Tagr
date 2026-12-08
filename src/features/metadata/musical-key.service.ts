@@ -1,8 +1,8 @@
+import type { TagKeyValue } from 'audiotagr/tags'
 import { spawn } from 'child_process'
 import { createRequire } from 'module'
 import path from 'path'
 import { Worker } from 'worker_threads'
-import type { TagKeyValue } from 'audiotagr/tags'
 import { DEFAULT_BPM_RANGE, fitBpmToRange, isBpmRange, type BpmRange } from './bpm-range'
 
 const SAMPLE_RATE = 11025
@@ -20,14 +20,35 @@ export function readTaggedKey(tags: TagKeyValue[]): string | null {
 
 function decodeAudio(filePath: string, sampleRate = SAMPLE_RATE): Promise<Float32Array<ArrayBuffer>> {
   return new Promise((resolve, reject) => {
-    const child = spawn('ffmpeg', [
-      '-v', 'error', '-nostdin', '-i', filePath, '-t', String(MAX_SECONDS),
-      '-vn', '-ac', '1', '-ar', String(sampleRate), '-f', 'f32le', 'pipe:1'
-    ], { stdio: ['ignore', 'pipe', 'pipe'] })
+    const child = spawn(
+      'ffmpeg',
+      [
+        '-v',
+        'error',
+        '-nostdin',
+        '-i',
+        filePath,
+        '-t',
+        String(MAX_SECONDS),
+        '-vn',
+        '-ac',
+        '1',
+        '-ar',
+        String(sampleRate),
+        '-f',
+        'f32le',
+        'pipe:1'
+      ],
+      { stdio: ['ignore', 'pipe', 'pipe'] }
+    )
     const chunks: Buffer[] = []
     let size = 0
     let stderr = ''
     let failure: Error | undefined
+    const timeout = setTimeout(() => {
+      failure = new Error('Audio decoder timed out')
+      child.kill()
+    }, 120_000)
     child.stdout.on('data', (chunk: Buffer) => {
       size += chunk.length
       if (size > sampleRate * MAX_SECONDS * 4 + 4096) {
@@ -37,9 +58,12 @@ function decodeAudio(filePath: string, sampleRate = SAMPLE_RATE): Promise<Float3
         chunks.push(chunk)
       }
     })
-    child.stderr.on('data', (chunk: Buffer) => { stderr = (stderr + chunk.toString()).slice(-4096) })
+    child.stderr.on('data', (chunk: Buffer) => {
+      stderr = (stderr + chunk.toString()).slice(-4096)
+    })
     child.on('error', reject)
     child.on('close', code => {
+      clearTimeout(timeout)
       if (failure) return reject(failure)
       if (code !== 0) return reject(new Error(`ffmpeg failed (${code}): ${stderr.trim()}`))
       const buffer = Buffer.concat(chunks)
@@ -80,7 +104,12 @@ interface AnalysisResult {
   error?: string
 }
 
-async function estimate(samples: Float32Array<ArrayBuffer>, kind: 'key' | 'bpm', sampleRate: number, range: BpmRange = DEFAULT_BPM_RANGE): Promise<AnalysisResult | null> {
+async function estimate(
+  samples: Float32Array<ArrayBuffer>,
+  kind: 'key' | 'bpm',
+  sampleRate: number,
+  range: BpmRange = DEFAULT_BPM_RANGE
+): Promise<AnalysisResult | null> {
   let energy = 0
   for (const sample of samples) energy += sample * sample
   if (samples.length < sampleRate * (kind === 'bpm' ? 10 : 2) || energy / samples.length < 1e-8) return null
@@ -100,12 +129,23 @@ async function estimate(samples: Float32Array<ArrayBuffer>, kind: 'key' | 'bpm',
       transferList: [samples.buffer]
     })
     let settled = false
+    const timeout = setTimeout(() => {
+      if (!settled) {
+        settled = true
+        worker.terminate()
+        reject(new Error('Audio analysis worker timed out'))
+      }
+    }, 120_000)
     worker.once('message', (result: AnalysisResult) => {
+      clearTimeout(timeout)
       settled = true
       if (result.error) return reject(new Error(result.error))
       resolve(result)
     })
-    worker.once('error', reject)
+    worker.once('error', error => {
+      clearTimeout(timeout)
+      reject(error)
+    })
     worker.once('exit', code => {
       if (!settled) reject(new Error(`Audio analysis worker exited without a result (${code})`))
     })
@@ -121,7 +161,10 @@ export async function estimateMusicalKey(samples: Float32Array<ArrayBuffer>): Pr
   return `${result.key} ${result.scale}`
 }
 
-export async function estimateBpm(samples: Float32Array<ArrayBuffer>, range: BpmRange = DEFAULT_BPM_RANGE): Promise<number | null> {
+export async function estimateBpm(
+  samples: Float32Array<ArrayBuffer>,
+  range: BpmRange = DEFAULT_BPM_RANGE
+): Promise<number | null> {
   if (!isBpmRange(range)) throw new Error('Invalid BPM range')
   const result = await estimate(samples, 'bpm', 44100, range)
   if (!result) return null
