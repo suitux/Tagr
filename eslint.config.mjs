@@ -1,6 +1,7 @@
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
+import reliability from "eslint-plugin-reliability";
 
 const eslintConfig = defineConfig([
   ...nextVitals,
@@ -29,6 +30,15 @@ const eslintConfig = defineConfig([
     files: ["src/features/**/*.repository.ts", "src/infrastructure/prisma/**"],
     rules: {
       "no-restricted-imports": "off",
+    },
+  },
+  // Server-side requests must carry a timeout so a stalled host cannot hold a request open.
+  // Client hooks call Tagr's own API routes and are left out.
+  {
+    files: ["src/app/api/**/*.ts", "src/features/**/*.service.ts", "src/features/**/*-api.ts"],
+    plugins: { reliability },
+    rules: {
+      "reliability/require-network-timeout": "error",
     },
   },
   // Override default ignores of eslint-config-next.
