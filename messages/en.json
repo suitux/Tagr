@@ -767,6 +767,7 @@
       "requests": "Requests",
       "data": "Data",
       "stalls": "Stalls",
+      "network": "Network",
       "prefetch": "Preloaded",
       "original": "Original"
     },

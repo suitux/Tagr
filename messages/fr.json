@@ -767,6 +767,7 @@
       "requests": "Requêtes",
       "data": "Données",
       "stalls": "Coupures",
+      "network": "Réseau",
       "prefetch": "Préchargé",
       "original": "Original"
     },

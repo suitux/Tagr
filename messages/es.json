@@ -767,6 +767,7 @@
       "requests": "Peticiones",
       "data": "Datos",
       "stalls": "Cortes",
+      "network": "Red",
       "prefetch": "Precargada",
       "original": "Original"
     },

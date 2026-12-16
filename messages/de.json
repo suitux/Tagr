@@ -767,6 +767,7 @@
       "requests": "Anfragen",
       "data": "Daten",
       "stalls": "Aussetzer",
+      "network": "Netzwerk",
       "prefetch": "Vorgeladen",
       "original": "Original"
     },

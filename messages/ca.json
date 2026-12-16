@@ -767,6 +767,7 @@
       "requests": "Peticions",
       "data": "Dades",
       "stalls": "Talls",
+      "network": "Xarxa",
       "prefetch": "Precarregada",
       "original": "Original"
     },
