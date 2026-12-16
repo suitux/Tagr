@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { usePlaybackDiagnosticsStore } from '@/features/player/playback-diagnostics'
-import { resolvePlaybackSource } from '@/features/player/playback-source'
+import { loadPlaybackSource, releasePlaybackSource } from '@/features/player/playback-source'
 import { clampVolume, loadVolume, saveVolume } from '@/features/player/volume'
 import { RESTART_SONG_THRESHOLD_S, Song, SongColumnFilters } from '@/features/songs/domain'
 import type { SongsSortParams } from '@/features/songs/hooks/use-songs-by-folder'
@@ -60,7 +60,7 @@ function startPlayback(song: Song) {
   const a = getAudio()
   if (!a) return
   a.pause()
-  a.src = resolvePlaybackSource(song)
+  loadPlaybackSource(a, song)
   safePlay(a)
 }
 
@@ -314,6 +314,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       a.pause()
       a.removeAttribute('src')
       a.load()
+      releasePlaybackSource()
     }
     set({ currentSong: null, isPlaying: false, isBuffering: false, hasStartedPlaying: false, currentTime: 0 })
   }

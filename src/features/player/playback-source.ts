@@ -1,13 +1,30 @@
 import type { Song } from '@/features/songs/domain'
 import { getSongAudioUrl } from '@/features/songs/song-file-helpers'
 import { wantsOpusStream } from '@/features/transcoding/streaming-quality'
+import type { AudioFormat } from './domain'
+import { cancelPrefetch, takePrefetched } from './next-song-prefetch'
 import { createPlayId, isPlaybackDiagnosticsEnabled, usePlaybackDiagnosticsStore } from './playback-diagnostics'
 
-/**
- * The URL the audio element should load to play `song`. Everything that decides where a song's bytes
- * come from goes through here, so the player store only ever assigns a `src`.
- */
-export function resolvePlaybackSource(song: Song): string {
+/** Object URL the audio element is playing from, when the song was preloaded. */
+let playingObjectUrl: string | null = null
+/** Falls back to the network if a preloaded song turns out not to play; removed on the next load. */
+let preloadedErrorHandler: { audio: HTMLAudioElement; listener: () => void } | null = null
+
+function recordPlay(
+  song: Song,
+  play: { playId: string; source: 'network' | 'prefetch'; requested: AudioFormat; bytes: number | null }
+) {
+  usePlaybackDiagnosticsStore.getState().beginPlay({
+    playId: play.playId,
+    songId: song.id,
+    title: song.title ?? song.fileName,
+    source: play.source,
+    requested: play.requested,
+    prefetchedBytes: play.bytes
+  })
+}
+
+function networkUrl(song: Song): string {
   const wantsOpus = wantsOpusStream(song)
   const diagnostics = isPlaybackDiagnosticsEnabled()
 
@@ -18,15 +35,64 @@ export function resolvePlaybackSource(song: Song): string {
   const playId = wantsOpus || diagnostics ? createPlayId() : null
 
   if (playId && diagnostics) {
-    usePlaybackDiagnosticsStore.getState().beginPlay({
-      playId,
-      songId: song.id,
-      title: song.title ?? song.fileName,
-      source: 'network',
-      requested: wantsOpus ? 'opus' : 'original',
-      prefetchedBytes: null
-    })
+    recordPlay(song, { playId, source: 'network', requested: wantsOpus ? 'opus' : 'original', bytes: null })
   }
 
   return getSongAudioUrl(song.id, { playId, format: wantsOpus ? 'opus' : null })
+}
+
+function clearPreloadedErrorHandler() {
+  if (!preloadedErrorHandler) return
+  preloadedErrorHandler.audio.removeEventListener('error', preloadedErrorHandler.listener)
+  preloadedErrorHandler = null
+}
+
+/** Frees the preloaded song the element was playing from, once the element no longer points at it. */
+export function releasePlaybackSource(): void {
+  clearPreloadedErrorHandler()
+  if (playingObjectUrl) URL.revokeObjectURL(playingObjectUrl)
+  playingObjectUrl = null
+}
+
+/**
+ * Points the audio element at `song`. Everything that decides where a song's bytes come from goes
+ * through here: the copy preloaded while the previous song played if there is one, otherwise the
+ * network, as Opus or as the file itself depending on this device's streaming setting.
+ */
+export function loadPlaybackSource(audio: HTMLAudioElement, song: Song): void {
+  const previousObjectUrl = playingObjectUrl
+  clearPreloadedErrorHandler()
+
+  const prefetched = takePrefetched(song.id)
+  // Whatever else was being preloaded was for a song that is not next any more
+  cancelPrefetch()
+
+  if (prefetched) {
+    playingObjectUrl = prefetched.url
+    audio.src = prefetched.url
+
+    if (isPlaybackDiagnosticsEnabled()) {
+      recordPlay(song, {
+        playId: createPlayId(),
+        source: 'prefetch',
+        requested: prefetched.format,
+        bytes: prefetched.bytes
+      })
+    }
+
+    const listener = () => {
+      preloadedErrorHandler = null
+      releasePlaybackSource()
+      audio.src = networkUrl(song)
+      void audio.play().catch(() => undefined)
+    }
+    preloadedErrorHandler = { audio, listener }
+    audio.addEventListener('error', listener, { once: true })
+  } else {
+    playingObjectUrl = null
+    audio.src = networkUrl(song)
+  }
+
+  // Only now that the element has let go of it
+  if (previousObjectUrl) URL.revokeObjectURL(previousObjectUrl)
 }

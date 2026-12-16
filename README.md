@@ -57,7 +57,7 @@ Tagr lets you browse, edit, and manage audio file tags from any browser — desk
 - **Built-in audio player** with interactive waveform visualization (WaveSurfer.js)
 - Play/pause, previous/next track navigation
 - Click-to-seek on the waveform
-- Auto-advance to next song
+- Auto-advance to next song, which is **preloaded** while the current one plays
 - Collapsible sidebar player with album art, title, and artist display
 - **Listen history** — every play is recorded once you have heard half the track (or four minutes), and the
   *Recently played* view in the sidebar lists it back. Play counts and last played dates are kept per song.
@@ -80,6 +80,7 @@ Tagr lets you browse, edit, and manage audio file tags from any browser — desk
 - Transcodes are **kept in a cache** next to the database (2 GB by default, `TRANSCODE_CACHE_MAX_MB`), so a song is
   only converted once. The first time a song is played it may still be sent as it is, while its lighter version is
   prepared for the next time
+- **The next song is preloaded** while the current one plays, so moving on to it does not wait for the network
 - Admins see how much the cache holds and can empty it from the same settings page. Nothing else ever deletes it,
   apart from the least recently played songs making room when the limit is reached
 - Downloads and shared links always get the original file
