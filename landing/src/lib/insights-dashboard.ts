@@ -242,7 +242,7 @@ export function initInsightsDashboard(root: HTMLElement): void {
     const first = history[0];
     const latest = history.at(-1);
     if (!latest || !first) {
-      for (const id of ['instances', 'songs', 'edits', 'docker']) setTile(id, '–');
+      for (const id of ['instances', 'songs', 'edits', 'docker', 'transcoding']) setTile(id, '–');
       return;
     }
 
@@ -267,6 +267,19 @@ export function initInsightsDashboard(root: HTMLElement): void {
 
     const { docker, bare } = summary.containerized;
     setTile('docker', docker + bare ? `${percent.format((docker / (docker + bare)) * 100)} %` : '–');
+
+    // A stat rather than a ninth line in the feature chart, whose palette stops at eight. Summaries
+    // from before transcoding existed have no such key, which is not the same as nobody using it.
+    const transcoding = summary.features.transcoding;
+    if (transcoding === undefined || !summary.instances) {
+      setTile('transcoding', '–');
+    } else {
+      setTile(
+        'transcoding',
+        `${percent.format((transcoding / summary.instances) * 100)} %`,
+        labels.installations.replace('{count}', integer.format(transcoding)),
+      );
+    }
   }
 
   function datasetsFor(spec: ChartSpec): ChartDataset<'line', number[]>[] {

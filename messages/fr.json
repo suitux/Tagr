@@ -568,7 +568,8 @@
       "detailPanel": "Panneau du morceau",
       "insights": "Insights",
       "language": "Langue",
-      "trash": "Corbeille"
+      "trash": "Corbeille",
+      "streaming": "Streaming"
     }
   },
   "detailPanelSettings": {
@@ -768,6 +769,42 @@
       "stalls": "Coupures",
       "prefetch": "Préchargé",
       "original": "Original"
+    },
+    "settings": {
+      "title": "Streaming",
+      "description": "Les morceaux sans perte ou à haut débit peuvent être envoyés en Opus à {bitrate} kbit/s, ce qui consomme plusieurs fois moins de données. Ce choix n’est enregistré que sur cet appareil.",
+      "qualityLabel": "Qualité du streaming",
+      "quality": {
+        "original": {
+          "label": "Originale",
+          "description": "Les morceaux sont envoyés tels qu’ils sont sur le disque."
+        },
+        "auto": {
+          "label": "Automatique",
+          "description": "Version allégée en données mobiles, originale en Wi-Fi."
+        },
+        "always": {
+          "label": "Toujours allégée",
+          "description": "Version allégée sur n’importe quel réseau."
+        }
+      },
+      "unavailable": {
+        "disabled": "Le transcodage est désactivé sur ce serveur (TRANSCODE_CACHE_MAX_MB=0) : les morceaux sont toujours envoyés tels quels.",
+        "ffmpegMissing": "Ce serveur n’a pas de ffmpeg compatible Opus : les morceaux sont toujours envoyés tels quels."
+      },
+      "unsupportedBrowser": "Ce navigateur ne peut pas lire l’Opus : les morceaux sont toujours envoyés tels quels.",
+      "autoUnsupported": "Ce navigateur ne distingue pas les données mobiles du Wi-Fi : ici, Automatique se comporte comme Originale. Choisissez « Toujours allégée » pour économiser des données.",
+      "firstPlayNote": "La première fois qu’un morceau est lu, il peut encore être envoyé tel quel, le temps que sa version allégée soit préparée pour la fois suivante.",
+      "cacheTitle": "Cache de transcodage",
+      "cacheSummary": "{count, plural, =0 {Aucun morceau} one {# morceau} other {# morceaux}} · {size} sur {max}",
+      "cacheHelp": "Les morceaux lus il y a le plus longtemps sont supprimés d’eux-mêmes lorsque la limite est atteinte. Changer la qualité du streaming ne supprime jamais rien.",
+      "clearCache": "Vider le cache",
+      "clearConfirmTitle": "Vider le cache de transcodage ?",
+      "clearConfirmDescription": "{count, plural, one {# morceau préparé sera supprimé} other {# morceaux préparés seront supprimés}} ({size}) du serveur. Vos fichiers de musique ne sont pas touchés, et les morceaux sont préparés à nouveau lorsqu’ils sont lus.",
+      "clearConfirmAction": "Vider le cache",
+      "clearedToast": "Cache de transcodage vidé",
+      "diagnosticsLabel": "Afficher le diagnostic de lecture sur cet appareil",
+      "diagnosticsHelp": "Un petit panneau indiquant le temps de démarrage de chaque morceau et les données utilisées."
     }
   }
 }

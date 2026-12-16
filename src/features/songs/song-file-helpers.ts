@@ -96,10 +96,16 @@ export function getSongPictureUrl(songId: number, cacheBust?: string | Date | nu
 export interface SongAudioUrlOptions {
   /** Ties the requests of one play together on the server; see `features/player/playback-sessions.ts`. */
   playId?: string | null
+  /** Asks for the Opus transcode instead of the file itself; the server may still send the original. */
+  format?: 'opus' | null
+  /** Waits for a transcode that is not made yet instead of getting the original meanwhile. */
+  wait?: boolean
 }
 
-export function getSongAudioUrl(songId: number, { playId }: SongAudioUrlOptions = {}): string {
+export function getSongAudioUrl(songId: number, { playId, format, wait }: SongAudioUrlOptions = {}): string {
   const params = new URLSearchParams()
+  if (format) params.set('format', format)
+  if (wait) params.set('wait', '1')
   if (playId) params.set('play', playId)
 
   const query = params.toString()
