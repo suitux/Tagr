@@ -3,12 +3,13 @@
 import { useEffect } from 'react'
 import { usePathname } from 'next/navigation'
 import { BulkSummaryModal } from '@/components/bulk-summary-modal'
+import { InsightsNoticeDialog } from '@/components/insights-notice-dialog'
 import { ResponsiveLayout } from '@/components/layout/responsive-layout'
 import { DetailPanel } from '@/components/panels/detail-panel/detail-panel'
 import { FolderList } from '@/components/panels/folder-list/folder-list'
-import { InsightsNoticeDialog } from '@/components/insights-notice-dialog'
 import { ScanSummaryModal } from '@/components/scan-summary-modal'
 import { StarPromptDialog } from '@/components/star-prompt-dialog'
+import { PlaybackDiagnostics } from '@/features/player/components/playback-diagnostics'
 import { UploadManager } from '@/features/uploads/components/upload-manager'
 import { useLibraryNavigation } from '@/hooks/use-library-navigation'
 import { useSelectedFolder } from '@/hooks/use-selected-folder'
@@ -45,6 +46,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <StarPromptDialog />
       <InsightsNoticeDialog />
       <UploadManager />
+      <PlaybackDiagnostics />
       <ResponsiveLayout
         sidebar={
           <FolderList

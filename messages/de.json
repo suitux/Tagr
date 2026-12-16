@@ -748,5 +748,26 @@
       "expired": "Der Download ist abgelaufen, starte ihn erneut",
       "unknown": "Der Download konnte nicht vorbereitet werden"
     }
+  },
+  "streaming": {
+    "diagnostics": {
+      "title": "Wiedergabediagnose",
+      "copy": "Als JSON kopieren",
+      "copied": "Diagnose kopiert",
+      "copyFailed": "Kopieren in die Zwischenablage fehlgeschlagen",
+      "clear": "Leeren",
+      "expand": "Ausklappen",
+      "collapse": "Einklappen",
+      "close": "Diagnose ausschalten",
+      "empty": "Spiele einen Song ab, um zu sehen, wie lange der Start dauert.",
+      "song": "Song",
+      "source": "Quelle",
+      "start": "Start",
+      "requests": "Anfragen",
+      "data": "Daten",
+      "stalls": "Aussetzer",
+      "prefetch": "Vorgeladen",
+      "original": "Original"
+    }
   }
 }

@@ -748,5 +748,26 @@
       "expired": "Le téléchargement a expiré, relancez-le",
       "unknown": "Impossible de préparer le téléchargement"
     }
+  },
+  "streaming": {
+    "diagnostics": {
+      "title": "Diagnostic de lecture",
+      "copy": "Copier en JSON",
+      "copied": "Diagnostic copié",
+      "copyFailed": "Impossible de copier dans le presse-papiers",
+      "clear": "Vider",
+      "expand": "Développer",
+      "collapse": "Réduire",
+      "close": "Désactiver le diagnostic",
+      "empty": "Lancez un morceau pour voir combien de temps il met à démarrer.",
+      "song": "Morceau",
+      "source": "Source",
+      "start": "Démarrage",
+      "requests": "Requêtes",
+      "data": "Données",
+      "stalls": "Coupures",
+      "prefetch": "Préchargé",
+      "original": "Original"
+    }
   }
 }

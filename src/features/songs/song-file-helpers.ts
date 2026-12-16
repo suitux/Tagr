@@ -93,6 +93,15 @@ export function getSongPictureUrl(songId: number, cacheBust?: string | Date | nu
   return `${base}?t=${t}`
 }
 
-export function getSongAudioUrl(songId: number): string {
-  return `/api/songs/${songId}/audio`
+export interface SongAudioUrlOptions {
+  /** Ties the requests of one play together on the server; see `features/player/playback-sessions.ts`. */
+  playId?: string | null
+}
+
+export function getSongAudioUrl(songId: number, { playId }: SongAudioUrlOptions = {}): string {
+  const params = new URLSearchParams()
+  if (playId) params.set('play', playId)
+
+  const query = params.toString()
+  return `/api/songs/${songId}/audio${query ? `?${query}` : ''}`
 }

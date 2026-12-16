@@ -748,5 +748,26 @@
       "expired": "La descarga ha caducado, vuelve a iniciarla",
       "unknown": "No se pudo preparar la descarga"
     }
+  },
+  "streaming": {
+    "diagnostics": {
+      "title": "Diagnóstico de reproducción",
+      "copy": "Copiar como JSON",
+      "copied": "Diagnóstico copiado",
+      "copyFailed": "No se pudo copiar al portapapeles",
+      "clear": "Vaciar",
+      "expand": "Expandir",
+      "collapse": "Contraer",
+      "close": "Desactivar el diagnóstico",
+      "empty": "Reproduce una canción para ver cuánto tarda en empezar.",
+      "song": "Canción",
+      "source": "Origen",
+      "start": "Inicio",
+      "requests": "Peticiones",
+      "data": "Datos",
+      "stalls": "Cortes",
+      "prefetch": "Precargada",
+      "original": "Original"
+    }
   }
 }

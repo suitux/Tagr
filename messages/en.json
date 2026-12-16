@@ -748,5 +748,26 @@
       "expired": "The download has expired, start it again",
       "unknown": "Couldn't prepare the download"
     }
+  },
+  "streaming": {
+    "diagnostics": {
+      "title": "Playback diagnostics",
+      "copy": "Copy as JSON",
+      "copied": "Diagnostics copied",
+      "copyFailed": "Could not copy to the clipboard",
+      "clear": "Clear",
+      "expand": "Expand",
+      "collapse": "Collapse",
+      "close": "Turn off diagnostics",
+      "empty": "Play a song to see how long it takes to start.",
+      "song": "Song",
+      "source": "Source",
+      "start": "Start",
+      "requests": "Requests",
+      "data": "Data",
+      "stalls": "Stalls",
+      "prefetch": "Preloaded",
+      "original": "Original"
+    }
   }
 }

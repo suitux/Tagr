@@ -1,8 +1,9 @@
 import { create } from 'zustand'
+import { usePlaybackDiagnosticsStore } from '@/features/player/playback-diagnostics'
+import { resolvePlaybackSource } from '@/features/player/playback-source'
 import { clampVolume, loadVolume, saveVolume } from '@/features/player/volume'
 import { RESTART_SONG_THRESHOLD_S, Song, SongColumnFilters } from '@/features/songs/domain'
 import type { SongsSortParams } from '@/features/songs/hooks/use-songs-by-folder'
-import { getSongAudioUrl } from '@/features/songs/song-file-helpers'
 
 let audio: HTMLAudioElement | null = null
 
@@ -19,7 +20,9 @@ const listeners = {
   timeupdate: () => {
     if (audio) usePlayerStore.setState({ currentTime: audio.currentTime })
   },
+  playing: () => usePlaybackDiagnosticsStore.getState().markPlaying(),
   waiting: () => {
+    usePlaybackDiagnosticsStore.getState().markWaiting()
     bufferingTimeout = setTimeout(() => {
       usePlayerStore.setState({ isBuffering: true })
     }, 150)
@@ -51,6 +54,14 @@ export function getAudio(): HTMLAudioElement | null {
     }
   }
   return audio
+}
+
+function startPlayback(song: Song) {
+  const a = getAudio()
+  if (!a) return
+  a.pause()
+  a.src = resolvePlaybackSource(song)
+  safePlay(a)
 }
 
 function safePlay(a: HTMLAudioElement) {
@@ -155,12 +166,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
         ...historyUpdate
       }
     })
-    const a = getAudio()
-    if (a) {
-      a.pause()
-      a.src = getSongAudioUrl(song.id)
-      safePlay(a)
-    }
+    startPlayback(song)
   },
 
   play: (song, { folder, smartPlaylistId, search, sorting, columnFilters }) => {
@@ -178,12 +184,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       _shuffleHistory: [song],
       _shuffleHistoryIndex: 0
     }))
-    const a = getAudio()
-    if (a) {
-      a.pause()
-      a.src = getSongAudioUrl(song.id)
-      safePlay(a)
-    }
+    startPlayback(song)
   },
 
   togglePlayPause: () => {
