@@ -469,6 +469,7 @@ export const en = {
     empty: 'No data yet. Statistics appear here as soon as the first reports arrive.',
     updated: 'Updated {date}',
     vsStart: '{delta} since {date}',
+    installations: '{count} installations',
     showTable: 'Show data as a table',
     other: 'Other',
     date: 'Date',
@@ -478,6 +479,7 @@ export const en = {
       songs: 'Songs managed',
       edits: 'Tag edits, last 7 days',
       docker: 'Running in Docker',
+      transcoding: 'Streaming transcoded audio',
     },
     charts: {
       instances: { title: 'Active installations', caption: 'Instances that reported on each day. The last point is live: every instance seen in the past 24 hours.' },
@@ -612,6 +614,12 @@ export const en = {
             example: '1024',
           },
           {
+            name: 'TRANSCODE_CACHE_MAX_MB',
+            required: 'No',
+            desc: 'Disk space, in megabytes, for the lighter Opus versions of songs made for streaming on mobile data. Defaults to 2048. 0 turns transcoding off.',
+            example: '4096',
+          },
+          {
             name: 'TAGR_INSIGHTS',
             required: 'No',
             desc: 'Set to false to turn off Insights, the anonymous daily usage report, for good. It overrides the Settings toggle, and the admin is never asked about it.',
@@ -630,6 +638,12 @@ export const en = {
         p1: 'A scan walks the configured folders, reads the tags out of every audio file with music-metadata, and upserts one row per track into SQLite. Nothing is copied, nothing is moved, and no audio is re-encoded. The database is an index of your files, not a replacement for them.',
         p2: 'Rescanning is safe to repeat. New files are added, files that disappeared from disk are dropped from the index, and existing rows are updated in place, so your change history survives. When a scan finishes, a summary dialog reports how many files were added, updated and removed.',
         p3: 'Scan from the folder tree context menu to reindex a single folder rather than the whole library.',
+      },
+      streaming: {
+        title: 'Streaming on mobile data',
+        p1: 'By default the player gets every song exactly as it is on disk. On a phone that means a 40 MB FLAC per track, so each device can ask for a lighter version instead: open Settings, then Streaming, and choose Automatic (lighter on mobile data, original on Wi-Fi) or Always lighter. The choice is saved in that browser only, so a desktop keeps the original while a phone saves data. Automatic depends on the browser telling mobile data from Wi-Fi, which today only Chrome on Android does. Elsewhere, pick Always lighter.',
+        p2: 'The lighter version is Opus at 128 kbps, made on the server with ffmpeg, which the Docker image includes. Only lossless files and lossy ones above 256 kbps are converted. An ordinary MP3 is sent as it is, because converting it again would cost quality and save nothing. Your files are never modified, and downloads and shared links always get the original.',
+        p3: 'Each transcode is kept in /data/transcodes, next to the database, so a song is converted once. The first time a song is played it may still be sent as it is while its lighter version is prepared for the next time. The cache holds 2 GB unless TRANSCODE_CACHE_MAX_MB says otherwise, and the songs played longest ago make room when it fills up. An admin can see its size and empty it from the same settings page. Set TRANSCODE_CACHE_MAX_MB to 0 to turn transcoding off for the whole server.',
       },
       updating: {
         title: 'Updating',

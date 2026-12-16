@@ -42,6 +42,8 @@ export interface InsightsData {
     sharedLinks: number
     /** Enabled scrobbling accounts per provider */
     scrobbleAccounts: Record<string, number>
+    /** A device was served a transcoded stream in the last 7 days */
+    transcoding: boolean
   }
 }
 

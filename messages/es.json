@@ -568,7 +568,8 @@
       "detailPanel": "Panel de canción",
       "insights": "Insights",
       "language": "Idioma",
-      "trash": "Papelera"
+      "trash": "Papelera",
+      "streaming": "Streaming"
     }
   },
   "detailPanelSettings": {
@@ -747,6 +748,64 @@
       "tooMany": "Demasiadas canciones para descargar de una vez (límite: {limit})",
       "expired": "La descarga ha caducado, vuelve a iniciarla",
       "unknown": "No se pudo preparar la descarga"
+    }
+  },
+  "streaming": {
+    "diagnostics": {
+      "title": "Diagnóstico de reproducción",
+      "copy": "Copiar como JSON",
+      "copied": "Diagnóstico copiado",
+      "copyFailed": "No se pudo copiar al portapapeles",
+      "clear": "Vaciar",
+      "expand": "Expandir",
+      "collapse": "Contraer",
+      "close": "Desactivar el diagnóstico",
+      "empty": "Reproduce una canción para ver cuánto tarda en empezar.",
+      "song": "Canción",
+      "source": "Origen",
+      "start": "Inicio",
+      "requests": "Peticiones",
+      "data": "Datos",
+      "stalls": "Cortes",
+      "network": "Red",
+      "prefetch": "Precargada",
+      "original": "Original"
+    },
+    "settings": {
+      "title": "Streaming",
+      "description": "Las canciones sin pérdida o con mucho bitrate se pueden enviar en Opus a {bitrate} kbps, que ocupa varias veces menos datos. Esta elección se guarda solo en este dispositivo.",
+      "qualityLabel": "Calidad de streaming",
+      "quality": {
+        "original": {
+          "label": "Original",
+          "description": "Las canciones se envían tal como están en el disco."
+        },
+        "auto": {
+          "label": "Automática",
+          "description": "Versión ligera con datos móviles, original con wifi."
+        },
+        "always": {
+          "label": "Siempre ligera",
+          "description": "Versión ligera en cualquier red."
+        }
+      },
+      "unavailable": {
+        "disabled": "La transcodificación está desactivada en este servidor (TRANSCODE_CACHE_MAX_MB=0), así que las canciones se envían siempre tal como están.",
+        "ffmpegMissing": "Este servidor no tiene ffmpeg con soporte para Opus, así que las canciones se envían siempre tal como están."
+      },
+      "unsupportedBrowser": "Este navegador no puede reproducir Opus, así que las canciones se envían siempre tal como están.",
+      "autoUnsupported": "Este navegador no distingue los datos móviles del wifi, así que aquí Automática funciona como Original. Elige «Siempre ligera» para ahorrar datos.",
+      "firstPlayNote": "La primera vez que suena una canción puede que aún se envíe tal como está, mientras se prepara su versión ligera para la próxima vez.",
+      "cacheTitle": "Caché de transcodificación",
+      "cacheSummary": "{count, plural, =0 {Ninguna canción} one {# canción} other {# canciones}} · {size} de {max}",
+      "cacheHelp": "Las canciones que hace más tiempo que no suenan se eliminan solas al llegar al límite. Cambiar la calidad de streaming nunca borra nada.",
+      "clearCache": "Vaciar caché",
+      "clearConfirmTitle": "¿Vaciar la caché de transcodificación?",
+      "clearConfirmDescription": "Se {count, plural, one {eliminará # canción preparada} other {eliminarán # canciones preparadas}} ({size}) del servidor. Tus archivos de música no se tocan, y las canciones se vuelven a preparar cuando suenan.",
+      "clearConfirmAction": "Vaciar caché",
+      "clearedToast": "Caché de transcodificación vaciada",
+      "diagnosticsLabel": "Mostrar el diagnóstico de reproducción en este dispositivo",
+      "diagnosticsHelp": "Un pequeño panel con lo que tarda en empezar cada canción y los datos que ha usado."
     }
   }
 }

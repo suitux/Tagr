@@ -14,6 +14,8 @@ services:
       - AUTH_USER=admin
       - AUTH_PASSWORD=change-me
       - AUTH_URL=https://your-domain.com
+      # Disk for the lighter Opus versions made for streaming on mobile data (MB). 0 turns transcoding off.
+      # - TRANSCODE_CACHE_MAX_MB=2048
       # Single sign-on behind a forward-auth proxy (Authelia, Authentik, oauth2-proxy...). See the README.
       # - AUTH_PROXY_HEADER=Remote-User
       # - AUTH_PROXY_ALLOWED_IPS=172.18.0.0/16

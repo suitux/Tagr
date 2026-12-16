@@ -1,6 +1,7 @@
 'use client'
 
 import {
+  AudioLinesIcon,
   ChartNoAxesColumnIcon,
   LanguagesIcon,
   ListMusicIcon,
@@ -26,6 +27,7 @@ import { InsightsSettings } from './components/insights-settings'
 import { LanguageSettings } from './components/language-settings'
 import { ListenBrainzSettings } from './components/listenbrainz-settings'
 import { SongListSettings } from './components/song-list-settings'
+import { StreamingSettings } from './components/streaming-settings'
 import { TrashSettings } from './components/trash-settings'
 import { UsersSettings } from './components/users-settings/users-settings'
 
@@ -54,6 +56,7 @@ const SETTINGS_SECTIONS = [
     minimumRole: 'listener',
     Content: DetailPanelSettings
   },
+  { id: 'streaming', labelKey: 'streaming', icon: AudioLinesIcon, minimumRole: 'listener', Content: StreamingSettings },
   { id: 'language', labelKey: 'language', icon: LanguagesIcon, minimumRole: 'listener', Content: LanguageSettings },
   { id: 'trash', labelKey: 'trash', icon: Trash2Icon, minimumRole: 'admin', Content: TrashSettings },
   { id: 'insights', labelKey: 'insights', icon: ChartNoAxesColumnIcon, minimumRole: 'admin', Content: InsightsSettings }

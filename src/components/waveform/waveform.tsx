@@ -6,7 +6,7 @@ import { Slider } from '@/components/ui/slider'
 import { useSongPeaks } from '@/features/songs/hooks/use-song-peaks'
 import { formatTimeSeconds } from '@/lib/formatters'
 import { cn } from '@/lib/utils'
-import { getAudio } from '@/stores/player-store'
+import { getAudio, usePlayerStore } from '@/stores/player-store'
 
 interface WaveformBaseProps {
   currentTime: number
@@ -40,7 +40,13 @@ export function Waveform(props: WaveformProps) {
   const url = 'url' in props ? props.url : undefined
   const audioRef = 'audioRef' in props ? props.audioRef : undefined
 
-  const { data: peaks } = useSongPeaks(songId)
+  // The first peaks of a song cost the server a full ffmpeg decode of the file. For the song that is
+  // about to play, that waits until the audio has enough to start, so the two don't compete for the
+  // disk and the connection right when the listener is waiting for sound.
+  const isAwaitingPlayback = usePlayerStore(
+    s => songId !== undefined && s.currentSong?.id === songId && !s.hasStartedPlaying
+  )
+  const { data: peaks } = useSongPeaks(songId, { enabled: !isAwaitingPlayback })
 
   // Create WaveSurfer — either from peaks or from url
   useEffect(() => {

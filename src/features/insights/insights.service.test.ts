@@ -116,8 +116,25 @@ describe('insights.service', () => {
         library: { songs: 15, musicFolders: 2, fileExtensions: { flac: 10, mp3: 5 } },
         users: { total: 2, listeners7d: 2 },
         usage7d: { metadataEdits: 7, editedSongs: 3, listens: 20, deletedSongs: 4, uploadedSongs: 6 },
-        features: { smartPlaylists: 2, savedFilters: 0, sharedLinks: 1, scrobbleAccounts: { listenbrainz: 1 } }
+        features: {
+          smartPlaylists: 2,
+          savedFilters: 0,
+          sharedLinks: 1,
+          scrobbleAccounts: { listenbrainz: 1 },
+          transcoding: false
+        }
       })
+    })
+
+    it('reports transcoding while a transcode was served in the last 7 days', async () => {
+      const lastUsedAt = (daysAgo: number) => new Date(Date.now() - daysAgo * 24 * 60 * 60 * 1000).toISOString()
+      const withLastUsed = (value: string) => (key: string) => (key === 'transcodingLastUsedAt' ? value : 'id')
+
+      mockGetAppProperty.mockImplementation(async (key: string) => withLastUsed(lastUsedAt(2))(key))
+      expect((await collectInsights()).features.transcoding).toBe(true)
+
+      mockGetAppProperty.mockImplementation(async (key: string) => withLastUsed(lastUsedAt(8))(key))
+      expect((await collectInsights()).features.transcoding).toBe(false)
     })
   })
 

@@ -14,11 +14,12 @@ async function fetchPeaks(songId: number): Promise<PeaksResponse['peaks']> {
   return response.data.peaks
 }
 
-export function useSongPeaks(songId: number | undefined) {
+/** `enabled: false` holds the request back; peaks already in the cache are returned regardless. */
+export function useSongPeaks(songId: number | undefined, { enabled = true }: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: ['song-peaks', songId],
     queryFn: () => fetchPeaks(songId!),
-    enabled: songId !== undefined,
+    enabled: enabled && songId !== undefined,
     retry: 1,
     staleTime: Infinity,
     gcTime: 1000 * 60 * 30

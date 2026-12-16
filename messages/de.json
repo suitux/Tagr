@@ -568,7 +568,8 @@
       "detailPanel": "Song-Panel",
       "insights": "Insights",
       "language": "Sprache",
-      "trash": "Papierkorb"
+      "trash": "Papierkorb",
+      "streaming": "Streaming"
     }
   },
   "detailPanelSettings": {
@@ -747,6 +748,64 @@
       "tooMany": "Zu viele Songs für einen Download (Limit: {limit})",
       "expired": "Der Download ist abgelaufen, starte ihn erneut",
       "unknown": "Der Download konnte nicht vorbereitet werden"
+    }
+  },
+  "streaming": {
+    "diagnostics": {
+      "title": "Wiedergabediagnose",
+      "copy": "Als JSON kopieren",
+      "copied": "Diagnose kopiert",
+      "copyFailed": "Kopieren in die Zwischenablage fehlgeschlagen",
+      "clear": "Leeren",
+      "expand": "Ausklappen",
+      "collapse": "Einklappen",
+      "close": "Diagnose ausschalten",
+      "empty": "Spiele einen Song ab, um zu sehen, wie lange der Start dauert.",
+      "song": "Song",
+      "source": "Quelle",
+      "start": "Start",
+      "requests": "Anfragen",
+      "data": "Daten",
+      "stalls": "Aussetzer",
+      "network": "Netzwerk",
+      "prefetch": "Vorgeladen",
+      "original": "Original"
+    },
+    "settings": {
+      "title": "Streaming",
+      "description": "Verlustfreie Songs und Songs mit hoher Bitrate können stattdessen als Opus mit {bitrate} kbit/s gesendet werden, was ein Mehrfaches an Daten spart. Diese Auswahl wird nur auf diesem Gerät gespeichert.",
+      "qualityLabel": "Streaming-Qualität",
+      "quality": {
+        "original": {
+          "label": "Original",
+          "description": "Songs werden genau so gesendet, wie sie auf der Festplatte liegen."
+        },
+        "auto": {
+          "label": "Automatisch",
+          "description": "Leichtere Version bei mobilen Daten, Original im WLAN."
+        },
+        "always": {
+          "label": "Immer leichter",
+          "description": "Leichtere Version in jedem Netz."
+        }
+      },
+      "unavailable": {
+        "disabled": "Die Transkodierung ist auf diesem Server abgeschaltet (TRANSCODE_CACHE_MAX_MB=0), Songs werden daher immer unverändert gesendet.",
+        "ffmpegMissing": "Dieser Server hat kein ffmpeg mit Opus-Unterstützung, Songs werden daher immer unverändert gesendet."
+      },
+      "unsupportedBrowser": "Dieser Browser kann Opus nicht abspielen, Songs werden daher immer unverändert gesendet.",
+      "autoUnsupported": "Dieser Browser kann mobile Daten nicht von WLAN unterscheiden, daher verhält sich Automatisch hier wie Original. Wähle „Immer leichter“, um Daten zu sparen.",
+      "firstPlayNote": "Beim ersten Abspielen wird ein Song möglicherweise noch unverändert gesendet, während seine leichtere Version für das nächste Mal vorbereitet wird.",
+      "cacheTitle": "Transkodierungs-Cache",
+      "cacheSummary": "{count, plural, =0 {Keine Songs} one {# Song} other {# Songs}} · {size} von {max}",
+      "cacheHelp": "Die am längsten nicht gespielten Songs werden von selbst entfernt, sobald das Limit erreicht ist. Das Ändern der Streaming-Qualität löscht nie etwas.",
+      "clearCache": "Cache leeren",
+      "clearConfirmTitle": "Transkodierungs-Cache leeren?",
+      "clearConfirmDescription": "{count, plural, one {# vorbereiteter Song wird} other {# vorbereitete Songs werden}} ({size}) vom Server gelöscht. Deine Musikdateien bleiben unberührt, und Songs werden beim Abspielen erneut vorbereitet.",
+      "clearConfirmAction": "Cache leeren",
+      "clearedToast": "Transkodierungs-Cache geleert",
+      "diagnosticsLabel": "Wiedergabediagnose auf diesem Gerät anzeigen",
+      "diagnosticsHelp": "Ein kleines Panel, das zeigt, wie lange jeder Song zum Starten braucht und wie viele Daten er verbraucht hat."
     }
   }
 }
