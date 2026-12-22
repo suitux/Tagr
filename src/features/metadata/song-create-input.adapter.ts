@@ -19,8 +19,6 @@ export function toSongCreateInput(metadata: AudioFileMetadata): SongCreateInput 
     startTime: null,
     stopTime: null,
 
-    dateAdded: new Date(),
-
     metadata: customTags.length > 0 ? customTags : undefined,
     pictures: pictures.length > 0 ? pictures : undefined
   }

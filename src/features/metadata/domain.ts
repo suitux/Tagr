@@ -88,8 +88,6 @@ export interface SongCreateInput {
   stopTime: number | null
   gapless: boolean
 
-  dateAdded: Date | null
-
   duration: number | null
   bitrate: number | null
   sampleRate: number | null

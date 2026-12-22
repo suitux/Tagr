@@ -23,7 +23,7 @@ vi.mock('audiotagr', () => ({
 
 vi.mock('@/features/songs/songs.repository', () => repo)
 
-import { scanFolderAndUpdateDatabase } from './metadata-scan.service'
+import { rescanSongFileAndSaveIntoDb, scanFolderAndUpdateDatabase } from './metadata-scan.service'
 
 function metadata(filePath: string): AudioFileMetadata {
   return {
@@ -92,6 +92,24 @@ describe('persistence', () => {
       expect.anything(),
       undefined
     )
+  })
+
+  it('leaves the date added alone when a song already exists', async () => {
+    repo.findSongByFilePath.mockResolvedValue({ id: 7 })
+    yields(song('/music/a.mp3'))
+
+    await scanFolderAndUpdateDatabase('/music')
+
+    expect(repo.replaceScannedSongByFilePath.mock.calls[0][2]).not.toHaveProperty('dateAdded')
+  })
+
+  it('leaves the date added alone when a single song is re-read', async () => {
+    repo.findSongById.mockResolvedValue({ id: 7, filePath: '/music/a.mp3' })
+    mockReadAudioMetadata.mockResolvedValue(metadata('/music/a.mp3'))
+
+    await rescanSongFileAndSaveIntoDb(7)
+
+    expect(repo.replaceScannedSongById.mock.calls[0][1]).not.toHaveProperty('dateAdded')
   })
 
   it('records database failures as scan errors without aborting', async () => {
