@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 const { prismaMock } = vi.hoisted(() => ({
   prismaMock: {
-    song: { update: vi.fn() },
+    song: { create: vi.fn(), update: vi.fn() },
     songMetadata: { deleteMany: vi.fn() },
     songPicture: { deleteMany: vi.fn() }
   }
@@ -10,7 +10,7 @@ const { prismaMock } = vi.hoisted(() => ({
 
 vi.mock('@/infrastructure/prisma/dbClient', () => ({ prisma: prismaMock }))
 
-const { replaceScannedSongById } = await import('./songs.repository')
+const { createScannedSong, replaceScannedSongById } = await import('./songs.repository')
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -32,5 +32,13 @@ describe('replaceScannedSongById', () => {
 
     expect(prismaMock.songMetadata.deleteMany).toHaveBeenCalledWith({ where: { songId: 7 } })
     expect(prismaMock.songPicture.deleteMany).toHaveBeenCalledWith({ where: { songId: 7 } })
+  })
+})
+
+describe('createScannedSong', () => {
+  it('stamps the date the song was added', async () => {
+    await createScannedSong({ fileName: 'a.mp3' } as never)
+
+    expect(prismaMock.song.create.mock.calls[0][0].data.dateAdded).toBeInstanceOf(Date)
   })
 })

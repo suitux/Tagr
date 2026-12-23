@@ -141,7 +141,7 @@ export async function createScannedSong(
   pictures?: PictureInput[]
 ): Promise<void> {
   await prisma.song.create({
-    data: { ...songFields, ...nestedRelations(metadata, pictures) }
+    data: { ...songFields, dateAdded: new Date(), ...nestedRelations(metadata, pictures) }
   })
 }
 
