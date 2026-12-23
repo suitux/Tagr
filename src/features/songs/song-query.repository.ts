@@ -87,11 +87,11 @@ async function sortIdsByMetadataValue(
     LEFT JOIN song_metadata sm ON sm.song_id = s.id AND sm.key LIKE ?
     WHERE s.id IN (${placeholders})
     GROUP BY s.id
-    ORDER BY GROUP_CONCAT(sm.value, ${FIELD_MULTI_VALUE_SEPARATOR}) ${direction}
+    ORDER BY GROUP_CONCAT(sm.value, ?) ${direction}
     ${hasLimit ? 'LIMIT ? OFFSET ?' : ''}
   `
 
-  const params = [`%:${escapedKey}`, ...ids, ...(hasLimit ? [limit, offset] : [])]
+  const params = [`%:${escapedKey}`, ...ids, FIELD_MULTI_VALUE_SEPARATOR, ...(hasLimit ? [limit, offset] : [])]
   const rows = await prisma.$queryRawUnsafe<{ id: number }[]>(query, ...params)
   return rows.map(r => r.id)
 }
