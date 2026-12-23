@@ -286,7 +286,10 @@
     "submitting": "Connexion...",
     "invalidCredentials": "Nom d’utilisateur ou mot de passe incorrect",
     "genericError": "Une erreur s’est produite. Veuillez réessayer.",
-    "proxyUserUnknown": "Votre utilisateur d'authentification unique n'a pas de compte Tagr. Demandez à un administrateur de le créer ou connectez-vous avec un mot de passe."
+    "proxyUserUnknown": "Votre utilisateur d'authentification unique n'a pas de compte Tagr. Demandez à un administrateur de le créer ou connectez-vous avec un mot de passe.",
+    "ssoError": "L'authentification unique n'a pas pu aboutir. Réessayez ou connectez-vous avec un mot de passe.",
+    "or": "ou",
+    "signInWith": "Se connecter avec {provider}"
   },
   "welcome": {
     "title": "Bienvenue dans Tagr",
@@ -370,6 +373,11 @@
     "username": "Nom d’utilisateur",
     "password": "Mot de passe",
     "passwordHint": "Laissez vide pour conserver l’actuel",
+    "passwordOptional": "Mot de passe (vide pour n'autoriser que le SSO)",
+    "sso": "SSO",
+    "unlinkSso": "Dissocier le SSO",
+    "unlinkSsoConfirm": "« {username} » sera de nouveau associé au premier utilisateur d'authentification unique qui se connectera avec ce nom.",
+    "ssoUnlinked": "SSO dissocié",
     "role": "Rôle",
     "roles": {
       "admin": "Administrateur",

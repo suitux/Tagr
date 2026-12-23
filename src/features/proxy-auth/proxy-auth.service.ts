@@ -1,6 +1,6 @@
 import { isIP } from 'node:net'
 import type { User as SessionUser } from 'next-auth'
-import { UserRole } from '@/features/users/domain'
+import { buildAdminSessionUser, buildSessionUser } from '@/features/users/lib/session-user'
 import { findUserByUsername } from '@/features/users/users.repository'
 import { getPeerNonce, PEER_HEADER } from './peer-ip-stamp'
 import { getProxyAuthConfig } from './proxy-auth.config'
@@ -64,22 +64,6 @@ export function getTrustedProxyUsername(headers: Headers): string | null {
   }
 
   return username
-}
-
-/** Tagr has no email of its own. Behind some proxies (Cloudflare Access, oauth2-proxy) the username already is one. */
-const localEmail = (username: string) => (username.includes('@') ? username : `${username}@local`)
-
-export function buildAdminSessionUser(username: string): SessionUser {
-  return { id: 'admin', name: username, email: localEmail(username), role: 'admin' }
-}
-
-export function buildSessionUser(user: { id: number; username: string; role: string }): SessionUser {
-  return {
-    id: String(user.id),
-    name: user.username,
-    email: localEmail(user.username),
-    role: user.role as UserRole
-  }
 }
 
 /** Maps a proxy username onto a Tagr account. Unknown names get nothing: accounts are never created here. */

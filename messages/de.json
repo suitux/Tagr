@@ -286,7 +286,10 @@
     "submitting": "Anmeldung läuft...",
     "invalidCredentials": "Benutzername oder Passwort ist falsch",
     "genericError": "Ein Fehler ist aufgetreten. Bitte versuche es erneut.",
-    "proxyUserUnknown": "Für deinen Single-Sign-On-Benutzer gibt es kein Tagr-Konto. Bitte einen Administrator, es anzulegen, oder melde dich mit einem Passwort an."
+    "proxyUserUnknown": "Für deinen Single-Sign-On-Benutzer gibt es kein Tagr-Konto. Bitte einen Administrator, es anzulegen, oder melde dich mit einem Passwort an.",
+    "ssoError": "Single Sign-On konnte nicht abgeschlossen werden. Versuche es erneut oder melde dich mit einem Passwort an.",
+    "or": "oder",
+    "signInWith": "Mit {provider} anmelden"
   },
   "welcome": {
     "title": "Willkommen bei Tagr",
@@ -370,6 +373,11 @@
     "username": "Benutzername",
     "password": "Passwort",
     "passwordHint": "Leer lassen, um das aktuelle Passwort zu behalten",
+    "passwordOptional": "Passwort (leer lassen, um nur SSO zu erlauben)",
+    "sso": "SSO",
+    "unlinkSso": "SSO-Verknüpfung aufheben",
+    "unlinkSsoConfirm": "„{username}“ wird wieder mit dem ersten Single-Sign-On-Benutzer verknüpft, der sich mit diesem Namen anmeldet.",
+    "ssoUnlinked": "SSO-Verknüpfung aufgehoben",
     "role": "Rolle",
     "roles": {
       "admin": "Admin",

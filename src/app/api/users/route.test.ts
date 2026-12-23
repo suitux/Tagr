@@ -1,10 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { NextResponse } from 'next/server'
 
-const { mockRequireRole, mockListUsers, mockCreateUser } = vi.hoisted(() => ({
+const { mockRequireRole, mockListUsers, mockCreateUser, mockIsSsoEnabled } = vi.hoisted(() => ({
   mockRequireRole: vi.fn(),
   mockListUsers: vi.fn(),
-  mockCreateUser: vi.fn()
+  mockCreateUser: vi.fn(),
+  mockIsSsoEnabled: vi.fn(() => false)
 }))
 
 vi.mock('@/lib/api/auth-guard', () => ({
@@ -14,6 +15,10 @@ vi.mock('@/lib/api/auth-guard', () => ({
 vi.mock('@/features/users/users.repository', () => ({
   listUsers: (...args: unknown[]) => mockListUsers(...args),
   createUser: (...args: unknown[]) => mockCreateUser(...args)
+}))
+
+vi.mock('@/features/oidc-auth/oidc-auth.config', () => ({
+  isSingleSignOnEnabled: () => mockIsSsoEnabled()
 }))
 
 vi.mock('bcryptjs', () => ({
@@ -201,5 +206,36 @@ describe('POST /api/users', () => {
 
     expect(res.status).toBe(500)
     expect(body.error).toBe('Connection timeout')
+  })
+})
+
+describe('accounts without a password', () => {
+  const request = () =>
+    new Request('http://localhost/api/users', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: 'sso-user', password: '', role: 'listener' })
+    })
+
+  beforeEach(() => {
+    mockRequireRole.mockResolvedValue(authorizedResponse())
+    mockListUsers.mockResolvedValue([])
+    mockCreateUser.mockResolvedValue({ id: 1 })
+  })
+
+  it('are refused when there is no single sign-on', async () => {
+    mockIsSsoEnabled.mockReturnValue(false)
+
+    expect((await POST(request())).status).toBe(400)
+    expect(mockCreateUser).not.toHaveBeenCalled()
+    expect(await (await GET()).json()).toMatchObject({ passwordOptional: false })
+  })
+
+  it('are created with no password at all when there is', async () => {
+    mockIsSsoEnabled.mockReturnValue(true)
+
+    expect((await POST(request())).status).toBe(201)
+    expect(mockCreateUser).toHaveBeenCalledWith({ username: 'sso-user', password: null, role: 'listener' })
+    expect(await (await GET()).json()).toMatchObject({ passwordOptional: true })
   })
 })
