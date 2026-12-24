@@ -38,12 +38,17 @@ function readGroups(claims: OidcClaims): string[] {
 
 function readUsername(claims: OidcClaims, { usernameClaim }: OidcConfig): string | null {
   const value = claims[usernameClaim]
-  if (typeof value !== 'string' || !value.trim()) return null
+  return typeof value === 'string' ? value.trim() || null : null
+}
 
-  // An address the provider says is unverified may belong to somebody else
-  if (usernameClaim === 'email' && claims.email_verified === false) return null
+/** Some providers (AWS Cognito) send the boolean as a string. A missing claim vouches for nothing. */
+function isEmailVerified({ email_verified: verified }: OidcClaims): boolean {
+  return verified === true || verified === 'true'
+}
 
-  return value.trim()
+/** `sub` is only unique within its issuer: after a change of provider the same one may be somebody else. */
+function buildLinkedSubject({ issuer }: OidcConfig, subject: string): string {
+  return `${issuer}|${subject}`
 }
 
 function reject(reason: string): null {
@@ -71,13 +76,19 @@ export async function resolveOidcUser(claims: OidcClaims): Promise<SessionUser |
     return buildAdminSessionUser(adminUser)
   }
 
-  const linkedUser = await findUserByOidcSubject(subject)
+  const linkedSubject = buildLinkedSubject(config, subject)
+  const linkedUser = await findUserByOidcSubject(linkedSubject)
   if (linkedUser) return buildSessionUser(linkedUser)
 
   const username = readUsername(claims, config)
 
   if (!username) {
     return reject(`no usable "${config.usernameClaim}" claim (AUTH_OIDC_USERNAME_CLAIM)`)
+  }
+
+  // An address nobody has verified may belong to somebody else
+  if (config.usernameClaim === 'email' && !isEmailVerified(claims)) {
+    return reject(`the provider does not say that "${username}" is verified ("email_verified" claim)`)
   }
 
   if (username === adminUser) {
@@ -87,7 +98,12 @@ export async function resolveOidcUser(claims: OidcClaims): Promise<SessionUser |
   const user = await findUserByUsername(username)
 
   if (user) {
-    if (await linkOidcSubject(user.id, subject)) return buildSessionUser(user)
+    if (await linkOidcSubject(user.id, linkedSubject)) return buildSessionUser(user)
+
+    // It may have been this same person, signing in twice at once
+    const justLinkedUser = await findUserByOidcSubject(linkedSubject)
+    if (justLinkedUser) return buildSessionUser(justLinkedUser)
+
     return reject(`"${username}" is already linked to another identity. Unlink it in Settings, Users`)
   }
 
@@ -95,5 +111,12 @@ export async function resolveOidcUser(claims: OidcClaims): Promise<SessionUser |
     return reject(`there is no account named "${username}" and AUTH_OIDC_AUTO_CREATE is not on`)
   }
 
-  return buildSessionUser(await createOidcUser(username, subject))
+  try {
+    return buildSessionUser(await createOidcUser(username, linkedSubject))
+  } catch (error) {
+    // Same as above: the other sign-in may have created the account in the meantime
+    const justCreatedUser = await findUserByOidcSubject(linkedSubject)
+    if (justCreatedUser) return buildSessionUser(justCreatedUser)
+    throw error
+  }
 }

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 const { mockSignIn, search, mockPush } = vi.hoisted(() => ({
@@ -35,6 +35,19 @@ describe('LoginForm', () => {
     await userEvent.click(screen.getByRole('button', { name: /signInWith/ }))
 
     expect(mockSignIn).toHaveBeenCalledWith('oidc', { redirectTo: '/' })
+  })
+
+  it('can be used again when the browser restores the page on the way back', async () => {
+    render(<LoginForm oidcName='Authentik' />)
+    const button = screen.getByRole('button', { name: /signInWith/ })
+
+    await userEvent.click(button)
+    expect(button).toBeDisabled()
+
+    act(() => {
+      window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }))
+    })
+    expect(button).toBeEnabled()
   })
 
   it('explains a failed single sign-on', () => {

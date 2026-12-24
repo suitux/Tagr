@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { signIn } from 'next-auth/react'
 import { useTranslations } from 'next-intl'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -34,6 +34,16 @@ export function LoginForm({ oidcName }: LoginFormProps) {
   const [isLoading, setIsLoading] = useState(false)
   const [isRedirecting, setIsRedirecting] = useState(false)
   const router = useRouter()
+
+  useEffect(() => {
+    // Going back from the provider may restore this page as it was left, with the buttons disabled
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) setIsRedirecting(false)
+    }
+
+    window.addEventListener('pageshow', handlePageShow)
+    return () => window.removeEventListener('pageshow', handlePageShow)
+  }, [])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()

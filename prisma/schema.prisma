@@ -178,7 +178,7 @@ model User {
   /// bcrypt hash. Null for accounts that only sign in through single sign-on
   password    String?
   role        String   @default("listener")
-  /// `sub` claim of the OpenID Connect identity linked to this account
+  /// OpenID Connect identity linked to this account, as `<issuer>|<sub>`
   oidcSubject String?  @unique @map("oidc_subject")
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")

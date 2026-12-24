@@ -646,7 +646,7 @@ export const es: Dict = {
           {
             name: 'AUTH_OIDC_USERNAME_CLAIM',
             required: 'No',
-            desc: 'Claim con el nombre de usuario de Tagr. Por defecto, preferred_username.',
+            desc: 'Claim con el nombre de usuario de Tagr. Por defecto, preferred_username. Con email, el proveedor también tiene que enviar email_verified como true.',
             example: 'preferred_username',
           },
           {
@@ -811,7 +811,7 @@ export const es: Dict = {
         notesTitle: 'A tener en cuenta',
         notes: [
           'Si no se ha podido completar el inicio de sesión único, el motivo está en el log del contenedor. Suele ser que el issuer no es exactamente el que anuncia el proveedor, que Tagr no llega hasta él o que el secreto está mal.',
-          'Si cambias de proveedor o vuelves a crear allí un usuario, edita la cuenta en Ajustes, Usuarios y desvincúlala. El siguiente inicio de sesión con ese nombre la vuelve a vincular.',
+          'Si cambias de proveedor o de issuer, o vuelves a crear allí un usuario, edita la cuenta en Ajustes, Usuarios y desvincúlala. El siguiente inicio de sesión con ese nombre la vuelve a vincular.',
           'La primera vinculación se hace por el nombre, así que no dejes que la gente elija su nombre de usuario en el proveedor.',
           'El formulario de contraseña sigue ahí, así que el admin puede entrar aunque el proveedor esté caído.',
           'Quitar a alguien del proveedor o del grupo de admin no cierra una sesión de Tagr ya abierta. Cuenta la próxima vez que inicie sesión.',

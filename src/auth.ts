@@ -98,8 +98,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       if (!tagrUser) return PROXY_LOGIN_UNKNOWN_USER_PATH
 
       // Auth.js gives OAuth users a random id, and without a database adapter this same object is what the jwt
-      // callback receives next
-      Object.assign(user, tagrUser)
+      // callback receives next. The picture is dropped: Tagr shows none, and an inline one would not fit in the cookie
+      Object.assign(user, tagrUser, { image: null })
       return true
     },
     async jwt({ token, user, account }) {

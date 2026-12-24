@@ -29,6 +29,8 @@ function configure(env: Record<string, string> = {}) {
   resetOidcConfigForTests()
 }
 
+const LINKED_SUBJECT = 'https://auth.example.com|s1'
+
 const alice = { id: 7, username: 'alice', role: 'tagger', password: 'hash', oidcSubject: null }
 
 beforeEach(() => {
@@ -94,25 +96,35 @@ describe('resolveOidcUser', () => {
   })
 
   it('finds a linked account by subject, even after a rename at the provider', async () => {
-    repository.findUserByOidcSubject.mockResolvedValue({ ...alice, oidcSubject: 's1' })
+    repository.findUserByOidcSubject.mockResolvedValue({ ...alice, oidcSubject: LINKED_SUBJECT })
 
     expect(await resolveOidcUser({ sub: 's1', preferred_username: 'renamed' })).toMatchObject({
       id: '7',
       name: 'alice',
       role: 'tagger'
     })
+    expect(repository.findUserByOidcSubject).toHaveBeenCalledWith(LINKED_SUBJECT)
     expect(repository.findUserByUsername).not.toHaveBeenCalled()
+  })
+
+  it('does not take the same subject of another provider for the linked one', async () => {
+    configure({ AUTH_OIDC_ISSUER: 'https://new.example.com' })
+    repository.findUserByOidcSubject.mockImplementation(async subject =>
+      subject === LINKED_SUBJECT ? { ...alice, oidcSubject: LINKED_SUBJECT } : null
+    )
+
+    expect(await resolveOidcUser({ sub: 's1', preferred_username: 'bob' })).toBeNull()
   })
 
   it('links an existing account the first time', async () => {
     repository.findUserByUsername.mockResolvedValue(alice)
 
     expect(await resolveOidcUser({ sub: 's1', preferred_username: 'alice' })).toMatchObject({ id: '7', role: 'tagger' })
-    expect(repository.linkOidcSubject).toHaveBeenCalledWith(7, 's1')
+    expect(repository.linkOidcSubject).toHaveBeenCalledWith(7, LINKED_SUBJECT)
   })
 
   it('does not let another identity into a linked account', async () => {
-    repository.findUserByUsername.mockResolvedValue({ ...alice, oidcSubject: 's1' })
+    repository.findUserByUsername.mockResolvedValue({ ...alice, oidcSubject: LINKED_SUBJECT })
     repository.linkOidcSubject.mockResolvedValue(false)
 
     expect(await resolveOidcUser({ sub: 's2', preferred_username: 'alice' })).toBeNull()
@@ -126,18 +138,52 @@ describe('resolveOidcUser', () => {
     repository.createOidcUser.mockResolvedValue({ id: 8, username: 'bob', role: 'listener' })
 
     expect(await resolveOidcUser({ sub: 's1', preferred_username: 'bob' })).toMatchObject({ id: '8', role: 'listener' })
-    expect(repository.createOidcUser).toHaveBeenCalledWith('bob', 's1')
+    expect(repository.createOidcUser).toHaveBeenCalledWith('bob', LINKED_SUBJECT)
   })
 
-  it('takes the username from the configured claim, but not from an unverified email', async () => {
+  describe('when the same person signs in twice at once', () => {
+    beforeEach(() => {
+      configure({ AUTH_OIDC_AUTO_CREATE: 'true' })
+      repository.findUserByOidcSubject
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce({ ...alice, oidcSubject: LINKED_SUBJECT })
+    })
+
+    it('accepts the link the other sign-in made', async () => {
+      repository.findUserByUsername.mockResolvedValue(alice)
+      repository.linkOidcSubject.mockResolvedValue(false)
+
+      expect(await resolveOidcUser({ sub: 's1', preferred_username: 'alice' })).toMatchObject({ id: '7' })
+    })
+
+    it('accepts the account the other sign-in created', async () => {
+      repository.createOidcUser.mockRejectedValue(new Error('Unique constraint failed'))
+
+      expect(await resolveOidcUser({ sub: 's1', preferred_username: 'alice' })).toMatchObject({ id: '7' })
+    })
+  })
+
+  it('does not hide a failure to create the account', async () => {
+    configure({ AUTH_OIDC_AUTO_CREATE: 'true' })
+    repository.createOidcUser.mockRejectedValue(new Error('disk full'))
+
+    await expect(resolveOidcUser({ sub: 's1', preferred_username: 'bob' })).rejects.toThrow('disk full')
+  })
+
+  it.each([true, 'true'])('takes the username from the email when email_verified is %j', async email_verified => {
     configure({ AUTH_OIDC_USERNAME_CLAIM: 'email' })
     repository.findUserByUsername.mockResolvedValue(alice)
 
-    expect(await resolveOidcUser({ sub: 's1', email: 'a@example.com', email_verified: false })).toBeNull()
-    expect(repository.findUserByUsername).not.toHaveBeenCalled()
-
-    expect(await resolveOidcUser({ sub: 's1', email: 'a@example.com' })).not.toBeNull()
+    expect(await resolveOidcUser({ sub: 's1', email: 'a@example.com', email_verified })).not.toBeNull()
     expect(repository.findUserByUsername).toHaveBeenCalledWith('a@example.com')
+  })
+
+  it.each([false, 'false', undefined, null, 1])('refuses the email when email_verified is %j', async email_verified => {
+    configure({ AUTH_OIDC_USERNAME_CLAIM: 'email' })
+    repository.findUserByUsername.mockResolvedValue(alice)
+
+    expect(await resolveOidcUser({ sub: 's1', email: 'a@example.com', email_verified })).toBeNull()
+    expect(repository.findUserByUsername).not.toHaveBeenCalled()
   })
 
   it.each([{}, { sub: '' }, { sub: 's1' }, { sub: 's1', preferred_username: '  ' }, { preferred_username: 'alice' }])(

@@ -317,7 +317,7 @@ pnpm dev                 # Development mode
 | `AUTH_OIDC_ADMIN_GROUP` | No | Group whose members sign in as the admin. Without it nobody becomes admin through the provider. |
 | `AUTH_OIDC_AUTO_CREATE` | No | `true` creates a listener account the first time someone signs in. Defaults to `false`. |
 | `AUTH_OIDC_SCOPE` | No | Scopes to request. Defaults to `openid profile email`. |
-| `AUTH_OIDC_USERNAME_CLAIM` | No | Claim with the Tagr username. Defaults to `preferred_username`. |
+| `AUTH_OIDC_USERNAME_CLAIM` | No | Claim with the Tagr username. Defaults to `preferred_username`. With `email`, the provider also has to send `email_verified` as true. |
 | `MUSIC_FOLDERS` | No | Comma-separated list of paths to music directories. Defaults to `/music` if not set. |
 | `EXCLUDE_FOLDERS` | No | Comma-separated folder names, globs or regex patterns to skip, on top of the built-in ones. See [Excluding folders](#excluding-folders). |
 | `UPLOAD_MAX_FILE_SIZE_MB` | No | Largest audio file, in megabytes, that can be [uploaded](#uploading-songs) from the browser. Defaults to `500`. |
@@ -610,8 +610,8 @@ Authentik is tested end to end (2026.11). The others follow their documentation:
 - **"Single sign-on could not be completed"** — the container log has the reason. Usually the issuer is not exactly the
   one the provider announces (check the final slash), Tagr's container cannot reach it, or the secret is wrong.
 - **"Your single sign-on user has no Tagr account"** — the log says which name was refused and why.
-- **Changed provider, or recreated a user there?** The account is still linked to the old ID. Edit it in
-  **Settings → Users** and unlink it: the next sign-in with that name links it again.
+- **Changed provider or its issuer URL, or recreated a user there?** The account is still linked to the old identity, so
+  the sign-in is refused. Edit it in **Settings → Users** and unlink it: the next sign-in with that name links it again.
 - Because the first link is made by name, do not let people pick their own username in the provider.
 - The password form stays, so the admin can still get in when the provider is down.
 - Signing out of Tagr does not sign you out of the provider. Removing someone from the provider or from the admin group

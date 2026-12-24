@@ -644,7 +644,7 @@ export const en = {
           {
             name: 'AUTH_OIDC_USERNAME_CLAIM',
             required: 'No',
-            desc: 'Claim with the Tagr username. Defaults to preferred_username.',
+            desc: 'Claim with the Tagr username. Defaults to preferred_username. With email, the provider also has to send email_verified as true.',
             example: 'preferred_username',
           },
           {
@@ -809,7 +809,7 @@ export const en = {
         notesTitle: 'Good to know',
         notes: [
           'If single sign-on could not be completed, the container log has the reason. Usually the issuer is not exactly the one the provider announces, Tagr cannot reach it, or the secret is wrong.',
-          'If you change provider or recreate a user there, edit the account in Settings, Users and unlink it. The next sign-in with that name links it again.',
+          'If you change provider or its issuer URL, or recreate a user there, edit the account in Settings, Users and unlink it. The next sign-in with that name links it again.',
           'The first link is made by name, so do not let people pick their own username in the provider.',
           'The password form stays, so the admin can still get in when the provider is down.',
           'Removing someone from the provider or from the admin group does not close a Tagr session that is already open. It counts the next time they sign in.',
