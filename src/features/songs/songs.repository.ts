@@ -54,8 +54,14 @@ export function findFirstSongPicture(songId: number): Promise<SongPicture | null
   return prisma.songPicture.findFirst({ where: { songId } })
 }
 
-export function findSongFilePath(id: number): Promise<{ filePath: string } | null> {
-  return prisma.song.findFirst({ where: { id, deletedAt: null }, select: { filePath: true } })
+/** Where a song is on disk plus what decides whether it is worth transcoding for a stream. */
+export function findSongForStreaming(
+  id: number
+): Promise<{ filePath: string; lossless: boolean; bitrate: number | null; channels: number | null } | null> {
+  return prisma.song.findFirst({
+    where: { id, deletedAt: null },
+    select: { filePath: true, lossless: true, bitrate: true, channels: true }
+  })
 }
 
 const FILE_PATHS_CHUNK_SIZE = 500

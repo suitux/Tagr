@@ -568,7 +568,8 @@
       "detailPanel": "Song panel",
       "insights": "Insights",
       "language": "Language",
-      "trash": "Trash"
+      "trash": "Trash",
+      "streaming": "Streaming"
     }
   },
   "detailPanelSettings": {
@@ -747,6 +748,70 @@
       "tooMany": "Too many songs to download at once (limit: {limit})",
       "expired": "The download has expired, start it again",
       "unknown": "Couldn't prepare the download"
+    }
+  },
+  "streaming": {
+    "diagnostics": {
+      "title": "Playback diagnostics",
+      "copy": "Copy as JSON",
+      "copied": "Diagnostics copied",
+      "copyFailed": "Could not copy to the clipboard",
+      "clear": "Clear",
+      "expand": "Expand",
+      "collapse": "Collapse",
+      "close": "Turn off diagnostics",
+      "empty": "Play a song to see how long it takes to start.",
+      "song": "Song",
+      "source": "Source",
+      "start": "Start",
+      "requests": "Requests",
+      "data": "Data",
+      "stalls": "Stalls",
+      "network": "Network",
+      "prefetch": "Preloaded",
+      "original": "Original"
+    },
+    "settings": {
+      "title": "Streaming",
+      "description": "Lossless and high-bitrate songs can be sent as Opus at {bitrate} kbps instead, which takes several times less data. This choice is saved on this device only.",
+      "qualityLabel": "Streaming quality",
+      "quality": {
+        "original": {
+          "label": "Original",
+          "description": "Songs are sent exactly as they are on disk."
+        },
+        "auto": {
+          "label": "Automatic",
+          "description": "Lighter version on mobile data, original on Wi-Fi."
+        },
+        "always": {
+          "label": "Always lighter",
+          "description": "Lighter version on any network."
+        }
+      },
+      "unavailable": {
+        "disabled": "Transcoding is turned off on this server (TRANSCODE_CACHE_MAX_MB=0), so songs are always sent as they are.",
+        "ffmpegMissing": "This server has no ffmpeg with Opus support, so songs are always sent as they are."
+      },
+      "unsupportedBrowser": "This browser cannot play Opus, so songs are always sent as they are.",
+      "autoUnsupported": "This browser cannot tell mobile data from Wi-Fi, so Automatic works like Original here. Choose “Always lighter” to save data.",
+      "firstPlayNote": "The first time a song is played it may still be sent as it is, while its lighter version is prepared for the next time.",
+      "cacheTitle": "Transcode cache",
+      "cacheSummary": "{count, plural, =0 {No songs} one {# song} other {# songs}} · {size} of {max}",
+      "cacheHelp": "The songs played longest ago are removed on their own when the limit is reached. Changing the streaming quality never deletes anything.",
+      "limitLabel": "Maximum size (GB)",
+      "limitHelp": "Between {min} and {max} GB. The change applies right away.",
+      "limitSavedToast": "Cache limit saved",
+      "limitConfirmTitle": "Lower the cache limit?",
+      "limitConfirmDescription": "About {size} of prepared songs will be deleted from the server, starting with the ones played longest ago. Your music files are not touched.",
+      "limitConfirmAction": "Lower limit",
+      "clearCache": "Clear cache",
+      "clearConfirmTitle": "Clear the transcode cache?",
+      "clearConfirmDescription": "{count, plural, one {# prepared song} other {# prepared songs}} ({size}) will be deleted from the server. Your music files are not touched, and songs are prepared again when they are played.",
+      "clearConfirmAction": "Clear cache",
+      "clearedToast": "Transcode cache cleared",
+      "diagnosticsLabel": "Show playback diagnostics on this device",
+      "diagnosticsHelp": "A small panel with how long each song takes to start and how much data it used."
     }
   }
 }

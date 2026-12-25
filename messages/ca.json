@@ -568,7 +568,8 @@
       "detailPanel": "Panell de la cançó",
       "insights": "Insights",
       "language": "Idioma",
-      "trash": "Paperera"
+      "trash": "Paperera",
+      "streaming": "Streaming"
     }
   },
   "detailPanelSettings": {
@@ -747,6 +748,70 @@
       "tooMany": "Massa cançons per baixar de cop (límit: {limit})",
       "expired": "La baixada ha caducat, torna-la a iniciar",
       "unknown": "No s’ha pogut preparar la baixada"
+    }
+  },
+  "streaming": {
+    "diagnostics": {
+      "title": "Diagnòstic de reproducció",
+      "copy": "Copia com a JSON",
+      "copied": "Diagnòstic copiat",
+      "copyFailed": "No s'ha pogut copiar al porta-retalls",
+      "clear": "Buida",
+      "expand": "Expandeix",
+      "collapse": "Contrau",
+      "close": "Desactiva el diagnòstic",
+      "empty": "Reprodueix una cançó per veure quant triga a començar.",
+      "song": "Cançó",
+      "source": "Origen",
+      "start": "Inici",
+      "requests": "Peticions",
+      "data": "Dades",
+      "stalls": "Talls",
+      "network": "Xarxa",
+      "prefetch": "Precarregada",
+      "original": "Original"
+    },
+    "settings": {
+      "title": "Streaming",
+      "description": "Les cançons sense pèrdua o amb molt bitrate es poden enviar en Opus a {bitrate} kbps, que ocupa diverses vegades menys dades. Aquesta tria només es desa en aquest dispositiu.",
+      "qualityLabel": "Qualitat de streaming",
+      "quality": {
+        "original": {
+          "label": "Original",
+          "description": "Les cançons s'envien tal com són al disc."
+        },
+        "auto": {
+          "label": "Automàtica",
+          "description": "Versió lleugera amb dades mòbils, original amb wifi."
+        },
+        "always": {
+          "label": "Sempre lleugera",
+          "description": "Versió lleugera en qualsevol xarxa."
+        }
+      },
+      "unavailable": {
+        "disabled": "La transcodificació està desactivada en aquest servidor (TRANSCODE_CACHE_MAX_MB=0), de manera que les cançons s'envien sempre tal com són.",
+        "ffmpegMissing": "Aquest servidor no té ffmpeg amb suport per a Opus, de manera que les cançons s'envien sempre tal com són."
+      },
+      "unsupportedBrowser": "Aquest navegador no pot reproduir Opus, de manera que les cançons s'envien sempre tal com són.",
+      "autoUnsupported": "Aquest navegador no distingeix les dades mòbils del wifi, de manera que aquí Automàtica funciona com Original. Tria «Sempre lleugera» per estalviar dades.",
+      "firstPlayNote": "La primera vegada que sona una cançó pot ser que encara s'enviï tal com és, mentre se'n prepara la versió lleugera per a la propera vegada.",
+      "cacheTitle": "Memòria cau de transcodificació",
+      "cacheSummary": "{count, plural, =0 {Cap cançó} one {# cançó} other {# cançons}} · {size} de {max}",
+      "cacheHelp": "Les cançons que fa més temps que no sonen s'eliminen soles en arribar al límit. Canviar la qualitat de streaming no esborra mai res.",
+      "limitLabel": "Mida màxima (GB)",
+      "limitHelp": "Entre {min} i {max} GB. El canvi s'aplica a l'instant.",
+      "limitSavedToast": "Límit de la memòria cau desat",
+      "limitConfirmTitle": "Vols reduir el límit de la memòria cau?",
+      "limitConfirmDescription": "S'eliminaran del servidor uns {size} de cançons preparades, començant per les que fa més temps que no sonen. Els teus fitxers de música no es toquen.",
+      "limitConfirmAction": "Redueix el límit",
+      "clearCache": "Buida la memòria cau",
+      "clearConfirmTitle": "Vols buidar la memòria cau de transcodificació?",
+      "clearConfirmDescription": "{count, plural, one {S'eliminarà # cançó preparada} other {S'eliminaran # cançons preparades}} ({size}) del servidor. Els teus fitxers de música no es toquen, i les cançons es tornen a preparar quan sonen.",
+      "clearConfirmAction": "Buida la memòria cau",
+      "clearedToast": "S'ha buidat la memòria cau de transcodificació",
+      "diagnosticsLabel": "Mostra el diagnòstic de reproducció en aquest dispositiu",
+      "diagnosticsHelp": "Un petit panell amb el que triga a començar cada cançó i les dades que ha fet servir."
     }
   }
 }

@@ -1,5 +1,5 @@
-import { useQuery } from '@tanstack/react-query'
 import { api } from '@/lib/axios'
+import { useQuery } from '@tanstack/react-query'
 import type { Song, SongColumnFilters } from '../domain'
 import type { SongsSortParams } from './use-songs-by-folder'
 
@@ -69,6 +69,10 @@ export function useAdjacentSongs(
     ],
     queryFn: () => fetchAdjacentSongs(songId!, folderPath!, search, sorting, filters, smartPlaylistId, shuffle),
     enabled: !!songId && (!!folderPath || !!smartPlaylistId),
-    gcTime: shuffle ? 0 : undefined
+    gcTime: shuffle ? 0 : undefined,
+    // The server picks the next shuffled song at random on every request, so a background refetch
+    // (the connection coming back) would swap it for another one, after the player may have
+    // preloaded it. One pick per play: `shuffleTick` in the key is what asks for a new one.
+    staleTime: shuffle ? Infinity : undefined
   })
 }

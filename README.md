@@ -57,7 +57,7 @@ Tagr lets you browse, edit, and manage audio file tags from any browser — desk
 - **Built-in audio player** with interactive waveform visualization (WaveSurfer.js)
 - Play/pause, previous/next track navigation
 - Click-to-seek on the waveform
-- Auto-advance to next song
+- Auto-advance to next song, which is **preloaded** while the current one plays
 - Collapsible sidebar player with album art, title, and artist display
 - **Listen history** — every play is recorded once you have heard half the track (or four minutes), and the
   *Recently played* view in the sidebar lists it back. Play counts and last played dates are kept per song.
@@ -69,6 +69,25 @@ Tagr lets you browse, edit, and manage audio file tags from any browser — desk
   &nbsp;&nbsp;
   <img src="docs/player-mini.png" alt="Player mini" />
 </p>
+
+### Lighter streaming on mobile data
+
+- **Per-device streaming quality** (**Settings → Streaming**): *Original* (the default), *Automatic* (lighter on
+  mobile data, original on Wi-Fi) or *Always lighter*. It is saved in the browser, so your phone and your desktop
+  can each have their own
+- The lighter version is **Opus at 128 kbps**, made on the server with ffmpeg. Only lossless files and lossy ones
+  above 256 kbps are converted: a 40 MB FLAC becomes about 5 MB, an ordinary MP3 is sent as it is
+- Transcodes are **kept in a cache** next to the database (2 GB by default), so a song is
+  only converted once. The first time a song is played it may still be sent as it is, while its lighter version is
+  prepared for the next time
+- **The next song is preloaded** while the current one plays, so moving on to it does not wait for the network
+- Admins see how much the cache holds, set **how many GB it may take** and can empty it from the same settings page.
+  Nothing else ever deletes it, apart from the least recently played songs making room when the limit is reached
+- Downloads and shared links always get the original file
+
+> Transcoding needs `ffmpeg` with libopus on the server; the Docker image ships with it. *Automatic* relies on the
+> browser telling mobile data from Wi-Fi, which today only Chrome on Android does. Elsewhere, choose
+> *Always lighter*.
 
 ### Library Browsing
 
@@ -311,6 +330,7 @@ pnpm dev                 # Development mode
 | `MUSIC_FOLDERS` | No | Comma-separated list of paths to music directories. Defaults to `/music` if not set. |
 | `EXCLUDE_FOLDERS` | No | Comma-separated folder names, globs or regex patterns to skip, on top of the built-in ones. See [Excluding folders](#excluding-folders). |
 | `UPLOAD_MAX_FILE_SIZE_MB` | No | Largest audio file, in megabytes, that can be [uploaded](#uploading-songs) from the browser. Defaults to `500`. |
+| `TRANSCODE_CACHE_MAX_MB` | No | Disk space, in megabytes, for [transcoded songs](#lighter-streaming-on-mobile-data). Defaults to `2048`. A limit set by an admin in **Settings → Streaming** takes precedence. `0` turns transcoding off, whatever the settings say. |
 | `PUID` | No | User ID for the container process. Defaults to `1000`. (Docker only) |
 | `PGID` | No | Group ID for the container process. Defaults to `1000`. (Docker only) |
 | `TAGR_INSIGHTS` | No | Set to `false` to stop sending [Insights](#insights). |
@@ -559,6 +579,7 @@ The report contains only counts and flags:
 - Number of users, and how many played something in the last 7 days
 - Tag edits, edited songs, plays, songs moved to the trash and songs uploaded in the last 7 days
 - How many smart playlists, saved filters, active share links and scrobbling accounts exist
+- Whether any device streamed a transcoded song in the last 7 days
 
 It never includes file names, paths, tags, user names, tokens or your IP address (the server does not store it).
 
@@ -577,7 +598,7 @@ turn it off for good. The collector is open source: [suitux/tagr-insights](https
 
 | Container Path | Purpose |
 |----------------|---------|
-| `/data` | SQLite database. Persist with a named volume to avoid data loss. |
+| `/data` | SQLite database, plus the cache of [transcoded songs](#lighter-streaming-on-mobile-data) in `/data/transcodes`. Persist with a named volume to avoid data loss. |
 | `/music/*` | Mount points for your music libraries. Must be writable to edit tags, [upload songs](#uploading-songs) or use the [trash](#trash). |
 
 ---

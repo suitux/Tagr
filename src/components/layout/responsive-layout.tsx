@@ -1,7 +1,9 @@
 'use client'
 
 import { useListenTracker } from '@/features/player/hooks/use-listen-tracker'
+import { useNextSongPrefetch } from '@/features/player/hooks/use-next-song-prefetch'
 import { usePlayerAdjacentSync } from '@/features/player/hooks/use-player-adjacent-sync'
+import { useTranscodingAvailabilitySync } from '@/features/transcoding/hooks/use-transcoding'
 import { useBreakpoint } from '@/hooks/use-breakpoint'
 import { useSelectedSong } from '@/hooks/use-selected-song'
 import { cn } from '@/lib/utils'
@@ -26,6 +28,8 @@ export function ResponsiveLayout({ sidebar, main, detail, className }: Responsiv
   const hasPlayer = usePlayerStore(s => s.currentSong) !== null
   usePlayerAdjacentSync()
   useListenTracker()
+  useNextSongPrefetch()
+  useTranscodingAvailabilitySync()
 
   if (breakpoint === 'desktop') {
     return <ThreeColumnLayout sidebar={sidebar} main={main} detail={detail} className={className} />

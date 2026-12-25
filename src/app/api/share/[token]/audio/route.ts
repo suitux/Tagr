@@ -21,7 +21,7 @@ export async function GET(request: Request, { params }: RouteParams) {
       return NextResponse.json({ success: false, error: 'Share link has expired' }, { status: 410 })
     }
 
-    const response = streamAudioFile(sharedLink.song.filePath, request.headers.get('range'))
+    const response = await streamAudioFile(sharedLink.song.filePath, request.headers.get('range'))
     const fileName = sharedLink.song.fileName || path.basename(sharedLink.song.filePath)
     response.headers.set('Content-Disposition', `inline; filename="${fileName}"`)
     return response

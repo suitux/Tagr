@@ -2,6 +2,7 @@ import { randomUUID } from 'crypto'
 import { existsSync } from 'fs'
 import { getAppProperty, setAppProperty } from '@/features/config/app-properties.repository'
 import { getMusicFolders } from '@/features/songs/song-file-helpers'
+import { isTranscodingInUse } from '@/features/transcoding/transcode.service'
 import { SEVEN_DAYS_MS } from '@/lib/date'
 import {
   INSIGHTS_ENABLED_KEY,
@@ -67,11 +68,12 @@ function isContainerized(): boolean {
 export async function collectInsights(): Promise<InsightsData> {
   const since = new Date(Date.now() - SEVEN_DAYS_MS)
 
-  const [id, fileExtensions, activity, usage] = await Promise.all([
+  const [id, fileExtensions, activity, usage, transcoding] = await Promise.all([
     getOrCreateInsightsId(),
     countSongsByExtension(),
     countRecentActivity(since),
-    countFeatureUsage()
+    countFeatureUsage(),
+    isTranscodingInUse()
   ])
 
   return {
@@ -106,7 +108,8 @@ export async function collectInsights(): Promise<InsightsData> {
       smartPlaylists: usage.smartPlaylists,
       savedFilters: usage.savedFilters,
       sharedLinks: usage.sharedLinks,
-      scrobbleAccounts: usage.scrobbleAccounts
+      scrobbleAccounts: usage.scrobbleAccounts,
+      transcoding
     }
   }
 }

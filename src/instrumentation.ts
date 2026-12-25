@@ -20,6 +20,9 @@ export async function register() {
   const { startUploadsScheduler } = await import('@/features/uploads/uploads-scheduler')
   startUploadsScheduler()
 
+  const { startTranscodeScheduler } = await import('@/features/transcoding/transcode-scheduler')
+  startTranscodeScheduler()
+
   if (process.env.NODE_ENV !== 'production' && process.env.TAGR_INSIGHTS_DEBUG !== '1') return
 
   const { startInsightsScheduler } = await import('@/features/insights/insights-scheduler')
