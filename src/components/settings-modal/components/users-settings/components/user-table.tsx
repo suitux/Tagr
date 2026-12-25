@@ -37,7 +37,12 @@ export function UserTable({ users, onEdit, onDelete }: UserTableProps) {
             const roleLabel = tRoles(user.role)
             return (
               <TableRow key={user.id}>
-                <TableCell className='font-medium'>{user.username}</TableCell>
+                <TableCell className='font-medium'>
+                  <div className='flex items-center gap-2'>
+                    {user.username}
+                    {user.oidcLinked && <Badge variant='outline'>{t('sso')}</Badge>}
+                  </div>
+                </TableCell>
                 <TableCell>
                   <Badge variant={ROLE_VARIANT[user.role] ?? 'outline'}>{roleLabel}</Badge>
                 </TableCell>

@@ -286,7 +286,10 @@
     "submitting": "Iniciando sesión...",
     "invalidCredentials": "Usuario o contraseña incorrectos",
     "genericError": "Se ha producido un error. Inténtalo de nuevo.",
-    "proxyUserUnknown": "Tu usuario de inicio de sesión único no tiene cuenta en Tagr. Pide a un administrador que la cree o entra con contraseña."
+    "proxyUserUnknown": "Tu usuario de inicio de sesión único no tiene cuenta en Tagr. Pide a un administrador que la cree o entra con contraseña.",
+    "ssoError": "No se ha podido completar el inicio de sesión único. Inténtalo de nuevo o entra con contraseña.",
+    "or": "o",
+    "signInWith": "Entrar con {provider}"
   },
   "welcome": {
     "title": "Te damos la bienvenida a Tagr",
@@ -370,6 +373,11 @@
     "username": "Usuario",
     "password": "Contraseña",
     "passwordHint": "Déjalo en blanco para mantener la actual",
+    "passwordOptional": "Contraseña (en blanco para entrar solo con SSO)",
+    "sso": "SSO",
+    "unlinkSso": "Desvincular SSO",
+    "unlinkSsoConfirm": "\"{username}\" se volverá a vincular al primer usuario de inicio de sesión único que entre con ese nombre.",
+    "ssoUnlinked": "SSO desvinculado",
     "role": "Rol",
     "roles": {
       "admin": "Administrador",

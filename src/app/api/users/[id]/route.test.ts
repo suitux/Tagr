@@ -57,6 +57,14 @@ describe('PATCH /api/users/[id]', () => {
     expect(res.status).toBe(401)
   })
 
+  it('unlinks the single sign-on identity', async () => {
+    mockRequireRole.mockResolvedValue(authorizedResponse())
+
+    const res = await PATCH(makeRequest({ unlinkOidc: true }), makeParams('1'))
+    expect(res.status).toBe(200)
+    expect(mockUpdateUser).toHaveBeenCalledWith(1, { oidcSubject: null })
+  })
+
   it('returns 400 for invalid id', async () => {
     mockRequireRole.mockResolvedValue(authorizedResponse())
 

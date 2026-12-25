@@ -1,6 +1,6 @@
 'use client'
 
-import { Loader2Icon, UserIcon } from 'lucide-react'
+import { Loader2Icon, UnlinkIcon, UserIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
@@ -12,13 +12,24 @@ import { cn } from '@/lib/utils'
 const ROLES = ['tagger', 'listener'] as const
 
 interface UserFormProps {
-  initialValues?: { username: string; role: string }
+  initialValues?: { username: string; role: string; hasPassword?: boolean }
+  /** Single sign-on is configured, so a new account can do without a password */
+  passwordOptional?: boolean
+  /** Only given when the account is linked to a single sign-on identity */
+  onUnlinkSso?: () => void
   onSubmit: (data: { username: string; password: string; role: string }) => void
   onCancel: () => void
   isPending: boolean
 }
 
-export function UserForm({ initialValues, onSubmit, onCancel, isPending }: UserFormProps) {
+export function UserForm({
+  initialValues,
+  passwordOptional = false,
+  onUnlinkSso,
+  onSubmit,
+  onCancel,
+  isPending
+}: UserFormProps) {
   const t = useTranslations('users')
   const tRoles = useTranslations('users.roles')
   const tDesc = useTranslations('users.roleDescriptions')
@@ -27,6 +38,11 @@ export function UserForm({ initialValues, onSubmit, onCancel, isPending }: UserF
   const [role, setRole] = useState(initialValues?.role ?? 'listener')
 
   const isEditing = !!initialValues
+
+  const getPasswordPlaceholder = () => {
+    if (isEditing && initialValues.hasPassword !== false) return t('passwordHint')
+    return isEditing || passwordOptional ? t('passwordOptional') : t('password')
+  }
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -50,10 +66,10 @@ export function UserForm({ initialValues, onSubmit, onCancel, isPending }: UserF
         />
       </InputGroup>
       <PasswordInput
-        placeholder={isEditing ? t('passwordHint') : t('password')}
+        placeholder={getPasswordPlaceholder()}
         value={password}
         onChange={e => setPassword(e.target.value)}
-        required={!isEditing}
+        required={!isEditing && !passwordOptional}
       />
       <div className='flex flex-col gap-2'>
         <Label className='text-xs text-muted-foreground'>{t('role')}</Label>
@@ -74,6 +90,18 @@ export function UserForm({ initialValues, onSubmit, onCancel, isPending }: UserF
         </div>
       </div>
       <div className='flex gap-2 justify-end'>
+        {onUnlinkSso && (
+          <Button
+            type='button'
+            variant='outline'
+            size='sm'
+            className='mr-auto'
+            onClick={onUnlinkSso}
+            disabled={isPending}>
+            <UnlinkIcon className='h-4 w-4' />
+            {t('unlinkSso')}
+          </Button>
+        )}
         <Button type='button' variant='ghost' size='sm' onClick={onCancel}>
           {t('cancel')}
         </Button>

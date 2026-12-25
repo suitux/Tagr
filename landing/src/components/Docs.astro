@@ -19,6 +19,7 @@ import {
   SSO_OAUTH2_PROXY,
   SSO_CLOUDFLARE,
   SSO_CADDY,
+  OIDC_ENV,
 } from '../i18n/snippets';
 import { t, localePath, LINKS, type Locale } from '../i18n';
 
@@ -42,6 +43,7 @@ const toc = [
   { id: 'troubleshooting', label: s.troubleshooting.title },
   { id: 'reverse-proxy', label: s.proxy.title },
   { id: 'sso', label: s.sso.title },
+  { id: 'oidc', label: s.oidc.title },
 ];
 
 const ssoSnippets: Record<string, string> = {
@@ -250,6 +252,40 @@ const copyProps = {
         <h3 class="mt-10 text-lg font-semibold tracking-[-0.01em]">{s.sso.notesTitle}</h3>
         <ul class="mt-4 list-disc space-y-2 pl-5 leading-relaxed text-[var(--muted-foreground)]">
           {s.sso.notes.map((note) => <li>{note}</li>)}
+        </ul>
+      </section>
+
+      <section id="oidc" class="mt-14 scroll-mt-24">
+        <h2 class="text-2xl font-semibold tracking-[-0.02em]">{s.oidc.title}</h2>
+        <p class="mt-4 leading-relaxed text-[var(--muted-foreground)]">{s.oidc.p1}</p>
+
+        <h3 class="mt-8 text-lg font-semibold tracking-[-0.01em]">{s.oidc.stepsTitle}</h3>
+        <ol class="mt-4 list-decimal space-y-2 pl-5 leading-relaxed text-[var(--muted-foreground)]">
+          {s.oidc.steps.map((step) => <li>{step}</li>)}
+        </ol>
+        <CodeBlock code={OIDC_ENV} lang="docker-compose.yml" {...copyProps} class="mt-4" />
+
+        <h3 class="mt-10 text-lg font-semibold tracking-[-0.01em]">{s.oidc.accountsTitle}</h3>
+        <ul class="mt-4 list-disc space-y-2 pl-5 leading-relaxed text-[var(--muted-foreground)]">
+          {s.oidc.accounts.map((item) => <li>{item}</li>)}
+        </ul>
+
+        <h3 class="mt-10 text-lg font-semibold tracking-[-0.01em]">{s.oidc.providersTitle}</h3>
+        {
+          s.oidc.providers.map((provider) => (
+            <div class="mt-6">
+              <h4 class="font-medium">{provider.name}</h4>
+              <p class="mt-1 break-all text-sm text-[var(--muted-foreground)]">
+                AUTH_OIDC_ISSUER: <code class="font-mono text-[0.8125rem]">{provider.issuer}</code>
+              </p>
+              <p class="mt-2 text-[0.9375rem] leading-relaxed text-[var(--muted-foreground)]">{provider.note}</p>
+            </div>
+          ))
+        }
+
+        <h3 class="mt-10 text-lg font-semibold tracking-[-0.01em]">{s.oidc.notesTitle}</h3>
+        <ul class="mt-4 list-disc space-y-2 pl-5 leading-relaxed text-[var(--muted-foreground)]">
+          {s.oidc.notes.map((note) => <li>{note}</li>)}
         </ul>
       </section>
 

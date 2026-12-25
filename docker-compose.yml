@@ -17,6 +17,11 @@ services:
       # Single sign-on behind a forward-auth proxy (Authelia, Authentik, oauth2-proxy...). See the README.
       # - AUTH_PROXY_HEADER=Remote-User
       # - AUTH_PROXY_ALLOWED_IPS=172.18.0.0/16
+      # Or a "Sign in with..." button for an OpenID Connect provider. See the README.
+      # - AUTH_OIDC_ISSUER=https://auth.example.com/application/o/tagr/
+      # - AUTH_OIDC_ID=your-client-id
+      # - AUTH_OIDC_SECRET=your-client-secret
+      # - AUTH_OIDC_NAME=Authentik
     volumes:
       - sqlite_data:/data
       # Mount your music folder into the container:
