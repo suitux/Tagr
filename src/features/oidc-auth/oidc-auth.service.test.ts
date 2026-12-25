@@ -29,7 +29,7 @@ function configure(env: Record<string, string> = {}) {
   resetOidcConfigForTests()
 }
 
-const LINKED_SUBJECT = 'https://auth.example.com|s1'
+const LINKED_SUBJECT = 'https://auth.example.com/|s1'
 
 const alice = { id: 7, username: 'alice', role: 'tagger', password: 'hash', oidcSubject: null }
 
@@ -106,6 +106,16 @@ describe('resolveOidcUser', () => {
     expect(repository.findUserByOidcSubject).toHaveBeenCalledWith(LINKED_SUBJECT)
     expect(repository.findUserByUsername).not.toHaveBeenCalled()
   })
+
+  it.each(['https://auth.example.com', 'https://auth.example.com/'])(
+    'finds the linked account when the issuer is written as %s',
+    async issuer => {
+      configure({ AUTH_OIDC_ISSUER: issuer })
+      await resolveOidcUser({ sub: 's1', preferred_username: 'alice' })
+
+      expect(repository.findUserByOidcSubject).toHaveBeenCalledWith(LINKED_SUBJECT)
+    }
+  )
 
   it('does not take the same subject of another provider for the linked one', async () => {
     configure({ AUTH_OIDC_ISSUER: 'https://new.example.com' })

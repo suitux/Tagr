@@ -46,9 +46,12 @@ function isEmailVerified({ email_verified: verified }: OidcClaims): boolean {
   return verified === true || verified === 'true'
 }
 
-/** `sub` is only unique within its issuer: after a change of provider the same one may be somebody else. */
+/**
+ * `sub` is only unique within its issuer: after a change of provider the same one may be somebody else. The issuer is
+ * normalized the way discovery compares it, so adding or removing the final slash of a bare host keeps the links.
+ */
 function buildLinkedSubject({ issuer }: OidcConfig, subject: string): string {
-  return `${issuer}|${subject}`
+  return `${new URL(issuer).href}|${subject}`
 }
 
 function reject(reason: string): null {
