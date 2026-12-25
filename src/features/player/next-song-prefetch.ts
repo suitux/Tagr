@@ -10,6 +10,8 @@ export const PREFETCH_MAX_BYTES = 25 * 1024 * 1024
 export const PREFETCH_AFTER_SECONDS = 10
 /** The preload must not starve the song that is playing: it waits until that one has this much ahead. */
 const COMFORTABLE_BUFFER_SECONDS = 30
+/** A connection that dropped may be back in a moment; an answer from the server is not going to change. */
+const NETWORK_RETRY_MS = 30_000
 
 export interface PrefetchedSong {
   songId: number
@@ -21,6 +23,11 @@ export interface PrefetchedSong {
 
 let inFlight: { songId: number; controller: AbortController } | null = null
 let ready: PrefetchedSong | null = null
+/**
+ * The song whose preload did not work out, and until when it is left alone. The caller asks again
+ * every second for as long as the song stays next: without this each of those would be a request.
+ */
+let givenUp: { songId: number; until: number } | null = null
 
 /** What preloading `song` would download, or null when that cannot be told beforehand. */
 export function expectedPrefetchBytes(song: Song, wantsOpus: boolean): number | null {
@@ -46,12 +53,15 @@ export function hasComfortableBuffer(audio: HTMLAudioElement): boolean {
 /**
  * Downloads `song` whole, so that playing it next starts from memory instead of from the network.
  * Asking twice for the same song does nothing; asking for another one drops what was there.
+ * A song the server would not hand over (error, or bigger than what fits here) is not asked for
+ * again while it stays next; one lost to the network is, after a while.
  *
  * With transcoding on, the request waits for a transcode that is not made yet (`wait`): nobody is
  * listening to this song, and it is how the server gets it ready in time.
  */
 export async function prefetchSong(song: Song): Promise<void> {
   if (ready?.songId === song.id || inFlight?.songId === song.id) return
+  if (givenUp?.songId === song.id && Date.now() < givenUp.until) return
   cancelPrefetch()
 
   const wantsOpus = wantsOpusStream(song)
@@ -77,6 +87,7 @@ export async function prefetchSong(song: Song): Promise<void> {
     const tooBig = announced > 0 ? announced > PREFETCH_MAX_BYTES : format !== (wantsOpus ? 'opus' : 'original')
 
     if (!response.ok || tooBig) {
+      givenUp = { songId: song.id, until: Infinity }
       controller.abort()
       return
     }
@@ -92,7 +103,9 @@ export async function prefetchSong(song: Song): Promise<void> {
       format
     }
   } catch {
-    // Aborted, offline, or the song is gone: it will simply be streamed when its turn comes
+    // Offline or cut off half way: it will simply be streamed when its turn comes, unless the network
+    // is back before that. Aborted means cancelled from outside, which is not a failure.
+    if (!controller.signal.aborted) givenUp = { songId: song.id, until: Date.now() + NETWORK_RETRY_MS }
   } finally {
     if (inFlight?.controller === controller) inFlight = null
   }
@@ -100,6 +113,8 @@ export async function prefetchSong(song: Song): Promise<void> {
 
 /** Stops the download in progress and frees what was preloaded, unless it is for `keepSongId`. */
 export function cancelPrefetch(keepSongId?: number): void {
+  if (givenUp && givenUp.songId !== keepSongId) givenUp = null
+
   if (inFlight && inFlight.songId !== keepSongId) {
     inFlight.controller.abort()
     inFlight = null

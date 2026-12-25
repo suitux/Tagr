@@ -4,7 +4,10 @@ interface PlaybackSession extends PlaybackSessionStats {
   songId: number
 }
 
-/** Enough for every song a busy instance has playing or buffered at once; the oldest make room. */
+/**
+ * Enough for every song a busy instance has playing or buffered at once. The plays that have gone
+ * longest without asking for anything make room.
+ */
 const MAX_SESSIONS = 500
 
 const globalForSessions = globalThis as unknown as { __playbackSessions?: Map<string, PlaybackSession> }
@@ -22,9 +25,26 @@ function sessionKey(playId: string, songId: number): string {
   return `${songId}:${playId}`
 }
 
+/**
+ * The session of a play that is asking for more, moved to the back of the eviction line: a song
+ * paused for an hour must not lose its format because 500 others started in the meantime.
+ */
+function touchSession(key: string): PlaybackSession | undefined {
+  const sessions = getSessions()
+  const session = sessions.get(key)
+
+  if (session) {
+    // A Map iterates in insertion order, which is what the eviction goes by
+    sessions.delete(key)
+    sessions.set(key, session)
+  }
+
+  return session
+}
+
 /** What an earlier request of this same play was served, so every range of one play gets the same bytes. */
 export function getPlaybackSessionFormat(playId: string, songId: number): AudioFormat | null {
-  return getSessions().get(sessionKey(playId, songId))?.format ?? null
+  return touchSession(sessionKey(playId, songId))?.format ?? null
 }
 
 /**
@@ -34,7 +54,7 @@ export function getPlaybackSessionFormat(playId: string, songId: number): AudioF
 export function trackPlaybackRequest(playId: string, songId: number, format: AudioFormat): (bytes: number) => void {
   const sessions = getSessions()
   const key = sessionKey(playId, songId)
-  let session = sessions.get(key)
+  let session = touchSession(key)
 
   if (!session) {
     session = { songId, format, requests: 0, bytes: 0 }

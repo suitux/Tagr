@@ -113,6 +113,62 @@ describe('next song prefetch', () => {
     expect(takePrefetched(2)).toBeNull()
   })
 
+  it('does not ask again for a song the server would not hand over', async () => {
+    fetchMock.mockImplementation(async () => audioResponse(100, 'original', 500))
+    const { prefetchSong } = await loadModule()
+
+    await prefetchSong(song(2))
+    await prefetchSong(song(2))
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+
+    // The transcode failed and the original came back instead: every retry would start that download again
+    wantsOpus.value = true
+    fetchMock.mockImplementation(async () => audioResponse(40 * MB, 'original'))
+    await prefetchSong(song(3, { fileSize: 40 * MB, lossless: true }))
+    await prefetchSong(song(3, { fileSize: 40 * MB, lossless: true }))
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('tries a song given up on again once it becomes next anew', async () => {
+    fetchMock.mockImplementation(async () => audioResponse(100, 'original', 500))
+    const { prefetchSong, cancelPrefetch, takePrefetched } = await loadModule()
+    await prefetchSong(song(2))
+
+    // Still next: nothing changes
+    cancelPrefetch(2)
+    await prefetchSong(song(2))
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+
+    // Something else was next (or started playing) in between
+    cancelPrefetch(3)
+    fetchMock.mockImplementation(async () => audioResponse(5 * MB))
+    await prefetchSong(song(2))
+
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(takePrefetched(2)).not.toBeNull()
+  })
+
+  it('waits before retrying a download the network dropped', async () => {
+    vi.useFakeTimers()
+    try {
+      fetchMock.mockRejectedValue(new TypeError('Failed to fetch'))
+      const { prefetchSong, takePrefetched } = await loadModule()
+
+      await prefetchSong(song(2))
+      await prefetchSong(song(2))
+      expect(fetchMock).toHaveBeenCalledTimes(1)
+
+      vi.advanceTimersByTime(30_000)
+      fetchMock.mockImplementation(async () => audioResponse(5 * MB))
+      await prefetchSong(song(2))
+
+      expect(fetchMock).toHaveBeenCalledTimes(2)
+      expect(takePrefetched(2)).not.toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('does nothing when the same song is asked for again', async () => {
     const { prefetchSong } = await loadModule()
 

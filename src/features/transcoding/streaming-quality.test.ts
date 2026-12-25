@@ -81,6 +81,22 @@ describe('streaming quality', () => {
     expect(wantsOpusStream(lossless)).toBe(false)
   })
 
+  it('stops asking for Opus once the server has said it cannot transcode', async () => {
+    const { useStreamingQualityStore, wantsOpusStream } = await loadModule()
+    useStreamingQualityStore.getState().setQuality('always')
+
+    // Not heard from yet: asking is harmless, the server answers with the original
+    expect(wantsOpusStream(lossless)).toBe(true)
+
+    useStreamingQualityStore.getState().setServerAvailable(false)
+    expect(wantsOpusStream(lossless)).toBe(false)
+    // The choice itself is kept for when the server can again
+    expect(useStreamingQualityStore.getState().quality).toBe('always')
+
+    useStreamingQualityStore.getState().setServerAvailable(true)
+    expect(wantsOpusStream(lossless)).toBe(true)
+  })
+
   it('never asks for Opus on a browser that cannot play it', async () => {
     stubOpusSupport(false)
     const { useStreamingQualityStore, wantsOpusStream } = await loadModule()

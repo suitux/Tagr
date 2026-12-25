@@ -24,7 +24,14 @@ function saveQuality(quality: StreamingQuality) {
 
 interface StreamingQualityState {
   quality: StreamingQuality
+  /**
+   * Whether the server can transcode, as it last said (`useTranscodingAvailabilitySync`). Null until
+   * it has answered: it is then taken to be able to, since asking a server that cannot only costs a
+   * URL the browser does not cache.
+   */
+  serverAvailable: boolean | null
   setQuality: (quality: StreamingQuality) => void
+  setServerAvailable: (available: boolean) => void
 }
 
 /**
@@ -33,10 +40,12 @@ interface StreamingQualityState {
  */
 export const useStreamingQualityStore = create<StreamingQualityState>(set => ({
   quality: loadQuality(),
+  serverAvailable: null,
   setQuality: quality => {
     saveQuality(quality)
     set({ quality })
-  }
+  },
+  setServerAvailable: serverAvailable => set({ serverAvailable })
 }))
 
 let opusSupport: boolean | undefined
@@ -48,11 +57,16 @@ export function canPlayOpus(): boolean {
   return opusSupport
 }
 
-/** Whether the setting, right now on this network, means asking for transcodes at all. */
+/**
+ * Whether the setting, right now on this network, means asking for transcodes at all. Not on a
+ * server that has said it cannot make them: the stored choice outlives `TRANSCODE_CACHE_MAX_MB=0`,
+ * and Settings shows "Original" there.
+ */
 export function isTranscodedStreamingActive(
   quality: StreamingQuality = useStreamingQualityStore.getState().quality
 ): boolean {
   if (quality === 'original' || !canPlayOpus()) return false
+  if (useStreamingQualityStore.getState().serverAvailable === false) return false
   return quality === 'always' || isMeteredConnection()
 }
 
