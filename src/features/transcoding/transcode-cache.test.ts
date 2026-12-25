@@ -9,11 +9,16 @@ import {
   type CacheEntry
 } from './transcode-cache'
 
+const mockGetAppProperty = vi.hoisted(() => vi.fn())
+
+vi.mock('@/features/config/app-properties.repository', () => ({ getAppProperty: mockGetAppProperty }))
+
 const MB = 1024 * 1024
 
 describe('transcode cache', () => {
   beforeEach(() => {
     vi.unstubAllEnvs()
+    mockGetAppProperty.mockReset().mockResolvedValue(null)
   })
 
   describe('getTranscodeCacheDir', () => {
@@ -29,25 +34,45 @@ describe('transcode cache', () => {
   })
 
   describe('getTranscodeCacheMaxBytes', () => {
-    it('defaults to 2 GB', () => {
+    it('defaults to 2 GB', async () => {
       vi.stubEnv('TRANSCODE_CACHE_MAX_MB', '')
-      expect(getTranscodeCacheMaxBytes()).toBe(2048 * MB)
+      expect(await getTranscodeCacheMaxBytes()).toBe(2048 * MB)
     })
 
-    it('reads the env var, where 0 means off', () => {
+    it('reads the env var, where 0 means off', async () => {
       vi.stubEnv('TRANSCODE_CACHE_MAX_MB', '500')
-      expect(getTranscodeCacheMaxBytes()).toBe(500 * MB)
+      expect(await getTranscodeCacheMaxBytes()).toBe(500 * MB)
       vi.stubEnv('TRANSCODE_CACHE_MAX_MB', '0')
-      expect(getTranscodeCacheMaxBytes()).toBe(0)
+      expect(await getTranscodeCacheMaxBytes()).toBe(0)
     })
 
-    it('falls back to the default for nonsense', () => {
+    it('falls back to the default for nonsense', async () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
       vi.stubEnv('TRANSCODE_CACHE_MAX_MB', 'lots')
-      expect(getTranscodeCacheMaxBytes()).toBe(2048 * MB)
+      expect(await getTranscodeCacheMaxBytes()).toBe(2048 * MB)
       vi.stubEnv('TRANSCODE_CACHE_MAX_MB', '-5')
-      expect(getTranscodeCacheMaxBytes()).toBe(2048 * MB)
+      expect(await getTranscodeCacheMaxBytes()).toBe(2048 * MB)
       warn.mockRestore()
+    })
+  })
+
+  describe('getTranscodeCacheMaxBytes with a limit set by an admin', () => {
+    it('goes by it instead of the env var', async () => {
+      vi.stubEnv('TRANSCODE_CACHE_MAX_MB', '500')
+      mockGetAppProperty.mockResolvedValue('7.5')
+      expect(await getTranscodeCacheMaxBytes()).toBe(7.5 * 1024 * MB)
+    })
+
+    it('stays off with TRANSCODE_CACHE_MAX_MB=0', async () => {
+      vi.stubEnv('TRANSCODE_CACHE_MAX_MB', '0')
+      mockGetAppProperty.mockResolvedValue('7.5')
+      expect(await getTranscodeCacheMaxBytes()).toBe(0)
+    })
+
+    it.each(['', '0', '-1', 'lots', '1e9'])('ignores a stored %j', async stored => {
+      vi.stubEnv('TRANSCODE_CACHE_MAX_MB', '')
+      mockGetAppProperty.mockResolvedValue(stored)
+      expect(await getTranscodeCacheMaxBytes()).toBe(2048 * MB)
     })
   })
 

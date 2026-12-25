@@ -233,6 +233,30 @@ describe('transcode.service', () => {
     })
   })
 
+  describe('setTranscodeCacheMaxGb', () => {
+    it('saves the limit and removes at once what no longer fits', async () => {
+      const { setTranscodeCacheMaxGb } = await loadService()
+      const transcodesDir = path.join(dir, 'transcodes')
+      fs.mkdirSync(transcodesDir)
+      // Sparse files: 400 MB each that take no disk
+      for (const [index, name] of ['old', 'mid', 'new'].entries()) {
+        const file = path.join(transcodesDir, `${name}.opus`)
+        fs.writeFileSync(file, '')
+        fs.truncateSync(file, 400 * 1024 * 1024)
+        fs.utimesSync(file, 1000 + index, 1000 + index)
+      }
+      const properties = new Map<string, string>()
+      mockSetAppProperty.mockImplementation(async (key: string, value: string) => void properties.set(key, value))
+      mockGetAppProperty.mockImplementation(async (key: string) => properties.get(key) ?? null)
+
+      const summary = await setTranscodeCacheMaxGb(1)
+
+      expect(properties.get('transcodeCacheMaxGb')).toBe('1')
+      expect(summary).toEqual({ files: 2, bytes: 800 * 1024 * 1024, maxBytes: 1024 * 1024 * 1024 })
+      expect(fs.readdirSync(transcodesDir).sort()).toEqual(['mid.opus', 'new.opus'])
+    })
+  })
+
   describe('transcoding use', () => {
     it('is recorded once a day', async () => {
       const { markTranscodingUsed, TRANSCODING_LAST_USED_KEY } = await loadService()

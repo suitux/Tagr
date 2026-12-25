@@ -12,7 +12,8 @@ const mocks = vi.hoisted(() => ({
   canPlayOpus: true,
   canDetectNetworkType: true,
   confirm: vi.fn(),
-  clearCache: vi.fn()
+  clearCache: vi.fn(),
+  updateLimit: vi.fn()
 }))
 
 vi.mock('next-auth/react', () => ({
@@ -25,7 +26,8 @@ vi.mock('@/contexts/alert-dialog-context', () => ({
 
 vi.mock('@/features/transcoding/hooks/use-transcoding', () => ({
   useTranscodingInfo: () => ({ data: mocks.info, isLoading: !mocks.info }),
-  useClearTranscodeCache: () => ({ mutate: mocks.clearCache, isPending: false })
+  useClearTranscodeCache: () => ({ mutate: mocks.clearCache, isPending: false }),
+  useUpdateTranscodeCacheLimit: () => ({ mutate: mocks.updateLimit, isPending: false })
 }))
 
 vi.mock('@/features/player/network-info', () => ({
@@ -114,6 +116,7 @@ describe('StreamingSettings', () => {
     renderSettings()
 
     expect(screen.queryByText('streaming.settings.cacheTitle')).not.toBeInTheDocument()
+    expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument()
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
   })
 
@@ -133,6 +136,51 @@ describe('StreamingSettings', () => {
     renderSettings({ ...AVAILABLE, cache: { ...CACHE, files: 0, bytes: 0 } }, 'admin')
 
     expect(screen.getByRole('button', { name: 'streaming.settings.clearCache' })).toBeDisabled()
+  })
+
+  describe('the cache limit', () => {
+    const input = () => screen.getByRole('spinbutton', { name: 'streaming.settings.limitLabel' })
+    const save = () => screen.getByRole('button', { name: 'common.save' })
+
+    it('shows the current limit and saves another one', async () => {
+      const user = renderSettings({ ...AVAILABLE, cache: CACHE }, 'admin')
+      expect(input()).toHaveValue(2)
+      expect(save()).toBeDisabled()
+
+      await user.clear(input())
+      await user.type(input(), '10')
+      await user.click(save())
+
+      expect(mocks.confirm).not.toHaveBeenCalled()
+      expect(mocks.updateLimit).toHaveBeenCalledWith(10, expect.anything())
+    })
+
+    it('asks first when songs would have to go', async () => {
+      const user = renderSettings({ ...AVAILABLE, cache: { ...CACHE, bytes: 1.5 * 1024 ** 3 } }, 'admin')
+
+      await user.clear(input())
+      await user.type(input(), '1')
+      await user.click(save())
+
+      expect(mocks.updateLimit).not.toHaveBeenCalled()
+      mocks.confirm.mock.calls[0][0].action.onClick()
+      expect(mocks.updateLimit).toHaveBeenCalledWith(1, expect.anything())
+    })
+
+    it.each(['0', '0.4', '10001'])('does not take %s', async value => {
+      const user = renderSettings({ ...AVAILABLE, cache: CACHE }, 'admin')
+
+      await user.clear(input())
+      expect(save()).toBeDisabled()
+      await user.type(input(), value)
+
+      expect(save()).toBeDisabled()
+    })
+
+    it('is not there while the server has transcoding turned off', () => {
+      renderSettings({ status: { available: false, reason: 'disabled' }, cache: { ...CACHE, maxBytes: 0 } }, 'admin')
+      expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument()
+    })
   })
 
   it('lets an admin turn the playback diagnostics on for this device', async () => {

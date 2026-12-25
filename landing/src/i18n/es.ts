@@ -618,7 +618,7 @@ export const es: Dict = {
           {
             name: 'TRANSCODE_CACHE_MAX_MB',
             required: 'No',
-            desc: 'Espacio en disco, en megabytes, para las versiones ligeras en Opus que se preparan para el streaming con datos móviles. Por defecto 2048. Con 0 se desactiva la transcodificación.',
+            desc: 'Espacio en disco, en megabytes, para las versiones ligeras en Opus que se preparan para el streaming con datos móviles. Por defecto 2048. Si un administrador fija un límite en Ajustes → Streaming, manda ese. Con 0 se desactiva la transcodificación.',
             example: '4096',
           },
           {
@@ -645,7 +645,7 @@ export const es: Dict = {
         title: 'Streaming con datos móviles',
         p1: 'Por defecto el reproductor recibe cada canción tal como está en el disco. En un móvil eso son 40 MB de FLAC por pista, así que cada dispositivo puede pedir una versión ligera: abre Ajustes, luego Streaming, y elige Automática (ligera con datos móviles, original con wifi) o Siempre ligera. La elección se guarda solo en ese navegador, de modo que el ordenador sigue con el original mientras el móvil ahorra datos. Automática depende de que el navegador distinga los datos móviles del wifi, cosa que hoy solo hace Chrome en Android. En el resto, elige Siempre ligera.',
         p2: 'La versión ligera es Opus a 128 kbps, creada en el servidor con ffmpeg, que ya viene en la imagen de Docker. Solo se convierten los archivos sin pérdida y los que tienen más de 256 kbps. Un MP3 normal se envía tal cual, porque volver a convertirlo quitaría calidad sin ahorrar nada. Tus archivos nunca se modifican, y las descargas y los enlaces compartidos reciben siempre el original.',
-        p3: 'Cada conversión se guarda en /data/transcodes, junto a la base de datos, así que una canción se convierte una sola vez. La primera vez que suena puede que aún se envíe tal como está mientras se prepara su versión ligera para la próxima. La caché ocupa 2 GB salvo que TRANSCODE_CACHE_MAX_MB diga otra cosa, y las canciones que hace más tiempo que no suenan dejan sitio cuando se llena. Un administrador puede ver su tamaño y vaciarla desde la misma página de ajustes. Pon TRANSCODE_CACHE_MAX_MB a 0 para desactivar la transcodificación en todo el servidor.',
+        p3: 'Cada conversión se guarda en /data/transcodes, junto a la base de datos, así que una canción se convierte una sola vez. La primera vez que suena puede que aún se envíe tal como está mientras se prepara su versión ligera para la próxima. La caché ocupa 2 GB como máximo por defecto, y las canciones que hace más tiempo que no suenan dejan sitio cuando se llena. Un administrador puede ver su tamaño, cambiar su límite y vaciarla desde la misma página de ajustes. Pon TRANSCODE_CACHE_MAX_MB a 0 para desactivar la transcodificación en todo el servidor.',
       },
       updating: {
         title: 'Actualizar',

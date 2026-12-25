@@ -37,6 +37,20 @@ export function useTranscodingAvailabilitySync() {
   }, [available, setServerAvailable])
 }
 
+export function useUpdateTranscodeCacheLimit() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async (maxGb: number) => {
+      const { data } = await api.put<{ success: true; cache: TranscodeCacheSummary }>('/transcoding/cache', { maxGb })
+      return data.cache
+    },
+    onSuccess: cache => {
+      queryClient.setQueryData(transcodingQueryOptions.queryKey, info => (info ? { ...info, cache } : info))
+    }
+  })
+}
+
 export function useClearTranscodeCache() {
   const queryClient = useQueryClient()
 

@@ -616,7 +616,7 @@ export const en = {
           {
             name: 'TRANSCODE_CACHE_MAX_MB',
             required: 'No',
-            desc: 'Disk space, in megabytes, for the lighter Opus versions of songs made for streaming on mobile data. Defaults to 2048. 0 turns transcoding off.',
+            desc: 'Disk space, in megabytes, for the lighter Opus versions of songs made for streaming on mobile data. Defaults to 2048. A limit set by an admin in Settings → Streaming takes precedence. 0 turns transcoding off.',
             example: '4096',
           },
           {
@@ -643,7 +643,7 @@ export const en = {
         title: 'Streaming on mobile data',
         p1: 'By default the player gets every song exactly as it is on disk. On a phone that means a 40 MB FLAC per track, so each device can ask for a lighter version instead: open Settings, then Streaming, and choose Automatic (lighter on mobile data, original on Wi-Fi) or Always lighter. The choice is saved in that browser only, so a desktop keeps the original while a phone saves data. Automatic depends on the browser telling mobile data from Wi-Fi, which today only Chrome on Android does. Elsewhere, pick Always lighter.',
         p2: 'The lighter version is Opus at 128 kbps, made on the server with ffmpeg, which the Docker image includes. Only lossless files and lossy ones above 256 kbps are converted. An ordinary MP3 is sent as it is, because converting it again would cost quality and save nothing. Your files are never modified, and downloads and shared links always get the original.',
-        p3: 'Each transcode is kept in /data/transcodes, next to the database, so a song is converted once. The first time a song is played it may still be sent as it is while its lighter version is prepared for the next time. The cache holds 2 GB unless TRANSCODE_CACHE_MAX_MB says otherwise, and the songs played longest ago make room when it fills up. An admin can see its size and empty it from the same settings page. Set TRANSCODE_CACHE_MAX_MB to 0 to turn transcoding off for the whole server.',
+        p3: 'Each transcode is kept in /data/transcodes, next to the database, so a song is converted once. The first time a song is played it may still be sent as it is while its lighter version is prepared for the next time. The cache holds 2 GB by default, and the songs played longest ago make room when it fills up. An admin can see its size, change its limit and empty it from the same settings page. Set TRANSCODE_CACHE_MAX_MB to 0 to turn transcoding off for the whole server.',
       },
       updating: {
         title: 'Updating',

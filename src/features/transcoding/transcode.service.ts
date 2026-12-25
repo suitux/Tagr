@@ -2,12 +2,17 @@ import { spawn, type ChildProcess } from 'child_process'
 import fs from 'fs'
 import { getAppProperty, setAppProperty } from '@/features/config/app-properties.repository'
 import { SEVEN_DAYS_MS } from '@/lib/date'
-import { TRANSCODE_BITRATE_KBPS, type TranscodeCacheSummary, type TranscodingStatus } from './domain'
+import {
+  TRANSCODE_BITRATE_KBPS,
+  TRANSCODE_CACHE_MAX_GB_KEY,
+  type TranscodeCacheSummary,
+  type TranscodingStatus
+} from './domain'
 import {
   enforceCacheLimit,
   getCacheSummary,
   getTranscodeCacheDir,
-  getTranscodeCacheMaxBytes,
+  isTranscodingDisabled,
   removeAllCacheFiles,
   removeStalePartials,
   touchCacheFile,
@@ -91,7 +96,7 @@ function hasOpusEncoder(): Promise<boolean> {
 }
 
 export async function getTranscodingStatus(): Promise<TranscodingStatus> {
-  if (getTranscodeCacheMaxBytes() === 0) return { available: false, reason: 'disabled' }
+  if (isTranscodingDisabled()) return { available: false, reason: 'disabled' }
   if (!(await hasOpusEncoder())) return { available: false, reason: 'ffmpegMissing' }
   return { available: true, reason: null }
 }
@@ -337,12 +342,20 @@ export async function clearTranscodeCache(): Promise<TranscodeCacheSummary> {
 
 export { getCacheSummary as getTranscodeCacheSummary }
 
+/** Sets how much disk the cache may take. A lower limit applies right away. Only an admin asks for this. */
+export async function setTranscodeCacheMaxGb(maxGb: number): Promise<TranscodeCacheSummary> {
+  await setAppProperty(TRANSCODE_CACHE_MAX_GB_KEY, String(maxGb))
+  // Turned off: what is on disk stays until an admin clears it
+  if (!isTranscodingDisabled()) await enforceCacheLimit()
+  return getCacheSummary()
+}
+
 /** Daily: keeps the cache under its limit (it may have been lowered) and drops abandoned partial files. */
 export async function runTranscodeMaintenance(): Promise<void> {
   try {
     await removeStalePartials(STALE_PARTIAL_MS)
     // Turned off: what is on disk stays until an admin clears it
-    if (getTranscodeCacheMaxBytes() > 0) await enforceCacheLimit()
+    if (!isTranscodingDisabled()) await enforceCacheLimit()
   } catch (error) {
     console.error('Transcode cache maintenance failed:', error)
   }

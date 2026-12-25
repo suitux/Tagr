@@ -9,6 +9,17 @@ export const TRANSCODE_MIN_LOSSY_BITRATE = 256_000
 
 export const DEFAULT_TRANSCODE_CACHE_MAX_MB = 2048
 
+/** `AppProperty` with the cache limit an admin chose, in GB. Without it the env var or the default applies. */
+export const TRANSCODE_CACHE_MAX_GB_KEY = 'transcodeCacheMaxGb'
+export const BYTES_PER_GB = 1024 * 1024 * 1024
+/** Turning transcoding off is the env var's job (`0`), so the setting has a floor. */
+export const TRANSCODE_CACHE_MIN_GB = 0.5
+export const TRANSCODE_CACHE_MAX_GB = 10_000
+
+export function isTranscodeCacheGb(value: unknown): value is number {
+  return typeof value === 'number' && value >= TRANSCODE_CACHE_MIN_GB && value <= TRANSCODE_CACHE_MAX_GB
+}
+
 /**
  * Per-device choice of what the player asks the server for:
  * - `original`: the file as it is (the default: nothing is transcoded until someone asks for it)

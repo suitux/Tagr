@@ -1,7 +1,15 @@
 import { createHash } from 'crypto'
 import fs from 'fs'
 import path from 'path'
-import { DEFAULT_TRANSCODE_CACHE_MAX_MB, TRANSCODE_BITRATE_KBPS, type TranscodeCacheSummary } from './domain'
+import { getAppProperty } from '@/features/config/app-properties.repository'
+import {
+  BYTES_PER_GB,
+  DEFAULT_TRANSCODE_CACHE_MAX_MB,
+  isTranscodeCacheGb,
+  TRANSCODE_BITRATE_KBPS,
+  TRANSCODE_CACHE_MAX_GB_KEY,
+  type TranscodeCacheSummary
+} from './domain'
 
 const CACHE_FOLDER_NAME = 'transcodes'
 const CACHE_EXTENSION = '.opus'
@@ -30,8 +38,8 @@ export function getTranscodeCacheDir(): string {
 
 let warnedAboutMaxBytes: string | undefined
 
-/** `TRANSCODE_CACHE_MAX_MB`, in bytes. `0` turns transcoding off for the whole instance. */
-export function getTranscodeCacheMaxBytes(): number {
+/** `TRANSCODE_CACHE_MAX_MB`, in bytes: the limit until an admin sets one. */
+function getEnvCacheMaxBytes(): number {
   const raw = process.env.TRANSCODE_CACHE_MAX_MB?.trim()
   const megabytes = raw ? Number(raw) : DEFAULT_TRANSCODE_CACHE_MAX_MB
 
@@ -45,6 +53,19 @@ export function getTranscodeCacheMaxBytes(): number {
   }
 
   return Math.floor(megabytes * 1024 * 1024)
+}
+
+/** `TRANSCODE_CACHE_MAX_MB=0`, which turns transcoding off for the whole instance whatever the setting says. */
+export function isTranscodingDisabled(): boolean {
+  return getEnvCacheMaxBytes() === 0
+}
+
+/** What an admin set in Settings, or else the env var, or else the default. */
+export async function getTranscodeCacheMaxBytes(): Promise<number> {
+  if (isTranscodingDisabled()) return 0
+
+  const stored = Number(await getAppProperty(TRANSCODE_CACHE_MAX_GB_KEY))
+  return isTranscodeCacheGb(stored) ? Math.floor(stored * BYTES_PER_GB) : getEnvCacheMaxBytes()
 }
 
 /**
@@ -105,7 +126,7 @@ export function pickEvictions(entries: CacheEntry[], maxBytes: number): CacheEnt
 }
 
 export async function enforceCacheLimit(): Promise<void> {
-  const evictions = pickEvictions(await listCacheEntries(), getTranscodeCacheMaxBytes())
+  const evictions = pickEvictions(await listCacheEntries(), await getTranscodeCacheMaxBytes())
   await Promise.all(evictions.map(entry => fs.promises.rm(entry.path, { force: true })))
 }
 
@@ -114,7 +135,7 @@ export async function getCacheSummary(): Promise<TranscodeCacheSummary> {
   return {
     files: entries.length,
     bytes: entries.reduce((sum, entry) => sum + entry.size, 0),
-    maxBytes: getTranscodeCacheMaxBytes()
+    maxBytes: await getTranscodeCacheMaxBytes()
   }
 }
 

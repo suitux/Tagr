@@ -2,10 +2,12 @@
 
 import { Loader2Icon, Trash2Icon } from 'lucide-react'
 import { toast } from 'sonner'
+import { useState, type FormEvent } from 'react'
 import { useSession } from 'next-auth/react'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Separator } from '@/components/ui/separator'
@@ -13,16 +15,90 @@ import { useAlertDialog } from '@/contexts/alert-dialog-context'
 import { canDetectNetworkType } from '@/features/player/network-info'
 import { usePlaybackDiagnosticsStore } from '@/features/player/playback-diagnostics'
 import {
+  BYTES_PER_GB,
   isStreamingQuality,
+  isTranscodeCacheGb,
   STREAMING_QUALITIES,
   TRANSCODE_BITRATE_KBPS,
+  TRANSCODE_CACHE_MAX_GB,
+  TRANSCODE_CACHE_MIN_GB,
   type TranscodeCacheSummary
 } from '@/features/transcoding/domain'
-import { useClearTranscodeCache, useTranscodingInfo } from '@/features/transcoding/hooks/use-transcoding'
+import {
+  useClearTranscodeCache,
+  useTranscodingInfo,
+  useUpdateTranscodeCacheLimit
+} from '@/features/transcoding/hooks/use-transcoding'
 import { canPlayOpus, useStreamingQualityStore } from '@/features/transcoding/streaming-quality'
 import type { UserRole } from '@/features/users/domain'
 import { hasMinimumRole } from '@/features/users/lib/hasMinimumRole'
 import { formatFileSize } from '@/lib/formatters'
+
+/** Admin only: how much disk the transcodes may take. */
+function TranscodeCacheLimitForm({ cache }: { cache: TranscodeCacheSummary }) {
+  const t = useTranslations('streaming.settings')
+  const tCommon = useTranslations('common')
+  const { confirm } = useAlertDialog()
+  const { mutate, isPending } = useUpdateTranscodeCacheLimit()
+  // The env var is in MB, so what is set there may not be a round number of GB
+  const current = String(Number((cache.maxBytes / BYTES_PER_GB).toFixed(2)))
+  const [value, setValue] = useState(current)
+
+  const maxGb = value.trim() === '' ? NaN : Number(value)
+  const isValid = isTranscodeCacheGb(maxGb)
+
+  const save = () => {
+    mutate(maxGb, {
+      onSuccess: () => toast.success(t('limitSavedToast')),
+      onError: error => toast.error(error.message)
+    })
+  }
+
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault()
+    if (!isValid || value === current || isPending) return
+
+    // A lower limit reaches back to what is already in the cache: say how much goes right now
+    const excess = cache.bytes - maxGb * BYTES_PER_GB
+    if (excess <= 0) return save()
+
+    confirm({
+      title: t('limitConfirmTitle'),
+      description: t('limitConfirmDescription', { size: formatFileSize(Math.ceil(excess)) }),
+      cancel: { label: tCommon('cancel') },
+      action: { label: t('limitConfirmAction'), variant: 'destructive', onClick: save }
+    })
+  }
+
+  return (
+    <form className='flex flex-col gap-2' onSubmit={handleSubmit} noValidate>
+      <Label htmlFor='transcode-cache-limit'>{t('limitLabel')}</Label>
+      <div className='flex items-center gap-2'>
+        <Input
+          id='transcode-cache-limit'
+          type='number'
+          inputMode='decimal'
+          min={TRANSCODE_CACHE_MIN_GB}
+          max={TRANSCODE_CACHE_MAX_GB}
+          step={0.5}
+          value={value}
+          onChange={event => setValue(event.target.value)}
+          disabled={isPending}
+          aria-invalid={!isValid}
+          aria-describedby='transcode-cache-limit-help'
+          className='w-28'
+        />
+        <Button type='submit' size='sm' disabled={!isValid || value === current || isPending}>
+          {isPending && <Loader2Icon className='h-4 w-4 animate-spin' />}
+          {tCommon('save')}
+        </Button>
+      </div>
+      <p id='transcode-cache-limit-help' className='text-xs text-muted-foreground'>
+        {t('limitHelp', { min: TRANSCODE_CACHE_MIN_GB, max: TRANSCODE_CACHE_MAX_GB })}
+      </p>
+    </form>
+  )
+}
 
 /** Admin only: what the transcodes take on the server, and the one way to delete them. */
 function TranscodeCacheSection({ cache }: { cache: TranscodeCacheSummary }) {
@@ -59,6 +135,8 @@ function TranscodeCacheSection({ cache }: { cache: TranscodeCacheSummary }) {
         })}
       </p>
       <p className='text-xs text-muted-foreground'>{t('cacheHelp')}</p>
+      {/* 0 is TRANSCODE_CACHE_MAX_MB=0: turned off by whoever runs the server, not from here */}
+      {cache.maxBytes > 0 && <TranscodeCacheLimitForm key={cache.maxBytes} cache={cache} />}
       <Button
         size='sm'
         variant='outline'
