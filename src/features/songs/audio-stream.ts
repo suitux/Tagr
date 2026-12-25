@@ -1,8 +1,11 @@
 import fs from 'fs'
 import path from 'path'
 import { pipeline, Readable, Transform } from 'stream'
+import { promisify } from 'util'
 import { NextResponse } from 'next/server'
 import { MIME_TYPES } from '@/features/songs/domain'
+
+const openFile = promisify(fs.open)
 
 export interface ByteRange {
   start: number
@@ -65,18 +68,33 @@ function toWebStream(fileStream: fs.ReadStream, onBytes?: (bytes: number) => voi
   return Readable.toWeb(counter) as unknown as ReadableStream<Uint8Array>
 }
 
+/**
+ * Opened before answering: once open, a file that is deleted meanwhile (a transcode evicted from the
+ * cache) can still be read to its end. Null when it is not there.
+ */
+async function openAudioFile(filePath: string): Promise<{ fd: number; size: number } | null> {
+  const stat = await fs.promises.stat(filePath).catch(() => null)
+  if (!stat?.isFile()) return null
+
+  const fd = await openFile(filePath, 'r').catch((error: NodeJS.ErrnoException) => {
+    if (error.code === 'ENOENT') return null
+    throw error
+  })
+  return fd === null ? null : { fd, size: stat.size }
+}
+
 export async function streamAudioFile(
   filePath: string,
   rangeHeader: string | null,
   options: AudioStreamOptions = {}
 ): Promise<NextResponse> {
-  const stat = await fs.promises.stat(filePath).catch(() => null)
+  const file = await openAudioFile(filePath)
 
-  if (!stat?.isFile()) {
+  if (!file) {
     return NextResponse.json({ success: false, error: 'File not found on disk' }, { status: 404 })
   }
 
-  const fileSize = stat.size
+  const { fd, size: fileSize } = file
   const contentType =
     options.contentType ?? MIME_TYPES[path.extname(filePath).toLowerCase()] ?? 'application/octet-stream'
   const baseHeaders = {
@@ -89,11 +107,12 @@ export async function streamAudioFile(
   const range = parseByteRange(rangeHeader, fileSize)
 
   if (range === 'unsatisfiable') {
+    fs.close(fd, () => undefined)
     return new NextResponse(null, { status: 416, headers: { 'Content-Range': `bytes */${fileSize}` } })
   }
 
   if (range) {
-    const stream = fs.createReadStream(filePath, { start: range.start, end: range.end })
+    const stream = fs.createReadStream(filePath, { fd, start: range.start, end: range.end })
 
     return new NextResponse(toWebStream(stream, options.onBytes), {
       status: 206,
@@ -105,7 +124,7 @@ export async function streamAudioFile(
     })
   }
 
-  return new NextResponse(toWebStream(fs.createReadStream(filePath), options.onBytes), {
+  return new NextResponse(toWebStream(fs.createReadStream(filePath, { fd, start: 0 }), options.onBytes), {
     headers: { ...baseHeaders, 'Content-Length': String(fileSize) }
   })
 }

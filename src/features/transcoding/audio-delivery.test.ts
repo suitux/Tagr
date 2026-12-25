@@ -23,7 +23,9 @@ describe('resolveAudioDelivery', () => {
   let playCount = 0
 
   const nextPlayId = () => `play-test-${++playCount}`
-  const opusRequest = (overrides: Partial<{ wait: boolean; playId: string | null }> = {}) => ({
+  const opusRequest = (
+    overrides: Partial<{ wait: boolean; playId: string | null; rangeStart: number | null }> = {}
+  ) => ({
     wantsOpus: true,
     wait: false,
     playId: nextPlayId(),
@@ -70,6 +72,7 @@ describe('resolveAudioDelivery', () => {
 
     expect(delivery).toMatchObject({ filePath: song.filePath, format: 'original', outcome: 'miss' })
     expect(service.ensureTranscoded).toHaveBeenCalledTimes(1)
+    expect(service.ensureTranscoded).toHaveBeenCalledWith(expect.anything(), song.channels, { background: true })
     expect(service.markTranscodingUsed).not.toHaveBeenCalled()
   })
 
@@ -123,6 +126,42 @@ describe('resolveAudioDelivery', () => {
     const delivery = await resolveAudioDelivery(song, opusRequest({ playId }))
 
     expect(delivery).toMatchObject({ filePath: CACHED, format: 'opus', outcome: 'made' })
+  })
+
+  describe('a play the server no longer remembers (restarted since it began)', () => {
+    let transcodePath: string
+
+    beforeAll(() => {
+      transcodePath = path.join(dir, 'song.opus')
+      fs.writeFileSync(transcodePath, Buffer.alloc(1000))
+    })
+
+    beforeEach(() => {
+      service.findCachedTranscode.mockResolvedValue(transcodePath)
+    })
+
+    it('stays on the original when it asks for bytes the transcode does not have', async () => {
+      const delivery = await resolveAudioDelivery(song, opusRequest({ rangeStart: 1000 }))
+
+      expect(delivery).toMatchObject({ filePath: song.filePath, format: 'original', outcome: 'resumed' })
+      expect(service.markTranscodingUsed).not.toHaveBeenCalled()
+    })
+
+    it('gets the transcode for a range the transcode has', async () => {
+      const delivery = await resolveAudioDelivery(song, opusRequest({ rangeStart: 999 }))
+
+      expect(delivery).toMatchObject({ filePath: transcodePath, format: 'opus', outcome: 'hit' })
+    })
+
+    it('does not second-guess a play it remembers starting on the transcode', async () => {
+      const playId = nextPlayId()
+      trackPlaybackRequest(playId, song.id, 'opus')
+
+      // Past the end: the stream answers 416, which is the truth
+      const delivery = await resolveAudioDelivery(song, opusRequest({ playId, rangeStart: 5000 }))
+
+      expect(delivery).toMatchObject({ filePath: transcodePath, format: 'opus', outcome: 'hit' })
+    })
   })
 
   it('leaves a file missing from disk to the stream, which answers 404', async () => {

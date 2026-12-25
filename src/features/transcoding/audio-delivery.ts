@@ -19,15 +19,18 @@ export interface AudioDeliveryRequest {
   wait: boolean
   /** `?play=<id>`: every range of one play has to get the same bytes. */
   playId: string | null
+  /** First byte asked for by the `Range` header, when there is one: tells a play apart from its later ranges. */
+  rangeStart?: number | null
 }
 
 /**
  * How a request for a transcode was settled, for `Server-Timing`:
  * `hit` served from the cache, `made` transcoded for this request, `miss` not there yet (original
  * served, transcode started), `skip` not worth transcoding, `off` unavailable, `failed`, `sticky`
- * this play already started on the original.
+ * this play already started on the original, `resumed` a play the server no longer remembers asked
+ * for bytes only the original has.
  */
-export type TranscodeOutcome = 'hit' | 'made' | 'miss' | 'skip' | 'off' | 'failed' | 'sticky'
+export type TranscodeOutcome = 'hit' | 'made' | 'miss' | 'skip' | 'off' | 'failed' | 'sticky' | 'resumed'
 
 export interface AudioDelivery {
   filePath: string
@@ -43,6 +46,11 @@ export interface AudioDelivery {
  * transcode is made in the background for the next time. Since the browser fetches a song in several
  * ranges, that choice then has to hold for the whole play even once the transcode is ready, which is
  * what the play id is for.
+ *
+ * What a play started on is only remembered in memory (`playback-sessions.ts`), so a restart forgets
+ * it. A play nobody remembers that asks for a range in the middle is a play that was already going:
+ * when that range lies beyond the end of the transcode, it can only have been going on the original.
+ * A range the transcode does have stays ambiguous, and gets the transcode like any new play.
  */
 export async function resolveAudioDelivery(
   song: StreamableSong,
@@ -73,7 +81,13 @@ export async function resolveAudioDelivery(
   const source = { filePath: song.filePath, size: stat.size, mtimeMs: stat.mtimeMs }
 
   const cached = await findCachedTranscode(source)
-  if (cached) return opus(cached, 'hit')
+  if (cached) {
+    if (request.playId && startedAs === null && request.rangeStart) {
+      const transcoded = await fs.promises.stat(cached).catch(() => null)
+      if (transcoded && request.rangeStart >= transcoded.size) return original('resumed')
+    }
+    return opus(cached, 'hit')
+  }
 
   // A play that began on the transcode whose file is gone meanwhile (evicted, cache cleared) cannot
   // switch to the original mid-song: it is made again, with the same bytes.
@@ -82,6 +96,6 @@ export async function resolveAudioDelivery(
     return made ? opus(made, 'made') : original('failed')
   }
 
-  void ensureTranscoded(source, song.channels)
+  void ensureTranscoded(source, song.channels, { background: true })
   return original('miss')
 }

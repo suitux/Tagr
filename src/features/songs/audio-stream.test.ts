@@ -81,6 +81,16 @@ describe('streamAudioFile', () => {
     expect(response.status).toBe(404)
   })
 
+  it('sends the whole file even when it is deleted right after answering', async () => {
+    const evicted = path.join(dir, 'evicted.opus')
+    fs.writeFileSync(evicted, content)
+
+    const response = await streamAudioFile(evicted, null)
+    fs.rmSync(evicted)
+
+    expect(Buffer.from(await response.arrayBuffer()).equals(content)).toBe(true)
+  })
+
   it('reports the bytes it sent and keeps the caller headers', async () => {
     let sent = 0
     const response = await streamAudioFile(filePath, 'bytes=0-499', {

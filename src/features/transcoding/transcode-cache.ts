@@ -7,7 +7,7 @@ const CACHE_FOLDER_NAME = 'transcodes'
 const CACHE_EXTENSION = '.opus'
 const PARTIAL_EXTENSION = '.part'
 /** Bumped whenever the ffmpeg arguments change, so files made with the old ones stop being served. */
-const PROFILE = `opus-${TRANSCODE_BITRATE_KBPS}-v1`
+const PROFILE = `opus-${TRANSCODE_BITRATE_KBPS}-v2`
 
 export interface TranscodeSource {
   filePath: string

@@ -24,20 +24,36 @@ export const TRANSCODING_LAST_USED_KEY = 'transcodingLastUsedAt'
 const MAX_CONCURRENT_TRANSCODES = 2
 /** Far beyond what any song needs: only there so a stuck ffmpeg cannot hold a slot forever. */
 const TRANSCODE_TIMEOUT_MS = 10 * 60 * 1000
+/** Transcodes nobody is waiting for that may queue up; past that the oldest are dropped, see `acquireSlot`. */
+const MAX_QUEUED_BACKGROUND = 4
 const STALE_PARTIAL_MS = 60 * 60 * 1000
 /** A failure may be the file (never works) or the moment (disk full), so it is retried, but not at once. */
 const FAILURE_RETRY_MS = 60 * 60 * 1000
 
+interface TranscodeJob {
+  /** Someone is waiting for the result, rather than it being made for the next time. */
+  urgent: boolean
+  promise: Promise<string | null>
+}
+
+interface QueuedTranscode {
+  job: TranscodeJob
+  start: () => void
+  drop: () => void
+}
+
 interface TranscodeState {
   /** In flight by cache key, so everyone asking for the same song waits on the same ffmpeg. */
-  jobs: Map<string, Promise<string | null>>
+  jobs: Map<string, TranscodeJob>
   running: number
-  waiting: Array<() => void>
+  waiting: QueuedTranscode[]
   children: Set<ChildProcess>
   /** When ffmpeg last failed on a source, by cache key: it is not asked again on every play. */
   failed: Map<string, number>
   /** Bumped when the cache is cleared, which cancels what was still queued. */
   generation: number
+  /** Set while the cache is being cleared; settles when the folder is empty and can be written to again. */
+  clearing?: Promise<void>
   encoderCheck?: Promise<boolean>
   /** Day (UTC) the "last used" row was last written, so it is written once a day. */
   lastUsedDay?: string
@@ -86,7 +102,8 @@ export async function findCachedTranscode(source: TranscodeSource): Promise<stri
   const stat = await fs.promises.stat(cachePath).catch(() => null)
   if (!stat?.isFile() || stat.size === 0) return null
 
-  void touchCacheFile(cachePath)
+  // Awaited, so an eviction that has not listed the files yet sees it as just used
+  await touchCacheFile(cachePath)
   return cachePath
 }
 
@@ -95,6 +112,9 @@ function ffmpegArgs(source: TranscodeSource, channels: number | null, outputPath
     '-v',
     'error',
     '-nostdin',
+    // Without it ffmpeg exits 0 when the file cannot be read to its end (a network share that drops),
+    // and half a song would be cached as the whole one. A damaged file fails too: it is sent as it is
+    '-xerror',
     '-y',
     '-i',
     source.filePath,
@@ -163,13 +183,21 @@ function runFfmpeg(args: string[]): Promise<void> {
   })
 }
 
-/** Waits for one of the transcode slots; resolves to a function that gives it back. */
-function acquireSlot(): Promise<() => void> {
+/**
+ * Waits for one of the transcode slots; resolves to a function that gives it back, or to null when
+ * the job was dropped from the queue.
+ *
+ * What someone is waiting for goes first. The rest is made for the next time those songs are played,
+ * so it is only worth so much: someone skipping through an album asks for every song in it, and the
+ * oldest of those make room for the ones after them.
+ */
+function acquireSlot(job: TranscodeJob): Promise<(() => void) | null> {
   const state = getState()
 
   const release = () => {
     state.running--
-    state.waiting.shift()?.()
+    const urgent = state.waiting.findIndex(queued => queued.job.urgent)
+    state.waiting.splice(Math.max(urgent, 0), 1)[0]?.start()
   }
 
   if (state.running < MAX_CONCURRENT_TRANSCODES) {
@@ -178,17 +206,40 @@ function acquireSlot(): Promise<() => void> {
   }
 
   return new Promise(resolve => {
-    state.waiting.push(() => {
-      state.running++
-      resolve(release)
+    state.waiting.push({
+      job,
+      start: () => {
+        state.running++
+        resolve(release)
+      },
+      drop: () => resolve(null)
     })
+
+    const background = state.waiting.filter(queued => !queued.job.urgent)
+    if (background.length > MAX_QUEUED_BACKGROUND) {
+      const [oldest] = background
+      state.waiting.splice(state.waiting.indexOf(oldest), 1)
+      oldest.drop()
+    }
   })
 }
 
-async function transcode(source: TranscodeSource, channels: number | null, key: string): Promise<string | null> {
+async function transcode(
+  source: TranscodeSource,
+  channels: number | null,
+  key: string,
+  job: TranscodeJob
+): Promise<string | null> {
   const state = getState()
+  // A clear deletes everything in the folder, the file this would be writing included: a transcode
+  // asked for meanwhile starts once it is done, instead of failing and being marked as a bad file
+  while (state.clearing) await state.clearing
+
   const generation = state.generation
-  const release = await acquireSlot()
+  const release = await acquireSlot(job)
+  // Not a failure: it is made the next time someone asks for it
+  if (!release) return null
+
   const cachePath = transcodeCachePath(key)
   const partialPath = transcodePartialPath(key)
 
@@ -221,8 +272,14 @@ async function transcode(source: TranscodeSource, channels: number | null, key: 
  * The path of `source`'s transcode, making it first if needed. Null when it cannot be had (ffmpeg
  * failed, disk full, cache cleared meanwhile): the caller serves the original instead, a transcode
  * is never a reason for a song not to play.
+ *
+ * `background`: nobody waits for the result. It lets the others go first, and may be dropped.
  */
-export async function ensureTranscoded(source: TranscodeSource, channels: number | null): Promise<string | null> {
+export async function ensureTranscoded(
+  source: TranscodeSource,
+  channels: number | null,
+  { background = false }: { background?: boolean } = {}
+): Promise<string | null> {
   const cached = await findCachedTranscode(source)
   if (cached) return cached
 
@@ -233,24 +290,48 @@ export async function ensureTranscoded(source: TranscodeSource, channels: number
 
   let job = state.jobs.get(key)
   if (!job) {
-    job = transcode(source, channels, key).finally(() => state.jobs.delete(key))
+    job = { urgent: !background, promise: Promise.resolve(null) }
+    job.promise = transcode(source, channels, key, job).finally(() => state.jobs.delete(key))
     state.jobs.set(key, job)
+  } else if (!background) {
+    // Queued for later, and now someone is waiting for it
+    job.urgent = true
   }
 
-  return job
+  return job.promise
 }
 
 /** Stops what is being transcoded and empties the cache folder. Only an admin asks for this. */
 export async function clearTranscodeCache(): Promise<TranscodeCacheSummary> {
   const state = getState()
-  state.generation++
-  state.failed.clear()
 
-  for (const child of state.children) child.kill('SIGKILL')
-  // Let the killed jobs settle, so none of them renames a file into place after the sweep
-  await Promise.allSettled([...state.jobs.values()])
+  // Asked twice at once: the second waits for the first, the folder ends up empty either way
+  if (state.clearing) {
+    await state.clearing
+    return getCacheSummary()
+  }
 
-  await removeAllCacheFiles()
+  let cleared!: () => void
+  state.clearing = new Promise<void>(resolve => {
+    cleared = resolve
+  })
+
+  try {
+    state.generation++
+    state.failed.clear()
+
+    for (const child of state.children) child.kill('SIGKILL')
+    // Let the killed jobs settle, so none of them renames a file into place after the sweep.
+    // No await between setting `clearing` and this list: a job that is waiting for the clear to
+    // finish can never be in it, which would have each wait for the other.
+    await Promise.allSettled([...state.jobs.values()].map(job => job.promise))
+
+    await removeAllCacheFiles()
+  } finally {
+    state.clearing = undefined
+    cleared()
+  }
+
   return getCacheSummary()
 }
 

@@ -10,6 +10,12 @@ interface RouteParams {
   }>
 }
 
+/** First byte of a `Range: bytes=<start>-…` header; null without one or for a suffix range. */
+function rangeStartOf(header: string | null): number | null {
+  const match = header?.match(/^bytes=(\d+)-/)
+  return match ? parseInt(match[1], 10) : null
+}
+
 function serverTiming(entries: Array<{ name: string; ms: number; description?: string | null }>): string {
   return entries
     .map(({ name, ms, description }) => `${name};dur=${ms.toFixed(1)}${description ? `;desc="${description}"` : ''}`)
@@ -46,24 +52,44 @@ export async function GET(request: Request, { params }: RouteParams) {
     const rawPlayId = searchParams.get('play')
     const playId = isPlayId(rawPlayId) ? rawPlayId : null
 
-    const deliveryStartedAt = performance.now()
-    const delivery = await resolveAudioDelivery(
-      { id: songId, ...song },
-      { wantsOpus: searchParams.get('format') === 'opus', wait: searchParams.get('wait') === '1', playId }
-    )
-    const deliveryMs = performance.now() - deliveryStartedAt
+    const rangeHeader = request.headers.get('range')
 
-    return await streamAudioFile(delivery.filePath, request.headers.get('range'), {
-      contentType: delivery.contentType,
-      headers: {
-        'X-Tagr-Audio-Format': delivery.format,
-        'Server-Timing': serverTiming([
-          { name: 'db', ms: lookupMs },
-          ...(delivery.outcome ? [{ name: 'transcode', ms: deliveryMs, description: delivery.outcome }] : [])
-        ])
-      },
-      onBytes: playId ? trackPlaybackRequest(playId, songId, delivery.format) : undefined
-    })
+    const respond = async () => {
+      const deliveryStartedAt = performance.now()
+      const delivery = await resolveAudioDelivery(
+        { id: songId, ...song },
+        {
+          wantsOpus: searchParams.get('format') === 'opus',
+          wait: searchParams.get('wait') === '1',
+          playId,
+          rangeStart: rangeStartOf(rangeHeader)
+        }
+      )
+      const deliveryMs = performance.now() - deliveryStartedAt
+
+      let countBytes: ((bytes: number) => void) | undefined
+      const response = await streamAudioFile(delivery.filePath, rangeHeader, {
+        contentType: delivery.contentType,
+        headers: {
+          'X-Tagr-Audio-Format': delivery.format,
+          'Server-Timing': serverTiming([
+            { name: 'db', ms: lookupMs },
+            ...(delivery.outcome ? [{ name: 'transcode', ms: deliveryMs, description: delivery.outcome }] : [])
+          ])
+        },
+        onBytes: playId ? bytes => countBytes?.(bytes) : undefined
+      })
+
+      const transcodeGone = response.status === 404 && delivery.format === 'opus'
+      // Only what was really sent counts as the format this play started on
+      if (playId && !transcodeGone) countBytes = trackPlaybackRequest(playId, songId, delivery.format)
+
+      return { response, transcodeGone }
+    }
+
+    const first = await respond()
+    // Evicted between being found and being opened: decided again, now that it is not in the cache
+    return first.transcodeGone ? (await respond()).response : first.response
   } catch (error) {
     console.error('Error streaming audio:', error)
     return NextResponse.json(

@@ -1,6 +1,8 @@
 // @vitest-environment node
 import { spawnSync } from 'child_process'
 import fs from 'fs'
+import http from 'http'
+import type { AddressInfo } from 'net'
 import os from 'os'
 import path from 'path'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -14,6 +16,20 @@ vi.mock('@/features/config/app-properties.repository', () => ({
   getAppProperty: (...args: unknown[]) => mockGetAppProperty(...args),
   setAppProperty: (...args: unknown[]) => mockSetAppProperty(...args)
 }))
+
+/** Lets a test hold the sweep of a cache clear open, as a folder with thousands of files would. */
+const sweep = vi.hoisted(() => ({ gate: null as Promise<void> | null }))
+
+vi.mock('./transcode-cache', async importOriginal => {
+  const actual = await importOriginal<typeof import('./transcode-cache')>()
+  return {
+    ...actual,
+    removeAllCacheFiles: async () => {
+      await sweep.gate
+      return actual.removeAllCacheFiles()
+    }
+  }
+})
 
 // The real thing or nothing: these run ffmpeg, and are skipped where there is none (with libopus)
 const encoders = spawnSync('ffmpeg', ['-hide_banner', '-encoders'], { encoding: 'utf-8' })
@@ -49,6 +65,7 @@ describe('transcode.service', () => {
   beforeEach(() => {
     mockGetAppProperty.mockReset()
     mockSetAppProperty.mockReset().mockResolvedValue(undefined)
+    sweep.gate = null
     vi.unstubAllEnvs()
     vi.stubEnv('DATABASE_URL', `file:${path.join(dir, 'tagr.db')}`)
     fs.rmSync(path.join(dir, 'transcodes'), { recursive: true, force: true })
@@ -110,6 +127,56 @@ describe('transcode.service', () => {
       warn.mockRestore()
     })
 
+    it('does not keep half a song when the file stops being readable on the way', async () => {
+      const { ensureTranscoded } = await loadService()
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+      const song = fs.readFileSync(songPath)
+      // Stands in for a network share that drops: ffmpeg gets an I/O error half way
+      const server = http.createServer((_request, response) => {
+        response.writeHead(200, { 'Content-Length': song.length })
+        response.write(song.subarray(0, song.length / 2), () => setTimeout(() => response.destroy(), 100))
+      })
+      await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
+
+      try {
+        const filePath = `http://127.0.0.1:${(server.address() as AddressInfo).port}/song.flac`
+        expect(await ensureTranscoded({ filePath, size: song.length, mtimeMs: 1 }, 1)).toBeNull()
+        expect(warn).toHaveBeenCalledTimes(1)
+        expect(fs.readdirSync(path.join(dir, 'transcodes'))).toEqual([])
+      } finally {
+        server.close()
+        warn.mockRestore()
+      }
+    })
+
+    it('makes what someone waits for first, and drops the oldest of what nobody does', async () => {
+      const { ensureTranscoded } = await loadService()
+      const finished: number[] = []
+      const ask = (index: number, background: boolean) =>
+        ensureTranscoded({ ...sourceOf(songPath), mtimeMs: index * 1000 }, 1, { background }).then(made => {
+          if (made) finished.push(index)
+          return made
+        })
+
+      // 1 and 2 take the slots, 3 to 8 queue up: two more than fit
+      const background = [1, 2, 3, 4, 5, 6, 7, 8].map(index => ask(index, true))
+      await vi.waitFor(
+        () => {
+          const state = (globalThis as unknown as { __transcoding: { jobs: Map<string, unknown> } }).__transcoding
+          expect(state.jobs.size).toBe(6)
+        },
+        { interval: 1 }
+      )
+      // 8 is now the next song of someone, and 9 was never asked for before
+      const waited = [ask(8, false), ask(9, false)]
+
+      const made = await Promise.all(background)
+      expect(await Promise.all(waited)).not.toContain(null)
+      expect(made.filter(result => result === null)).toHaveLength(2)
+      const later = finished.filter(index => index !== 8 && index !== 9).slice(2)
+      for (const index of later) expect(finished.indexOf(index)).toBeGreaterThan(finished.indexOf(8))
+    })
+
     it('empties the cache folder when cleared', async () => {
       const { ensureTranscoded, clearTranscodeCache, getTranscodeCacheSummary } = await loadService()
       await ensureTranscoded(sourceOf(songPath), 1)
@@ -120,6 +187,49 @@ describe('transcode.service', () => {
       expect(summary.files).toBe(0)
       expect(summary.bytes).toBe(0)
       expect(fs.readdirSync(path.join(dir, 'transcodes'))).toEqual([])
+    })
+  })
+
+  describe.skipIf(!hasFfmpeg)('clearTranscodeCache', () => {
+    it('holds back a transcode asked for while the folder is being emptied, then makes it', async () => {
+      const { ensureTranscoded, clearTranscodeCache } = await loadService()
+      const source = sourceOf(songPath)
+      const transcodesDir = path.join(dir, 'transcodes')
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+
+      let finishSweep!: () => void
+      sweep.gate = new Promise<void>(resolve => {
+        finishSweep = resolve
+      })
+
+      const clearing = clearTranscodeCache()
+      const asked = ensureTranscoded(source, 1)
+
+      // Time enough for ffmpeg to have been started: the sweep would then delete its file under it
+      await new Promise(resolve => setTimeout(resolve, 150))
+      const state = (globalThis as unknown as { __transcoding: { children: Set<unknown> } }).__transcoding
+      expect(state.children.size).toBe(0)
+      expect(fs.existsSync(transcodesDir) ? fs.readdirSync(transcodesDir) : []).toEqual([])
+
+      finishSweep()
+      await clearing
+      const made = await asked
+
+      expect(made).not.toBeNull()
+      expect(fs.readFileSync(made!).subarray(0, 4).toString()).toBe('OggS')
+      // Not written down as a file ffmpeg cannot handle
+      expect(warn).not.toHaveBeenCalled()
+      warn.mockRestore()
+    })
+
+    it('answers a second clear asked for meanwhile once the first is done', async () => {
+      const { ensureTranscoded, clearTranscodeCache } = await loadService()
+      await ensureTranscoded(sourceOf(songPath), 1)
+
+      const [first, second] = await Promise.all([clearTranscodeCache(), clearTranscodeCache()])
+
+      expect(first.files).toBe(0)
+      expect(second.files).toBe(0)
     })
   })
 
