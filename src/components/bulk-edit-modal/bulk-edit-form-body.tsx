@@ -96,7 +96,7 @@ export function BulkEditFormBody({
     return obj
   }, [aggregates])
 
-  const { control, handleSubmit } = useForm<FormShape>({
+  const { control, handleSubmit, resetField } = useForm<FormShape>({
     defaultValues,
     mode: 'onChange'
   })
@@ -212,6 +212,10 @@ export function BulkEditFormBody({
                         onChange={v => {
                           field.onChange(v)
                           markTouched(f.key)
+                        }}
+                        onUndo={() => {
+                          resetField(f.key, { defaultValue: defaultValue(f.key) })
+                          forgetTouched(f.key)
                         }}
                         onBlur={field.onBlur}
                       />
