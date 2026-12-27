@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs'
 import { NextResponse } from 'next/server'
+import { isSingleSignOnEnabled } from '@/features/oidc-auth/oidc-auth.config'
 import { createUser, listUsers } from '@/features/users/users.repository'
 import { requireRole } from '@/lib/api/auth-guard'
 
@@ -12,7 +13,7 @@ export async function GET() {
   try {
     const users = await listUsers()
 
-    return NextResponse.json({ success: true, users })
+    return NextResponse.json({ success: true, users, passwordOptional: isSingleSignOnEnabled() })
   } catch (error) {
     console.error('Error fetching users:', error)
     return NextResponse.json(
@@ -30,7 +31,7 @@ export async function POST(request: Request) {
     const body = await request.json()
     const { username, password, role } = body as { username?: string; password?: string; role?: string }
 
-    if (!username || !password || !role) {
+    if (!username || !role || (!password && !isSingleSignOnEnabled())) {
       return NextResponse.json({ success: false, error: 'Username, password, and role are required' }, { status: 400 })
     }
 
@@ -38,7 +39,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: 'Role must be tagger or listener' }, { status: 400 })
     }
 
-    const hashedPassword = await bcrypt.hash(password, 12)
+    const hashedPassword = password ? await bcrypt.hash(password, 12) : null
 
     const user = await createUser({ username, password: hashedPassword, role })
 

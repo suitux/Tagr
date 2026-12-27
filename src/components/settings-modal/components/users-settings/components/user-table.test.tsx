@@ -6,8 +6,8 @@ import type { UserPublic } from '@/features/users/domain'
 import { UserTable } from './user-table'
 
 const mockUsers: UserPublic[] = [
-  { id: 1, username: 'alice', role: 'tagger', createdAt: '2024-01-01', updatedAt: '2024-01-01' },
-  { id: 2, username: 'bob', role: 'listener', createdAt: '2024-01-02', updatedAt: '2024-01-02' }
+  { id: 1, username: 'alice', role: 'tagger', hasPassword: true, oidcLinked: false, createdAt: '2024-01-01', updatedAt: '2024-01-01' },
+  { id: 2, username: 'bob', role: 'listener', hasPassword: false, oidcLinked: true, createdAt: '2024-01-02', updatedAt: '2024-01-02' }
 ]
 
 describe('UserTable', () => {
@@ -23,6 +23,13 @@ describe('UserTable', () => {
 
     expect(screen.getByText('users.roles.tagger')).toBeInTheDocument()
     expect(screen.getByText('users.roles.listener')).toBeInTheDocument()
+  })
+
+  it('marks only the accounts linked to single sign-on', () => {
+    render(<UserTable users={mockUsers} onEdit={() => {}} onDelete={() => {}} />)
+
+    expect(screen.getAllByText('users.sso')).toHaveLength(1)
+    expect(screen.getByText('bob').parentElement).toHaveTextContent('users.sso')
   })
 
   it('renders edit and delete buttons for each user', () => {

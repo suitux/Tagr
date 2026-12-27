@@ -6,6 +6,7 @@ interface UpdateUserParams {
   username?: string
   password?: string
   role?: string
+  unlinkOidc?: boolean
 }
 
 export function useUpdateUser() {

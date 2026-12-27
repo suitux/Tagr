@@ -3,6 +3,7 @@ import { api } from '@/lib/axios'
 
 interface CreateUserParams {
   username: string
+  /** Empty for an account that only signs in through single sign-on */
   password: string
   role: string
 }

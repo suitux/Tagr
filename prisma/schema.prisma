@@ -173,12 +173,15 @@ model SavedFilter {
 }
 
 model User {
-  id        Int      @id @default(autoincrement())
-  username  String   @unique
-  password  String
-  role      String   @default("listener")
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  id          Int      @id @default(autoincrement())
+  username    String   @unique
+  /// bcrypt hash. Null for accounts that only sign in through single sign-on
+  password    String?
+  role        String   @default("listener")
+  /// OpenID Connect identity linked to this account, as `<issuer>|<sub>`
+  oidcSubject String?  @unique @map("oidc_subject")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
 
   @@map("users")
 }

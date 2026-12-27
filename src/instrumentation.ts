@@ -14,6 +14,10 @@ export async function register() {
     installPeerIpStamp()
   }
 
+  const { getOidcConfigProblem } = await import('@/features/oidc-auth/oidc-auth.config')
+  const oidcProblem = getOidcConfigProblem()
+  if (oidcProblem) console.warn(`[oidc] OpenID Connect login is disabled: ${oidcProblem}`)
+
   const { startTrashScheduler } = await import('@/features/trash/trash-scheduler')
   startTrashScheduler()
 

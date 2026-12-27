@@ -51,6 +51,22 @@ describe('UserForm', () => {
       })
     })
 
+    it('requires a password unless single sign-on makes it optional', async () => {
+      const user = userEvent.setup()
+      const onSubmit = vi.fn()
+
+      const { rerender } = render(<UserForm onSubmit={onSubmit} onCancel={() => {}} isPending={false} />)
+      expect(screen.getByPlaceholderText('users.password')).toBeRequired()
+
+      rerender(<UserForm passwordOptional onSubmit={onSubmit} onCancel={() => {}} isPending={false} />)
+      expect(screen.getByPlaceholderText('users.passwordOptional')).not.toBeRequired()
+
+      await user.type(screen.getByPlaceholderText('users.username'), 'newuser')
+      await user.click(screen.getByRole('button', { name: /createUser/i }))
+
+      expect(onSubmit).toHaveBeenCalledWith({ username: 'newuser', password: '', role: 'listener' })
+    })
+
     it('calls onCancel when cancel is clicked', async () => {
       const user = userEvent.setup()
       const onCancel = vi.fn()
@@ -86,6 +102,19 @@ describe('UserForm', () => {
       )
 
       expect(screen.getByPlaceholderText('users.passwordHint')).toBeInTheDocument()
+    })
+
+    it('does not offer to keep a password the account does not have', () => {
+      render(
+        <UserForm
+          initialValues={{ ...initialValues, hasPassword: false }}
+          onSubmit={() => {}}
+          onCancel={() => {}}
+          isPending={false}
+        />
+      )
+
+      expect(screen.getByPlaceholderText('users.passwordOptional')).not.toBeRequired()
     })
 
     it('pre-selects initial role', () => {

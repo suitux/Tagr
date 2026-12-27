@@ -87,6 +87,17 @@ export const SSO_ENV = `environment:
   #   docker network inspect <network> | grep Subnet
   - AUTH_PROXY_ALLOWED_IPS=172.18.0.0/16`;
 
+export const OIDC_ENV = `environment:
+  - AUTH_URL=https://tagr.example.com
+  - AUTH_OIDC_ISSUER=https://auth.example.com/application/o/tagr/
+  - AUTH_OIDC_ID=your-client-id
+  - AUTH_OIDC_SECRET=your-client-secret
+  - AUTH_OIDC_NAME=Authentik
+  # Optional: members of this group are the admin
+  - AUTH_OIDC_ADMIN_GROUP=tagr-admins
+  # Optional: create an account the first time someone signs in
+  - AUTH_OIDC_AUTO_CREATE=true`;
+
 export const SSO_AUTHELIA = `services:
   tagr:
     image: ghcr.io/suitux/tagr:latest

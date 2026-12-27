@@ -286,7 +286,10 @@
     "submitting": "Signing in...",
     "invalidCredentials": "Invalid username or password",
     "genericError": "An error occurred. Please try again.",
-    "proxyUserUnknown": "Your single sign-on user has no Tagr account. Ask an administrator to create it, or sign in with a password."
+    "proxyUserUnknown": "Your single sign-on user has no Tagr account. Ask an administrator to create it, or sign in with a password.",
+    "ssoError": "Single sign-on could not be completed. Try again, or sign in with a password.",
+    "or": "or",
+    "signInWith": "Sign in with {provider}"
   },
   "welcome": {
     "title": "Welcome to Tagr",
@@ -370,6 +373,11 @@
     "username": "Username",
     "password": "Password",
     "passwordHint": "Leave blank to keep current",
+    "passwordOptional": "Password (leave blank to only allow single sign-on)",
+    "sso": "SSO",
+    "unlinkSso": "Unlink single sign-on",
+    "unlinkSsoConfirm": "\"{username}\" will be linked again to the first single sign-on user that signs in with that name.",
+    "ssoUnlinked": "Single sign-on unlinked",
     "role": "Role",
     "roles": {
       "admin": "Admin",

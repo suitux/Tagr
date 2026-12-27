@@ -21,7 +21,12 @@ export async function PATCH(request: Request, { params }: RouteParams) {
 
   try {
     const body = await request.json()
-    const { username, password, role } = body as { username?: string; password?: string; role?: string }
+    const { username, password, role, unlinkOidc } = body as {
+      username?: string
+      password?: string
+      role?: string
+      unlinkOidc?: boolean
+    }
 
     if (role && !VALID_ROLES.includes(role)) {
       return NextResponse.json({ success: false, error: 'Role must be tagger or listener' }, { status: 400 })
@@ -31,6 +36,7 @@ export async function PATCH(request: Request, { params }: RouteParams) {
     if (username) data.username = username
     if (password) data.password = await bcrypt.hash(password, 12)
     if (role) data.role = role
+    if (unlinkOidc === true) data.oidcSubject = null
 
     if (Object.keys(data).length === 0) {
       return NextResponse.json({ success: false, error: 'No fields to update' }, { status: 400 })

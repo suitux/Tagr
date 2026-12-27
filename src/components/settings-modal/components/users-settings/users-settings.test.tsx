@@ -39,8 +39,8 @@ vi.mock('@/features/users/hooks/use-delete-user', () => ({
 import { UsersSettings } from './users-settings'
 
 const mockUsers: UserPublic[] = [
-  { id: 1, username: 'alice', role: 'tagger', createdAt: '2024-01-01', updatedAt: '2024-01-01' },
-  { id: 2, username: 'bob', role: 'listener', createdAt: '2024-01-02', updatedAt: '2024-01-02' }
+  { id: 1, username: 'alice', role: 'tagger', hasPassword: true, oidcLinked: false, createdAt: '2024-01-01', updatedAt: '2024-01-01' },
+  { id: 2, username: 'bob', role: 'listener', hasPassword: false, oidcLinked: true, createdAt: '2024-01-02', updatedAt: '2024-01-02' }
 ]
 
 function renderUsersSettings() {
@@ -67,7 +67,7 @@ describe('UsersSettings', () => {
   })
 
   it('shows empty state when no users', () => {
-    mockUseUsers.mockReturnValue({ data: [], isLoading: false })
+    mockUseUsers.mockReturnValue({ data: { users: [], passwordOptional: false }, isLoading: false })
 
     renderUsersSettings()
 
@@ -75,7 +75,7 @@ describe('UsersSettings', () => {
   })
 
   it('shows user table when users exist', () => {
-    mockUseUsers.mockReturnValue({ data: mockUsers, isLoading: false })
+    mockUseUsers.mockReturnValue({ data: { users: mockUsers, passwordOptional: false }, isLoading: false })
 
     renderUsersSettings()
 
@@ -84,7 +84,7 @@ describe('UsersSettings', () => {
   })
 
   it('shows create button when users exist and no form is open', () => {
-    mockUseUsers.mockReturnValue({ data: mockUsers, isLoading: false })
+    mockUseUsers.mockReturnValue({ data: { users: mockUsers, passwordOptional: false }, isLoading: false })
 
     renderUsersSettings()
 
@@ -93,7 +93,7 @@ describe('UsersSettings', () => {
 
   it('shows create form when create button is clicked', async () => {
     const user = userEvent.setup()
-    mockUseUsers.mockReturnValue({ data: mockUsers, isLoading: false })
+    mockUseUsers.mockReturnValue({ data: { users: mockUsers, passwordOptional: false }, isLoading: false })
 
     renderUsersSettings()
 
@@ -105,7 +105,7 @@ describe('UsersSettings', () => {
 
   it('calls createUser.mutate on form submit', async () => {
     const user = userEvent.setup()
-    mockUseUsers.mockReturnValue({ data: mockUsers, isLoading: false })
+    mockUseUsers.mockReturnValue({ data: { users: mockUsers, passwordOptional: false }, isLoading: false })
 
     renderUsersSettings()
 
@@ -125,7 +125,7 @@ describe('UsersSettings', () => {
 
   it('shows edit form when edit button is clicked', async () => {
     const user = userEvent.setup()
-    mockUseUsers.mockReturnValue({ data: mockUsers, isLoading: false })
+    mockUseUsers.mockReturnValue({ data: { users: mockUsers, passwordOptional: false }, isLoading: false })
 
     renderUsersSettings()
 
@@ -139,7 +139,7 @@ describe('UsersSettings', () => {
 
   it('calls confirm dialog on delete', async () => {
     const user = userEvent.setup()
-    mockUseUsers.mockReturnValue({ data: mockUsers, isLoading: false })
+    mockUseUsers.mockReturnValue({ data: { users: mockUsers, passwordOptional: false }, isLoading: false })
 
     renderUsersSettings()
 
@@ -158,7 +158,7 @@ describe('UsersSettings', () => {
 
   it('calls deleteUser.mutate when delete is confirmed', async () => {
     const user = userEvent.setup()
-    mockUseUsers.mockReturnValue({ data: mockUsers, isLoading: false })
+    mockUseUsers.mockReturnValue({ data: { users: mockUsers, passwordOptional: false }, isLoading: false })
     mockConfirm.mockImplementation(({ action }: { action: { onClick: () => void } }) => {
       action.onClick()
     })
@@ -174,12 +174,33 @@ describe('UsersSettings', () => {
 
   it('shows empty state create form when clicking create in empty state', async () => {
     const user = userEvent.setup()
-    mockUseUsers.mockReturnValue({ data: [], isLoading: false })
+    mockUseUsers.mockReturnValue({ data: { users: [], passwordOptional: false }, isLoading: false })
 
     renderUsersSettings()
 
     await user.click(screen.getByRole('button', { name: /createUser/i }))
 
     expect(screen.getByPlaceholderText('users.username')).toBeInTheDocument()
+  })
+
+  it('unlinks an account from single sign-on after confirming', async () => {
+    const user = userEvent.setup()
+    mockConfirm.mockReset()
+    mockUseUsers.mockReturnValue({ data: { users: mockUsers, passwordOptional: true }, isLoading: false })
+    renderUsersSettings()
+
+    const row = (name: string) => screen.getByText(name).closest('tr')!
+
+    // alice is not linked
+    await user.click(row('alice').querySelectorAll('button')[0])
+    expect(screen.queryByRole('button', { name: /unlinkSso/ })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /cancel/i }))
+
+    await user.click(row('bob').querySelectorAll('button')[0])
+    await user.click(screen.getByRole('button', { name: /unlinkSso/ }))
+    expect(mockUpdateMutate).not.toHaveBeenCalled()
+
+    mockConfirm.mock.calls[0][0].action.onClick()
+    expect(mockUpdateMutate).toHaveBeenCalledWith({ id: 2, unlinkOidc: true }, expect.anything())
   })
 })

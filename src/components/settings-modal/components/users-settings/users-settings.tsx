@@ -18,7 +18,8 @@ import { UserTable } from './components/user-table'
 export function UsersSettings() {
   const t = useTranslations('users')
   const { confirm } = useAlertDialog()
-  const { data: users, isLoading } = useUsers()
+  const { data, isLoading } = useUsers()
+  const users = data?.users
   const createUser = useCreateUser()
   const updateUser = useUpdateUser()
   const deleteUser = useDeleteUser()
@@ -57,6 +58,29 @@ export function UsersSettings() {
         }
       }
     )
+  }
+
+  const handleUnlink = (user: UserPublic) => {
+    confirm({
+      title: t('unlinkSso'),
+      description: t('unlinkSsoConfirm', { username: user.username }),
+      cancel: { label: t('cancel') },
+      action: {
+        label: t('unlinkSso'),
+        onClick: () => {
+          updateUser.mutate(
+            { id: user.id, unlinkOidc: true },
+            {
+              onSuccess: () => {
+                toast.success(t('ssoUnlinked'))
+                setEditingUser(null)
+              },
+              onError: error => toast.error(error.message)
+            }
+          )
+        }
+      }
+    })
   }
 
   const handleDelete = (user: UserPublic) => {
@@ -102,12 +126,22 @@ export function UsersSettings() {
       ) : null}
 
       {showForm && (
-        <UserForm onSubmit={handleCreate} onCancel={() => setShowForm(false)} isPending={createUser.isPending} />
+        <UserForm
+          passwordOptional={data?.passwordOptional}
+          onSubmit={handleCreate}
+          onCancel={() => setShowForm(false)}
+          isPending={createUser.isPending}
+        />
       )}
 
       {editingUser && (
         <UserForm
-          initialValues={{ username: editingUser.username, role: editingUser.role }}
+          initialValues={{
+            username: editingUser.username,
+            role: editingUser.role,
+            hasPassword: editingUser.hasPassword
+          }}
+          onUnlinkSso={editingUser.oidcLinked ? () => handleUnlink(editingUser) : undefined}
           onSubmit={handleUpdate}
           onCancel={() => setEditingUser(null)}
           isPending={updateUser.isPending}
