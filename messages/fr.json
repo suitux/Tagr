@@ -461,6 +461,7 @@
     "edit": {
       "title": "Modification groupée",
       "description": "Les champs modifiés seront appliqués à tous les morceaux sélectionnés. Les autres champs restent inchangés.",
+      "undoField": "Annuler les modifications du champ {field}",
       "variousPlaceholder": "(divers)",
       "partialSampleNote": "Valeurs communes de {loaded} morceaux chargés sur {total}. Les champs non modifiés resteront inchangés sur tous les morceaux sélectionnés.",
       "noFieldsTouched": "Modifiez au moins un champ avant de continuer.",

@@ -461,6 +461,7 @@
     "edit": {
       "title": "Mehrfachbearbeitung",
       "description": "Geänderte Felder werden auf alle ausgewählten Songs angewendet. Unveränderte Felder bleiben, wie sie sind.",
+      "undoField": "Änderungen an {field} rückgängig machen",
       "variousPlaceholder": "(verschiedene)",
       "partialSampleNote": "Zeigt gemeinsame Werte aus {loaded} geladenen von {total} Songs. Unveränderte Felder bleiben bei allen ausgewählten Songs, wie sie sind.",
       "noFieldsTouched": "Ändere mindestens ein Feld, bevor du fortfährst.",

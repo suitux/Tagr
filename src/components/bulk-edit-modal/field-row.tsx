@@ -1,5 +1,8 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
+import { Undo2Icon } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -15,18 +18,42 @@ interface FieldRowProps {
   placeholderText: string
   label: string
   onChange: (value: string) => void
+  onUndo: () => void
   onBlur: () => void
 }
 
-export function FieldRow({ field, aggregate, value, isTouched, placeholderText, label, onChange, onBlur }: FieldRowProps) {
+export function FieldRow({
+  field,
+  aggregate,
+  value,
+  isTouched,
+  placeholderText,
+  label,
+  onChange,
+  onUndo,
+  onBlur
+}: FieldRowProps) {
+  const t = useTranslations('bulkEdit')
+  const undoLabel = t('edit.undoField', { field: label })
   const isMixed = aggregate === MIXED
   const placeholder = isMixed ? placeholderText : ''
+
+  const header = (
+    <div className='flex h-6 items-center justify-between gap-1'>
+      <Label className={cn('text-xs', isTouched && 'text-primary')}>{label}</Label>
+      {isTouched && (
+        <Button type='button' variant='ghost' size='icon-xs' aria-label={undoLabel} title={undoLabel} onClick={onUndo}>
+          <Undo2Icon />
+        </Button>
+      )}
+    </div>
+  )
 
   if (field.type === 'boolean') {
     const selectValue = isTouched ? value || '__noop__' : '__noop__'
     return (
       <div className='space-y-1'>
-        <Label className={cn('text-xs', isTouched && 'text-primary')}>{label}</Label>
+        {header}
         <Select
           value={selectValue}
           onValueChange={v => {
@@ -53,7 +80,7 @@ export function FieldRow({ field, aggregate, value, isTouched, placeholderText, 
 
   return (
     <div className='space-y-1'>
-      <Label className={cn('text-xs', isTouched && 'text-primary')}>{label}</Label>
+      {header}
       <Input
         type={inputType}
         value={value}

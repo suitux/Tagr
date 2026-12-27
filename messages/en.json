@@ -461,6 +461,7 @@
     "edit": {
       "title": "Bulk edit",
       "description": "Touched fields will be applied to every selected song. Untouched fields stay unchanged.",
+      "undoField": "Undo changes to {field}",
       "variousPlaceholder": "(various)",
       "partialSampleNote": "Showing common values from {loaded} loaded songs out of {total}. Untouched fields will stay unchanged on every selected song.",
       "noFieldsTouched": "Edit at least one field before continuing.",

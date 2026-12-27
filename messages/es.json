@@ -461,6 +461,7 @@
     "edit": {
       "title": "Edición múltiple",
       "description": "Los campos que modifiques se aplicarán a todas las canciones seleccionadas. Los demás no cambiarán.",
+      "undoField": "Deshacer los cambios en {field}",
       "variousPlaceholder": "(varios)",
       "partialSampleNote": "Se muestran los valores comunes de {loaded} canciones cargadas de {total}. Los campos que no modifiques no cambiarán en ninguna canción seleccionada.",
       "noFieldsTouched": "Edita al menos un campo antes de continuar.",

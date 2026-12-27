@@ -461,6 +461,7 @@
     "edit": {
       "title": "Edició múltiple",
       "description": "Els camps que modifiquis s’aplicaran a totes les cançons seleccionades. La resta no canviaran.",
+      "undoField": "Desfés els canvis a {field}",
       "variousPlaceholder": "(diversos)",
       "partialSampleNote": "Es mostren els valors comuns de {loaded} cançons carregades de {total}. Els camps que no modifiquis no canviaran en cap cançó seleccionada.",
       "noFieldsTouched": "Edita almenys un camp abans de continuar.",
