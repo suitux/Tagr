@@ -2,6 +2,7 @@ import path from 'path'
 import { NextResponse } from 'next/server'
 import { findSharedLinkWithSongFile } from '@/features/share/share.repository'
 import { streamAudioFile } from '@/features/songs/audio-stream'
+import { inlineDisposition } from '@/lib/content-disposition'
 
 interface RouteParams {
   params: Promise<{ token: string }>
@@ -23,7 +24,7 @@ export async function GET(request: Request, { params }: RouteParams) {
 
     const response = await streamAudioFile(sharedLink.song.filePath, request.headers.get('range'))
     const fileName = sharedLink.song.fileName || path.basename(sharedLink.song.filePath)
-    response.headers.set('Content-Disposition', `inline; filename="${fileName}"`)
+    response.headers.set('Content-Disposition', inlineDisposition(fileName))
     return response
   } catch (error) {
     console.error('Error streaming shared audio:', error)
